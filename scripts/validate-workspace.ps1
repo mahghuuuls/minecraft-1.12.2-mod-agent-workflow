@@ -336,6 +336,11 @@ foreach ($group in ($issueRecords | Group-Object Scope | Sort-Object Name)) {
 
 $planFiles = @(Get-ChildItem -LiteralPath $documentationRoot -Recurse -File -Filter 'implementation-plan.md' -ErrorAction SilentlyContinue)
 foreach ($plan in $planFiles) {
+    # A completed cycle whose issues lived only in its plan and summary (an older format) has a cycle summary and
+    # no issue files in its artifact root. Its missing issue files are a warning: nothing asks to rewrite a closed
+    # cycle. Any other missing issue file stays an error.
+    $closedWithoutIssueFiles = (Test-Path -LiteralPath (Join-Path $plan.Directory.FullName 'cycle-summary.md') -PathType Leaf) -and
+        (@($issueRecords | Where-Object { $_.Scope -eq $plan.Directory.FullName }).Count -eq 0)
     $lineNumber = 0
     $inSummary = $false
     $inIssueTable = $false
@@ -372,7 +377,11 @@ foreach ($plan in $planFiles) {
 
         $matchingIssues = @($issueRecords | Where-Object { $_.Scope -eq $plan.Directory.FullName -and $_.Id -eq $id })
         if ($matchingIssues.Count -ne 1) {
-            Add-ValidationError "Implementation plan references $id but found $($matchingIssues.Count) matching issue files in this artifact root ($($plan.FullName):$lineNumber)."
+            if ($closedWithoutIssueFiles) {
+                Add-ValidationWarning "Completed cycle's plan references $id, but its artifact root has no issue files; the cycle summary is its record ($($plan.FullName):$lineNumber)."
+            } else {
+                Add-ValidationError "Implementation plan references $id but found $($matchingIssues.Count) matching issue files in this artifact root ($($plan.FullName):$lineNumber)."
+            }
             continue
         }
         $issue = $matchingIssues[0]

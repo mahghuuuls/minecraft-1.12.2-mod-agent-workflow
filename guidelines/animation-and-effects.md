@@ -47,7 +47,7 @@ These findings come from earlier 1.12.2 work in this workflow. They are a starti
 - **Start:** play a named clip on a player by command.
 - **Pin:** hold a named clip at time `t` until released, so a still picture shows exactly that pose.
 - **Dump:** write one log line with the sampled pose for a clip and time. The line carries the same numbers a unit test asserts, so a picture, a log line, and a test value can be tied together.
-- **View:** set the camera view needed for a still. From toolkit `1.9.0` the Agent Test Toolkit turns the view and presses real keys itself ([Player Input](agent-diagnostics-toolkit.md#player-input)); a project that pins that version needs no view control of its own.
+- **View:** set the camera view needed for a still. From toolkit `1.9.0` the Agent Test Toolkit turns the view and presses real keys itself ([Player Input](agent-diagnostics-toolkit.md#player-input)); a project that pins that version or a later one needs no view control of its own.
 
 Pin and dump act on a client, while toolkit bundles run server commands. Build them as a server command that sends a message to the client, and guard the client side with a client setting whose default is off. A release build with the setting absent must behave as if the surface did not exist.
 

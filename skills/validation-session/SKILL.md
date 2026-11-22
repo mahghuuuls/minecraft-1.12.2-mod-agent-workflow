@@ -100,6 +100,12 @@ picture a menu or a mod's Mods list entry; bundles the inbox starts keep their c
 guideline, Player Input and Client Request Channel). Its limits are there too: the queue routes
 need the loader's input backend, RLCombat crashes a Forge development client in its own code, and
 with Gnetum `hide=chat` leaves the chat in the picture.
+With toolkit 1.10.0 a bundle waits for the client's answer to a step (`wait=done`, `client await`)
+and names the entity a click must hit (`expect=`), instead of guessing a delay; give a server read
+after a waited step a few ticks. A command that matches nothing now fails unless it is one of five
+removal commands or declares the key, so `testfor` is a check again. You can also read and assert
+one NBT value by path and any entity's health, and wait for a picture with `await screenshot`
+(same guideline, Tolerated Failures, Waiting For The Client, Other Capabilities To Plan Around).
 
 **Ask for one thing only: what the logs cannot hold.** Visual layout, animation, colour, sound,
 whether an input felt right, real multi-client behaviour, an environment whose files you cannot

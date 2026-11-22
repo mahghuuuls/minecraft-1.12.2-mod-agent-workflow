@@ -226,6 +226,32 @@ try {
     Assert-ExitCode 'link to the same ID in another cycle' 1 (Invoke-Validator)
     Write-Utf8 $planPath $planReady
 
+    $closedCycleRoot = Join-Path $documentationRoot 'cycles/CYCLE-000-closed-fixture'
+    New-Item -ItemType Directory -Path $closedCycleRoot -Force | Out-Null
+    $closedPlanPath = Join-Path $closedCycleRoot 'implementation-plan.md'
+    Write-Utf8 $closedPlanPath @'
+# Implementation Plan
+
+## Issue Summary
+
+| Issue | Title | Status | Dependencies |
+| --- | --- | --- | --- |
+| CYC0-001 | Described in the plan only | Done | None |
+'@
+    Assert-ExitCode 'a plan without issue files and without a cycle summary' 1 (Invoke-Validator)
+    $closedSummaryPath = Join-Path $closedCycleRoot 'cycle-summary.md'
+    Write-Utf8 $closedSummaryPath "# Cycle Summary`n`n- CYC0-001 done.`n"
+    $closedCycle = Invoke-Validator
+    Assert-ExitCode 'a completed cycle whose issues were never separate files' 0 $closedCycle
+    if ($closedCycle.Output -notlike '*Completed cycle''s plan references CYC0-001, but its artifact root has no issue files*') {
+        throw "Validator did not warn about the completed cycle without issue files. Output: $($closedCycle.Output)"
+    }
+    $closedIssuesRoot = Join-Path $closedCycleRoot 'issues'
+    New-Item -ItemType Directory -Path $closedIssuesRoot -Force | Out-Null
+    Write-Utf8 (Join-Path $closedIssuesRoot 'CYC0-002-other.md') "# CYC0-002: Other`n`n**Status:** Done`n"
+    Assert-ExitCode 'a completed cycle with issue files that lacks one' 1 (Invoke-Validator)
+    Remove-Item -LiteralPath $closedCycleRoot -Recurse -Force
+
     $activeCycleStatus = @'
 # Project Status
 
@@ -556,7 +582,7 @@ Change boundary: `<path>`, SHA-256 `00` (read-only).
         throw "Validator warned about the patch of an In Progress issue. Output: $($earlyPatch.Output)"
     }
 
-    Write-Host 'Workspace validator tests passed: valid state, stage statuses with a date and a note, Not Applicable stages and earlier record tables accepted (the active table checked strictly), plain and linked issue summaries with or without a status column (missing, duplicate, stale and cross-cycle targets rejected), and cycle-scoped identifiers accepted; evidence packs of Done issues checked (a change-boundary patch and a non-pack folder beside a pack not read as packs); a session map without a criterion-to-card table rejected before its campaign and accepted with one, a session-map card without a results line rejected and a recorded one accepted, for a work-folder campaign and for a change-cycle map that names its results file (cards by identifier, maps counted, an unlinked map warned); change-cycle issues with a status note or the older bold form read; a missing change-boundary patch of an Awaiting Validation or Done issue warned (also when named with backslashes) and a present or unnamed one, or a rooted path of another workspace, not; invalid status, missing stage artifacts, ledger or plan disagreement, and multiple active issues rejected.' -ForegroundColor Green
+    Write-Host 'Workspace validator tests passed: valid state, stage statuses with a date and a note, Not Applicable stages and earlier record tables accepted (the active table checked strictly), plain and linked issue summaries with or without a status column (missing, duplicate, stale and cross-cycle targets rejected), cycle-scoped identifiers accepted, and a completed cycle whose issues were never separate files warned rather than rejected; evidence packs of Done issues checked (a change-boundary patch and a non-pack folder beside a pack not read as packs); a session map without a criterion-to-card table rejected before its campaign and accepted with one, a session-map card without a results line rejected and a recorded one accepted, for a work-folder campaign and for a change-cycle map that names its results file (cards by identifier, maps counted, an unlinked map warned); change-cycle issues with a status note or the older bold form read; a missing change-boundary patch of an Awaiting Validation or Done issue warned (also when named with backslashes) and a present or unnamed one, or a rooted path of another workspace, not; invalid status, missing stage artifacts, ledger or plan disagreement, and multiple active issues rejected.' -ForegroundColor Green
 } finally {
     $resolvedTestRoot = [System.IO.Path]::GetFullPath($testRoot)
     $resolvedTempRoot = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath())

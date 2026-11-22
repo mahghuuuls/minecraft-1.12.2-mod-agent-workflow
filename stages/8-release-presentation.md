@@ -371,8 +371,9 @@ Record the suggested shots, any staged configuration, and its reversion in `rele
 When screenshots are agent-captured, the agent follows the shot list itself:
 
 - Stage each scene in a disposable world, with the released jar or the validated release candidate. Use as many launches as the shots need; announce each graphical launch as Project Setup requires.
-- Capture with the means the runtime offers (with the Agent Test Toolkit: screenshots that leave out the chat and toasts, menu pictures, the Mods list entry). Keep a real mouse pointer and other windows out of the frame, and set the window size the platform displays well.
+- Capture with the means the runtime offers (with the Agent Test Toolkit: screenshots that leave out the chat and toasts, menu pictures). Keep a real mouse pointer and other windows out of the frame, and set the window size the platform displays well.
 - Open and read every picture before selecting it. Discard a picture with debug text, test markers, half-drawn screens, or anything that shows behaviour the mod does not have; retake it.
+- Select gallery pictures that show what the mod does in play. A Mods list entry is discovery evidence for the handoff, not a gallery picture, unless the owner asks for one.
 - Revert staged state after capture, as for any staged scenario.
 - Deliver the selected gallery pictures in the [publication packet](#publication-packet): for each, its file path, a platform title and description written for players (on CurseForge, at most 128 and 256 characters), and which picture to mark as the featured image. The owner may replace or drop any of them.
 
