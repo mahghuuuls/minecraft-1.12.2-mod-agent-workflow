@@ -16,7 +16,7 @@ A skill does not fix the drift; the agent will do it again. What it replaces is 
 
 ## Moment triggers
 
-Three skills are of a second kind. `validation-session`, `close-campaign`, and `release-check` add no rule of their own; each says "read this guideline or procedure now, then do it" at a moment where the right procedure is often skipped or started from memory: before the session map, after the last card, after the release commit. Install them when those moments keep going wrong. An agent may invoke a moment trigger itself when it reaches the moment, and it may re-invoke one after a context loss; the workflow neither requires nor forbids that.
+Four skills are of a second kind. `validation-session`, `close-campaign`, `release-check`, and `refresh-workflow` add no rule of their own; each says "read this guideline or procedure now, then do it" at a moment where the right procedure is often skipped or started from memory: before the session map, after the last card, after the release commit, after a workflow update or a Toolkit release. Install them when those moments keep going wrong. An agent may invoke a moment trigger itself when it reaches the moment, and it may re-invoke one after a context loss; the workflow neither requires nor forbids that.
 
 ## The Skills
 
@@ -31,6 +31,7 @@ Start from the symptom:
 - Green tests you do not trust: `prove-it-can-fail`.
 - Paperwork behind the work: `records-sync`.
 - Agent resuming in the wrong place or on stale rules: `read-before-resume`.
+- Workflow updated, or a new Toolkit released, while projects are running: `refresh-workflow`.
 
 Install only what the observed problem calls for. The failure log, not the catalogue, is the shopping list. Full detail on each skill, including the documented failures behind it, is in **[SKILLS-GUIDE.md](SKILLS-GUIDE.md)**.
 
@@ -45,6 +46,9 @@ Install only what the observed problem calls for. The failure log, not the catal
 
 - **`close-campaign/`** closes an owner-assisted validation campaign in the order `procedures/close-campaign.md` specifies: staged evidence, pack specification, results file, follow-up review, commit, pack, records, instance reset last. Use it when the last card has a result, or when an agent reaches for the reset or the pack capture early.
   *A moment trigger; the order it protects was learned on Claude Fable 5.1.*
+
+- **`refresh-workflow/`** brings a running project up to the latest published workflow and, when one is released, the latest Agent Test Toolkit, through the update check in `guidelines/process-control.md` and Changing The Pinned Version in `guidelines/agent-diagnostics-toolkit.md`, then reports what changed for the project. Use it in each running project after a workflow update or a Toolkit release.
+  *A moment trigger; it replaces the same instruction typed into every running agent.*
 
 - **`release-check/`** builds the release jar from the committed revision, inspects it from the inside, and sees it discovered once in the test instance, in the order `procedures/release-build-and-discovery.md` specifies. Use it after the release-preparation commit.
   *A moment trigger; the failures it protects against (daemon lock, stale jar, inferred inspection) were met on Claude Fable 5.1.*

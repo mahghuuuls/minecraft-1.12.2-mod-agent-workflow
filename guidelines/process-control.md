@@ -72,6 +72,14 @@ Before presenting the selection of a new mod-development workflow (Initial Devel
 
 For a mod-development workflow, record the result with the workflow selection in `project-status.md`: up to date, updated to `<revision>`, declined with the number of commits behind, or not checked and why.
 
+**On request during a workflow.** The owner can ask for this check at any point of an active mod workflow, for example after a workflow update was pushed from another project. The request authorizes the fast-forward of step 2. Then:
+
+- Read the changed files that govern the current stage or checkpoint and the work still ahead, not only the first stage. Apply the new rules from the next step onward. Work already approved keeps its approval; a new rule that would change approved work is a backward transition under this file's rules, raised with the owner.
+- During an active validation campaign, finish or close the campaign on the rules it started with, unless the owner chooses otherwise. Changing its rules mid-run mixes evidence gathered under two procedures.
+- Compare owner defaults, the workflow defaults and the approved setup as in step 3, and complete any required Project Setup amendment before the affected launch.
+- When the request also asks for the latest Toolkit, follow [Changing The Pinned Version](agent-diagnostics-toolkit.md#changing-the-pinned-version).
+- Record the result in the current workflow entry of `project-status.md` with its date, and give the owner a short summary of what changed for this project.
+
 A fast-forward update is not a process edit. It brings the checkout to the published workflow and is allowed during mod development with the owner's authorization; changing process files remains Process Maintenance mode.
 
 ## Process Maintenance Control

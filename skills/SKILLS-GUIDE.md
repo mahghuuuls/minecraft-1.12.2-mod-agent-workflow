@@ -58,6 +58,14 @@ Runs the first release build and its discovery launch through `procedures/releas
 
 **Where observed:** Claude Fable 5.1, same project, at the release of version 1.0.0.
 
+### `refresh-workflow`
+
+Runs the Workflow Repository Update Check on request in a running project, re-reads what changed, and moves the project to the latest released Agent Test Toolkit through Changing The Pinned Version, then reports in a few lines.
+
+**Failure it remedies:** none in an agent; it replaces an owner chore. After each workflow update or Toolkit release, the owner typed the same instruction into every running agent: update the workflow from the repository, learn its changes, continue the cycle on them, and switch the tests and instances to the newer Toolkit.
+
+**Where observed:** the owner's own practice across several concurrent projects, recorded 2026-11-22 after the Toolkit 1.10.0 release.
+
 ### `standards-review`
 
 Briefs an independent reviewer through `procedures/independent-review-brief.md` against `guidelines/coding-standards.md` and the owning issue, with an instruction that forbids rubber-stamping, then makes the findings get handled on the record.

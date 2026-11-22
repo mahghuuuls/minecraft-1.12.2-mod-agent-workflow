@@ -55,6 +55,17 @@ When the selected template supports a development-only runtime configuration, us
 
 Do not clone the toolkit repository into every mod project. A source checkout is optional reference material under `workspace/dependencies/` when exact source inspection is needed, and it remains a separate repository. The released JAR is sufficient for normal use.
 
+### Changing The Pinned Version
+
+A project keeps its pinned Toolkit until the owner asks for another version, directly or by asking to move to the latest Toolkit. That request authorizes the steps below except where a step says to ask first.
+
+1. **Find and verify the release.** Read the Toolkit's releases (the repository above, or the CurseForge page). Take the newest release, unless the owner named a version. Verify the JAR as in the acquisition order above and record its source, version, file name and SHA-256. A version newer than the pin but not released is not a candidate.
+2. **Read what changed.** Read every changelog entry between the pinned version and the new one, the **Changed** and **Compatibility** parts first, and this guide's notes for those versions. Search the project's own bundles, session maps, test cards and scripts for each changed behaviour (for example, from `1.10.0` a `testfor` that matches nothing fails; Tolerated Failures above). List every project file the change affects.
+3. **Ask first when needed.** Ask the owner before going on when a validation campaign is active (do not replace the JAR during it; finish or close it first), when the new version changes the shared test instance's baseline (Shared Test Instance Preparation in `guidelines/project-defaults.md`), or when the change would alter an approved requirement, test card or bundle beyond a mechanical update.
+4. **Switch.** Record the new pin as a Project Setup amendment; the owner's request is its approval, and the amendment names the request. Replace the JAR in the development runtimes through the template's development-only path (Runtime Placement above), and in each isolated runtime profile the project still uses (refresh or prepare under [Isolated Cleanroom Validation](../procedures/isolated-cleanroom-validation.md#preparation); an older prepared runtime stays as it was). Update the project files from step 2 that need only a mechanical change, such as a declared tolerance or a wait in place of a fixed delay, and record each.
+5. **Confirm.** At the next launch, confirm the loaded version from the startup log and the capability command, and read the new version's `AGENTS.md` before writing bundles for it. Evidence gathered with the earlier version stays valid only where the issue explains why the change does not affect it.
+6. **Report.** Record the change in `project-status.md` and the setup amendment, and tell the owner in a few lines: the old and new versions, what changed for this project, what was updated, and what still waits for a decision.
+
 CurseForge availability affects only the preferred acquisition method. It does not block designing the integration or using another verified release artifact. Do not invent CurseMaven coordinates before the approved file is publicly available and its project and file identifiers have been inspected.
 
 ## Runtime Placement
