@@ -288,6 +288,23 @@ class PrepareTests(unittest.TestCase):
             client_section = text[text.index('client {'):text.index('}', text.index('client {'))]
             self.assertIn('B:dismissTutorial=true', client_section)
 
+    def test_chat_history_stays_shown_unless_the_profile_hides_it(self):
+        root = Path(self.invoke()['root'])
+        self.assertNotIn('hideChatHistory', (root / 'client/config/devtool/devtool.cfg').read_text())
+        self.cfg['hideChatHistory'] = True
+        write_json(self.profile, self.cfg)
+        root = Path(prepare(self.profile, self.workspace, 'hidden-chat')['root'])
+        for side in ('client', 'server'):
+            text = (root / side / 'config/devtool/devtool.cfg').read_text()
+            client_section = text[text.index('client {'):text.index('}', text.index('client {'))]
+            self.assertIn('B:hideChatHistory=true', client_section)
+
+    def test_hide_chat_history_must_be_a_boolean(self):
+        self.cfg['hideChatHistory'] = 'yes'
+        with self.assertRaisesRegex(RuntimeErrorDetail, 'hideChatHistory'):
+            self.invoke()
+        self.assertFalse((self.workspace / 'runtime').exists())
+
     def test_toolkit_channel_input_cannot_be_imported(self):
         self.cfg['files'] = [{**self.pin(self.source / 'client.jar'), 'target': 'client/config/devtool/client-inbox/status.json'}]
         with self.assertRaisesRegex(RuntimeErrorDetail, 'Tool-managed'):

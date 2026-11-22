@@ -121,6 +121,9 @@ def prepare(profile_path, workspace, name):
     # The server always cancels Forge's startup questions. The client may instead confirm them, or leave them to the screen.
     client_query = cfg.get('clientQueryResult', 'cancel')
     require(client_query in ('cancel', 'confirm', 'none'), 'clientQueryResult must be cancel, confirm or none')
+    # Toolkit 1.10.0 and later hide the chat history in play and in the chat screen with this client option.
+    hide_chat = cfg.get('hideChatHistory', False)
+    require(type(hide_chat) is bool, 'hideChatHistory must be true or false')
     extra_jvm = jvm_properties(cfg.get('jvmArgs', []))
     java = verify_file(cfg['java']['path'], cfg['java']['sha256'])
     require(java.name.lower() == 'java.exe', 'Select java.exe, not a launcher or shell')
@@ -319,7 +322,7 @@ def prepare(profile_path, workspace, name):
     for side in ('client', 'server'):
         game = root / side
         (game / 'config/devtool').mkdir(parents=True, exist_ok=True)
-        (game / 'config/devtool/devtool.cfg').write_text('client {\n B:allowActions=true\n B:requestChannel=true\n B:applyOnJoin=false\n B:dismissTutorial=true\n}\ninbox {\n B:enabled=true\n B:openOnLocalJoin=true\n B:localJoinOperator=false\n}\njoin {\n B:enabled=false\n}\n', encoding='utf-8')
+        (game / 'config/devtool/devtool.cfg').write_text('client {\n B:allowActions=true\n B:requestChannel=true\n B:applyOnJoin=false\n B:dismissTutorial=true\n' + (' B:hideChatHistory=true\n' if hide_chat else '') + '}\ninbox {\n B:enabled=true\n B:openOnLocalJoin=true\n B:localJoinOperator=false\n}\njoin {\n B:enabled=false\n}\n', encoding='utf-8')
     (root / 'client/options.txt').write_text('pauseOnLostFocus:false\nfullscreen:false\nrenderDistance:6\nmaxFps:60\nsoundCategory_master:0.0\nmipmapLevels:0\n', encoding='utf-8')
     (root / 'server/eula.txt').write_text('# Recorded owner acceptance: see runtime.json authorization.\neula=true\n', encoding='utf-8')
     player_uuid = str(uuid.UUID(bytes=hashlib.md5(('OfflinePlayer:' + player).encode()).digest(), version=3))
