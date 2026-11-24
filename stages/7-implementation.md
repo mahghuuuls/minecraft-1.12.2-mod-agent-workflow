@@ -532,7 +532,7 @@ After a clean committed checkpoint, confirm the repository is clean and report t
 23. Mark the issue **Done** only when the Definition of Done is satisfied. When only approved campaign cards remain, mark it **Awaiting Validation** and follow the campaign procedure instead.
 24. Prepare the issue or completed-campaign commit checkpoint: run `scripts/validate-workspace.ps1` from the workflow root and resolve its findings, then check the routine Git policy and any owner restrictions.
 25. Create the reviewed commit without a separate prompt under the automatic policy; otherwise apply the recorded permission or deferral. Push timing remains governed by the collaboration guideline.
-26. Select the next authorized Ready issue after the commit checkpoint is resolved, or follow the approved validation campaign's recorded sequence.
+26. Select the next authorized Ready issue after the commit checkpoint is resolved, or follow the approved validation campaign's recorded sequence. Starting it under the standing authorization is not a question to the owner, also right after an owner checkpoint closed: report the move and continue. Stop only at a pause point the authorization names.
 
 ### Executing A Decision Issue
 

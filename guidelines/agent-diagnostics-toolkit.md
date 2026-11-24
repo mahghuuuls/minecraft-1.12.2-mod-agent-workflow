@@ -190,7 +190,7 @@ If the owner would otherwise type a deterministic multi-command setup, reset, in
 Every setup bundle should normally:
 
 - Start a named diagnostic session.
-- Establish or reset the complete starting state.
+- Establish or reset the complete starting state. In a world that shares other mods' world generation (a pack profile), this includes clearing the scene area of entities and blocks those mods can bring there, such as mobs from a nearby structure.
 - Inspect relevant bypass state such as game mode, held items, inventory, or target state.
 - Enable only the narrow event categories needed for the test, after noisy setup actions finish.
 - Place a mark immediately before each owner action whose absence would otherwise be ambiguous.
