@@ -41,6 +41,7 @@
 ## Compatibility Findings
 
 -
+- Integration survey coverage, candidate roster and unresolved cases, when applicable:
 
 ## Performance Considerations
 

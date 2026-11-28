@@ -193,6 +193,8 @@ Do not classify a feature as feasible merely because a possible approach can be 
 
 Investigate the compatibility questions from [Concept and Scope](1-concept-and-scope.md#modpack-compatibility) or approved Change Intake. Inspect the [read-only reference](../guidelines/project-defaults.md#read-only-modpack-references) or representative set for mods that supply, consume, or alter the same behavior. Prioritize different mechanisms and likely conflicts, such as another mod changing the same event, data, or method. Check the shared Minecraft, Forge, or provider behavior that could support several cases and identify where a dedicated integration or safe fallback may be needed.
 
+For an approved integration survey, inventory the agreed inputs and screen them against the eligibility rule. A pack-wide pass should account for each installed mod or documented group, then investigate plausible candidates. Present the proposed roster, evidence and unresolved or excluded candidates before Requirements approval. Identify any version or configuration boundary that changes the recommendation. The resulting roster and later runtime qualification have separate evidence.
+
 Record the relevant versions, configuration, and evidence in Compatibility Findings. Distinguish inspected or inferred interactions from observed runtime behavior, and name what remains to be tested. Bring findings that change the intended support back to the owner.
 
 ## Broad Mob Compatibility

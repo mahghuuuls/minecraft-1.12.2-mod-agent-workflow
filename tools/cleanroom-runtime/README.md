@@ -88,13 +88,13 @@ When the recorded Java launch path needs `host-run`, use its finite-command wrap
 
 | Action | Fields and success condition |
 | --- | --- |
-| `start` | `side`; waits for a live server's Done marker or this client's fresh Toolkit channel timestamp |
+| `start` | `side`; waits for a live server's Done marker or this client's fresh Toolkit channel timestamp. Optionally stage a pinned server `configFixture` or client `resourcePack` for this launch |
 | `stop` | `side`; sends server `stop` or the appropriate Toolkit client quit and requires exit zero |
 | `console` | Server `side`, one-line `text`, `contains`; requires that marker in output produced after the command |
 | `bundle` | Server `side`, `name`; waits for a new matching console bundle result and zero failed commands |
 | `request` | `side`, `text`, optional `channel` (`inbox` or `client-inbox`); checks request identity and `outcome` |
 | `screenshot` | Inbox sender `side`; waits for a unique image and its client's saved record; inspect the image afterward |
-| `pair` | After server readiness, before client start; copies the ephemeral Toolkit local proof only between these two disposable directories |
+| `pair` | After server readiness, before client start. With `"returning": true`, re-pairs an existing owned client with a server launched after it, after the Toolkit confirms the client's disconnected screen |
 | `waitLog` | `side`, `contains`; waits for a marker in this process's console log |
 | `ownerWait` | `side`, `contains` (a Toolkit mark label: 4 to 128 letters, digits, `_`, `.` or `-`); holds the session while the owner works, until this process's console log shows a Toolkit `[MARK]` line with exactly that label, written after the step began. Ordinary log or chat lines that contain the word do not count. It takes no `timeout`: only the mark, the session deadline or an exited process ends it, so an owner pause never runs the teardown early. The agent releases it when the owner reports the card done, or, for a hold placed before a timed owner step, when the owner reports being ready ([Card-Writing Rules](../../guidelines/manual-validation.md#card-writing-rules)), with a bundle that runs `devtool mark <label>`, sent through the server inbox (`tools/devtool-inbox` `send`); that request and its answer appear in the launch's `after` snapshot of `config/`, not in `events.json`. Validated on the dedicated server side; the client side applies where the marks reach the client's console (single player) and is not yet validated in a game |
 | `expectExit` | `side`, optional `code` (default zero); waits for the exact child to exit |
@@ -102,7 +102,13 @@ When the recorded Java launch path needs `host-run`, use its finite-command wrap
 
 Each step except `ownerWait` accepts `timeout` (default 120 seconds, maximum 600), bounded by the session deadline. Request `expect` defaults to `done`; `failed` or `refused` also requires the specific `reason`. Request and console text support `{player}`, `{port}` and `{run}` substitutions. `{run}` is unique and expands to 24 characters. Before launch, the runner checks that successful client-inbox `create` and `open` requests fit the Toolkit limit of 32 characters after substitution. A dynamic port reserves five digits. Requests explicitly testing a refusal still go to the Toolkit.
 
-The paired server has an explicit operator entry for the generated offline test identity, scoped to this isolated server. `pair` is required because these two game folders are separate; the client otherwise cannot prove a local join. No proof content is logged or included in snapshots, and proofs are removed on cleanup. Never copy a real server's credentials or use this route to access another server.
+The paired server has an explicit operator entry for the generated offline test identity, scoped to this isolated server. `pair` is required because these two game folders are separate; the client otherwise cannot prove a local join. It transfers the ephemeral proof between those folders. The returning pair records the unchanged client PID and the new server PID. Follow the returning pair with a client `connect 127.0.0.1:{port}` request and verify the fresh join and server inbox. Proof content is excluded from evidence and removed on cleanup.
+
+### Temporary launch fixtures
+
+- On a server `start`, use `"configFixture": {"path": "<absolute source>", "sha256": "<pin>", "target": "config/mod.cfg"}`. The target's parent directory must already exist. The runner stages one file per launch under `server/config/`, with Toolkit-managed configuration and channels reserved.
+- On a client `start`, use `"resourcePack": {"path": "<absolute ZIP>", "sha256": "<pin>"}`. The ZIP has a root `pack.mcmeta` with pack format 3. The runner uses a digest-derived filename and appends it to the existing resource pack list, creating the option when necessary. Read the runtime's resource reload or a distinguishing in-game result to verify that Minecraft loaded it.
+- The launch evidence retains the fixture bytes, the initial settings and the effective settings. After the process stops, the runner restores the original target or options and removes the staged fixture ZIP. If a supervisor is interrupted before restoration, use the launch's `before` snapshot and `fixture` receipt to check and restore the owned paths before reusing the runtime.
 
 [smoke-session.json](examples/smoke-session.json) uses [smoke-bundles.json](examples/smoke-bundles.json), which must be included in both profile sides. It tests a placed block across actual process restarts, single player, local multiplayer, expected failure, screenshots, an inventory action and controlled server interruption. It is a test of the runtime facility, not proof that a project mod works. Replace or extend its steps and bundles with criterion-specific project checks.
 

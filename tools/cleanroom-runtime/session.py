@@ -13,6 +13,7 @@ import uuid
 
 from common import (bounded, check_tree, plain_path, read_json, relative, require,
                     separate, sha256, verify_file, write_json)
+from fixtures import LaunchFixture, validate_start_fixture
 from windows_job import Job
 
 
@@ -69,6 +70,9 @@ def validate_plan(plan):
         require(step.get('action') in actions, 'Unknown session action')
         if step['action'] != 'pair':
             require(step.get('side') in ('server', 'client'), 'Each action needs a runtime side')
+        if step['action'] == 'pair':
+            require(type(step.get('returning', False)) is bool, 'Pair returning must be true or false')
+        validate_start_fixture(step)
         if step['action'] == 'ownerWait':
             # Only the agent's fresh marker or the session deadline ends it; a timer cannot release an owner pause.
             require('timeout' not in step, 'ownerWait has no timeout; the session deadline bounds it')
@@ -109,6 +113,7 @@ class Game:
         self.started = int(time.time() * 1000)
         self.p = None
         self.expected_exit = False
+        self.fixture = LaunchFixture(self)
 
     def start(self):
         self.p = self.session.job.start(self.command(), cwd=self.dir, stdin=subprocess.PIPE,
@@ -234,7 +239,10 @@ class Game:
             if self.p and self.p.stdin:
                 self.p.stdin.close()
             self.log_handle.close()
-            self.snapshot('after')
+            try:
+                self.snapshot('after')
+            finally:
+                self.fixture.restore()
         if failed:
             raise failed
 
@@ -345,16 +353,30 @@ class Session:
                 self.configure_server()
             game = Game(self, side, f'{number:03d}-{side}')
             self.games[side] = game
+            game.fixture.stage(step)
             game.start()
             game.ready(timeout)
             return
         if action == 'pair':
-            require('server' in self.games and 'client' not in self.games, 'Pair after server startup and before client startup')
-            server = self.games['server']
-            secret = server.dir / 'config/devtool/local-join.secret'
+            server, client = self.games.get('server'), self.games.get('client')
+            returning = step.get('returning', False)
+            require(server and bool(client) == returning,
+                    'Pair after server startup and before client startup, or explicitly re-pair a disconnected owned client')
+            require(server.p.poll() is None, 'Pair requires the owned server to be running')
+            if returning:
+                require(client.p.poll() is None, 'Re-pair requires the owned client to be running')
+                require(client.label < server.label, 'Re-pair requires a server launched after the existing client')
+                screen = client.request('screen', 'client-inbox', timeout=timeout)
+                require(screen.get('screen') == 'net.minecraft.client.gui.GuiDisconnected',
+                        'Re-pair requires the existing client at the disconnected screen')
+            secret = plain_path(server.dir / 'config/devtool/local-join.secret')
             server.wait(secret.exists, timeout)
-            shutil.copyfile(secret, self.root / 'client/config/devtool/local-join.secret')
-            self.record('local-pairing', note='ephemeral proof copied only between the two isolated directories')
+            target = plain_path(self.root / 'client/config/devtool/local-join.secret')
+            shutil.copyfile(plain_path(secret), target)
+            if returning:
+                self.record('local-pairing-return', clientPid=client.p.pid, serverPid=server.p.pid)
+            else:
+                self.record('local-pairing', note='ephemeral proof copied only between the two isolated directories')
             return
         require(side in self.games, f'{side} is not running')
         game = self.games[side]

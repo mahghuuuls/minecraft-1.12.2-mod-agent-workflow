@@ -21,6 +21,8 @@ if mode == 'hang':
     time.sleep(60)
     sys.exit(0)
 if mode == 'server':
+    proof = Path('config/devtool/local-join.secret')
+    proof.write_text(Path('child-pid.txt').read_text())
     print('Done (0.1s)!', flush=True)
     for line in sys.stdin:
         if line.strip() == 'stop':
@@ -43,6 +45,9 @@ else:
                 reply = {'id': path.stem, 'request': text, 'outcome': 'refused', 'reason': 'busy'}
             else:
                 reply = {'id': path.stem if mode != 'wrong-id' else 'someone-else', 'request': text, 'outcome': 'done'}
+                if text == 'screen' and mode in ('client-disconnected', 'client'):
+                    reply['screen'] = ('net.minecraft.client.gui.GuiDisconnected' if mode == 'client-disconnected'
+                                       else 'net.minecraft.client.gui.GuiMainMenu')
             temp = path.with_suffix('.tmp')
             temp.write_text(json.dumps(reply))
             temp.rename(path.with_suffix('.result.json'))

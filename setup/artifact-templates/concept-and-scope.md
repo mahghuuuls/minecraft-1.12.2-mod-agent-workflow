@@ -41,6 +41,7 @@
 - Reference pack or representative mod set:
 - Shared systems and intended behavior alongside other mods:
 - Named first-release integrations, when applicable:
+- Integration discovery boundary, when applicable (named mods, representative sample, or entire reference pack):
 - Questions that could change scope:
 
 ## Diagnostic Mode Decision

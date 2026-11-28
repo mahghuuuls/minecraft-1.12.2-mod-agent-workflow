@@ -13,6 +13,7 @@ import time
 import threading
 import unittest
 from unittest.mock import patch
+import zipfile
 
 TOOL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOL))
@@ -72,6 +73,88 @@ class RuntimeTests(unittest.TestCase):
         events = json.loads((Path(result['evidence']) / 'events.json').read_text())
         texts = [e.get('text') for e in events if e.get('event') == 'request']
         self.assertEqual(['quit', 'client quit'], texts)
+
+    def test_repair_after_restart_keeps_client_and_stages_pinned_config(self):
+        target = self.root / 'server/config/test.cfg'
+        target.write_bytes(b'base')
+        source = Path(self.tmp.name).resolve() / 'alternate.cfg'
+        source.write_bytes(b'restart fixture')
+        steps = [
+            {'action': 'start', 'side': 'server'},
+            {'action': 'pair'},
+            {'action': 'start', 'side': 'client'},
+            {'action': 'stop', 'side': 'server'},
+            {'action': 'start', 'side': 'server', 'configFixture': {
+                'path': str(source), 'sha256': sha256(source), 'target': 'config/test.cfg'}},
+            {'action': 'pair', 'returning': True},
+            {'action': 'stop', 'side': 'server'},
+            {'action': 'stop', 'side': 'client'},
+        ]
+        plan = {'schema': 1, 'steps': steps, 'timeoutSeconds': 15, 'stopSeconds': 2}
+        for mode in ('client-disconnected', 'client'):
+            with self.subTest(mode=mode), contextlib.redirect_stdout(self.sink), patch.object(
+                    Game, 'command', lambda game: [sys.executable, str(FAKE), 'server' if game.side == 'server' else mode]):
+                result = Session(self.root, plan).run()
+                evidence = Path(result['evidence'])
+                events = json.loads((evidence / 'events.json').read_text())
+                returns = [row for row in events if row['event'] == 'local-pairing-return']
+                if mode == 'client-disconnected':
+                    self.assertEqual('passed', result['status'], result['errors'])
+                    client = next(row for row in events if row['event'] == 'launched' and row['side'] == 'client')
+                    self.assertEqual([client['pid']], [row['clientPid'] for row in returns])
+                else:
+                    self.assertIn('disconnected screen', str(result['errors']))
+                    self.assertEqual([], returns)
+                self.assertEqual(source.read_bytes(), (evidence / '004-server/after/config/test.cfg').read_bytes())
+                self.assertEqual(b'base', target.read_bytes())
+                self.assertFalse(list(evidence.rglob('local-join.secret')))
+                self.assertFalse(list(self.root.rglob('local-join.secret')))
+
+    def test_resource_pack_is_retained_and_options_restored_after_success_or_failure(self):
+        source = Path(self.tmp.name).resolve() / 'locale.zip'
+        with zipfile.ZipFile(source, 'w') as archive:
+            archive.writestr('pack.mcmeta', '{"pack":{"pack_format":3,"description":"locale"}}')
+        options = self.root / 'client/options.txt'
+        digest = sha256(source)
+        for original, mode in ((b'lang:en_us\r\n', 'client'),
+                               (b'lang:en_us\r\nresourcePacks:["existing.zip"]\r\n', 'wrong-id')):
+            with self.subTest(mode=mode):
+                options.write_bytes(original)
+                result = self.session([
+                    {'action': 'start', 'side': 'client', 'resourcePack': {'path': str(source), 'sha256': digest}},
+                    {'action': 'request', 'side': 'client', 'channel': 'client-inbox', 'text': 'screen'},
+                ], mode=mode)
+                evidence = Path(result['evidence']) / '000-client'
+                expected = 'passed' if mode == 'client' else 'failed'
+                self.assertEqual(expected, result['status'], result['errors'])
+                pack = next((evidence / 'fixture').glob('*.zip'))
+                self.assertEqual(digest, sha256(pack))
+                shown = (evidence / 'after/options.txt').read_text()
+                self.assertIn(pack.name, shown)
+                if b'existing.zip' in original:
+                    self.assertIn('existing.zip', shown)
+                self.assertEqual(original, options.read_bytes())
+                self.assertFalse((self.root / 'client/resourcepacks').exists())
+
+    def test_pair_refuses_leftover_proof_after_intentional_server_exit(self):
+        result = self.session([
+            {'action': 'start', 'side': 'server'},
+            {'action': 'interrupt', 'side': 'server'},
+            {'action': 'pair'},
+        ], allowInterruptionTest=True)
+        self.assertEqual('failed', result['status'])
+        self.assertIn('owned server to be running', str(result['errors']))
+        self.assertFalse(list(self.root.rglob('local-join.secret')))
+
+    def test_fixture_manifest_rejects_unsafe_targets_and_wrong_side(self):
+        start = {'schema': 1, 'steps': [{'action': 'start', 'side': 'server'}]}
+        for target in ('config/../options.txt', 'config/DevTool/inbox/command.req', 'mods/example.jar'):
+            with self.subTest(target=target), self.assertRaises(RuntimeErrorDetail):
+                validate_plan({'schema': 1, 'steps': [
+                    {**start['steps'][0], 'configFixture': {'path': 'x', 'sha256': 'x', 'target': target}}]})
+        with self.assertRaisesRegex(RuntimeErrorDetail, 'client start'):
+            validate_plan({'schema': 1, 'steps': [
+                {**start['steps'][0], 'resourcePack': {'path': 'x', 'sha256': 'x'}}]})
 
     def test_client_stop_fails_on_non_inworld_refusal(self):
         result = self.session([{'action': 'start', 'side': 'client', 'timeout': 3},

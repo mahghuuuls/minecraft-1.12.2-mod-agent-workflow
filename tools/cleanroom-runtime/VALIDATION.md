@@ -50,6 +50,12 @@ Not covered: Forge single player through the client request channel, and other F
 
 On Cleanroom 0.7.14-alpha with LLibrary 1.7.20 and Toolkit 1.8.0, the existing disposable profile passed inventory verification with the first-launch Maven copy present. The server started and stopped cleanly. The client created a flat save with a 32-character expanded name and exited zero. A second plan with a 33-character name failed before either process started. The runtime tests also cover changed bytes, an unexpected extraction path, a missing embedded pin, and the save-name boundary for both create and open.
 
+## Returning client and temporary launch fixtures
+
+On Windows x64 with Cleanroom 0.7.14-alpha, Java 25, Toolkit 1.10.0, Fugue 0.25.5 and Scalar Legacy 1.0.1, a 15-step session used a pinned pack on the client and a pinned config file on the replacement server. Fugue and Scalar were installed on both sides after the first server canceled startup because its support mods were missing. The client loaded the fixture ZIP, joined the first server and rejoined the replacement server on a new loopback port with the same process. The disconnected screen was reported by the client and the Toolkit inbox answered on both servers. All three processes exited zero. Both initial files matched byte for byte after restoration, the staged ZIP and both proofs were absent, and the session lock was released. The disposable installation was removed after checking its evidence.
+
+The automated suite passed all 78 tests. Its added cases cover the disconnected-screen gate, refusal of a stopped server's leftover proof, fixture target validation, the absent resource-pack option, and byte-for-byte restoration after successful and failed sessions.
+
 ## Limits
 
 The project-JAR refresh has automated Windows coverage through preparation, the refresh CLI, and the next bounded session with a test child. Tests exercise single- and two-side placement, prior-build retention, session ownership, running-Java detection, pin and inventory drift, embedded-dependency changes, a session holding an obsolete manifest, and an interrupted installation. Real Minecraft startup after refresh and campaign disk and timing measurements remain unverified.

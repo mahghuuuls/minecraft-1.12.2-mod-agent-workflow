@@ -147,6 +147,8 @@ Apply the [modded deployment default](../guidelines/project-defaults.md#modpack-
 
 Define what makes content or behavior eligible before asking which named integrations are required. When the intended rule spans mod ecosystems, use named mods or the owner's pack as representative cases for Feasibility Research. Record a named integration as mandatory when the owner requires that particular integration.
 
+When coverage of other mods' content is a core feature, agree how broadly Feasibility Research should look for candidates. Choose named mods, a representative sample, or a read-only screening of the entire reference pack. Record the screening boundary and how candidates will be selected. Approval of the screening boundary authorizes research. Requirements Definition owns approval of the release roster.
+
 ## Broad Mob Compatibility
 
 When the proposed mod promises broad mob compatibility, settle the intended coverage with the owner before approving scope. Record which categories of vanilla and modded mobs should use the feature by default, any opt-in categories, and the intended treatment of bosses and neutral mobs, including whether normal provocation should be required. Identify the representative modpack or mod set for judging any promise about modded mobs.

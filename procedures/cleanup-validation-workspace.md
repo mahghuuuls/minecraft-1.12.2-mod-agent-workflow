@@ -14,7 +14,9 @@ In the current workflow or cycle ledger entry, use a bullet such as `- Validatio
 
 ### Retiring completed runtimes
 
-Default to proposing retirement of each completed disposable installation together with its staging directories in the first closure briefing. The next cycle prepares a fresh runtime from pinned inputs when its tests need one. Record a specific dependency for each installation or directory that must remain available. Measure the remaining footprint by purpose so that collections of small assets and both client and server copies are included.
+For a multi-profile campaign, agree on the owner-approved retirement scope before staging. Retire each stopped disposable installation after verifying its evidence and replay inputs and before preparing the next incompatible group when possible. If a path falls outside the approved scope, keep it and put it into the next cleanup briefing. Reuse a compatible project-owned installation while the campaign still depends on it.
+
+At closure, propose retirement of any remaining disposable installation together with its staging directories. The next cycle prepares a fresh runtime from pinned inputs when its tests need one. Record a specific dependency for each installation or directory that must remain available. Measure the remaining footprint by purpose so that collections of small assets and both client and server copies are included.
 
 Build the retirement inventory around three dispositions:
 
@@ -30,7 +32,7 @@ Before deleting original files, read back every archived payload, verify its dig
 
 Take the starting measurement before creating recovery archives, compressing files or removing anything. Measure the whole project directory containing the workflow checkout and its workspace. Include hidden files, repositories, runtime and staging data. Record the absolute root and the measurement method. Count logical file bytes without following directory links into other projects or shared caches. Report any inaccessible paths or concurrent writes that affect the comparison.
 
-After closure approval, recheck ownership, current cycle references, locks and running processes before removal. Confirm that retained copies and inputs still exist and match their recorded identities. Resolve each target inside the identified project-owned directory, skip links or junctions that redirect the path, and apply only the approved files that still match the preview. Remove a whole directory only when its complete contents were inventoried and approved and still match. Leave changed, busy or newly referenced items in place. On retry, recheck the remaining files against the approved list.
+Before applying an approved campaign or closure cleanup, recheck ownership, current cycle references, locks and running processes. Confirm that retained copies and inputs still exist and match their recorded identities. Resolve each target inside the identified project-owned directory, skip links or junctions that redirect the path, and apply only the approved files that still match the preview. Remove a whole directory only when its complete contents were inventoried and approved and still match. Leave changed, busy or newly referenced items in place. On retry, recheck the remaining files against the approved list.
 
 Verify the retained copies and affected evidence packs, release checksums and runtime input paths against their records. If a live ledger or session map points at a retired staging copy, direct it to the verified retained copy and run the workspace validator. Record the result in the closing workflow's existing ledger entry, including what was removed or skipped and measured space recovered. Distinguish logical file sizes from disk allocation when hard links or compression affect the result. If physical savings cannot be measured reliably, label the estimate. A deferred or partial cleanup does not delay publication or the next cycle.
 

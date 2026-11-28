@@ -105,6 +105,7 @@ Act as an implementation planner.
 - Apply [Gameplay Dependency Versions](../guidelines/project-defaults.md#gameplay-dependency-versions) to version coverage. Carry the approved current pins and any explicit older-version support decision into the verification plan, and justify each additional version case by the affected claim and change risk.
 - Ensure the dependency graph contains no cycles.
 - Schedule high-risk assumptions and implementation validations early.
+- For UI-heavy changes with multiple display paths, plan a small in-game showcase after the first representative implementation and before broad rollout. Use the combined profile relevant to the claim and exercise the real player-facing screens with a few representative fixtures. Record the visible checks and any owner-only presentation judgment. Use the [verification environment plan](#verification-environment-plan) and the existing issue or campaign checkpoint.
 - Define verification before implementation begins.
 - When a new or materially changed public extension point feeds an existing public contract or a consequential state change, plan one focused check in the issue's Verification section. Exercise the extension point and observe the affected behavior through their normal entry points. Choose an edge case from the approved contract. Apply this even to additive API changes with no reported defect.
 - For every manual runtime check, identify the authoritative state or event being tested and whether normal behavior exposes it reliably.
