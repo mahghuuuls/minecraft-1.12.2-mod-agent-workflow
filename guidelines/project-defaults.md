@@ -216,7 +216,7 @@ Default colored disclaimer for a Markdown target that accepts inline styling:
 <span style="color:#d6a100">**AI usage disclaimer:** This mod was developed with AI-agent assistance using [this agent workflow](https://github.com/mahghuuuls/minecraft-1.12.2-mod-agent-workflow). The project owner reviewed the work during development.</span>
 ```
 
-Use one inline `span` around the complete disclaimer so the label, explanatory text, and workflow link share the same color. Do not replace it with a block-level HTML element such as `<p>`; some distribution renderers preserve block styling but display nested Markdown notation literally.
+Use one inline `span` around the complete disclaimer so the label, explanatory text, and workflow link share the same color. Do not replace it with a block-level HTML element such as `<p>`; some distribution renderers preserve block styling but display nested Markdown notation literally. When placing the inline `<span>` below an opening paragraph on CurseForge, put `<br>` on the line immediately after that paragraph followed by a blank line before the `<span>`; CurseForge merges a blank-line-only inline `<span>` into the preceding paragraph and parses `---` directly under a paragraph as a Setext heading.
 
 ## Commit Messages
 

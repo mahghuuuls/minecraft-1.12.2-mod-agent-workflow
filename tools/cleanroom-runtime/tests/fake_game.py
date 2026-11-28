@@ -28,18 +28,37 @@ if mode == 'server':
         print('ANSWER ' + line.strip(), flush=True)
 else:
     inbox = Path('config/devtool/client-inbox')
+    world_inbox = Path('config/devtool/inbox')
     inbox.mkdir(parents=True, exist_ok=True)
     if mode != 'stale':
         (inbox / 'status.json').write_text(json.dumps({'startedAtMillis': int(time.time() * 1000)}))
     while True:
         for path in inbox.glob('*.req'):
             text = path.read_text().strip()
-            reply = {'id': path.stem if mode != 'wrong-id' else 'someone-else', 'request': text, 'outcome': 'done'}
+            if mode == 'client-inworld' and text == 'quit':
+                reply = {'id': path.stem, 'request': text, 'outcome': 'refused', 'reason': 'inWorld'}
+                world_inbox.mkdir(parents=True, exist_ok=True)
+                (world_inbox / 'status.json').write_text(json.dumps({'startedAtMillis': int(time.time() * 1000)}))
+            elif mode == 'client-refuse' and text == 'quit':
+                reply = {'id': path.stem, 'request': text, 'outcome': 'refused', 'reason': 'busy'}
+            else:
+                reply = {'id': path.stem if mode != 'wrong-id' else 'someone-else', 'request': text, 'outcome': 'done'}
             temp = path.with_suffix('.tmp')
             temp.write_text(json.dumps(reply))
             temp.rename(path.with_suffix('.result.json'))
             path.unlink()
-            if text == 'quit':
+            if text == 'quit' and reply.get('outcome') == 'done':
                 time.sleep(.25)
                 sys.exit(0)
+        if world_inbox.exists():
+            for path in world_inbox.glob('*.req'):
+                text = path.read_text().strip()
+                reply = {'id': path.stem, 'request': text, 'outcome': 'done'}
+                temp = path.with_suffix('.tmp')
+                temp.write_text(json.dumps(reply))
+                temp.rename(path.with_suffix('.result.json'))
+                path.unlink()
+                if text == 'client quit':
+                    time.sleep(.1)
+                    sys.exit(0)
         time.sleep(.025)

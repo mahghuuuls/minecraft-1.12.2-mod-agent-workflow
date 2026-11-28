@@ -171,7 +171,8 @@ class Game:
         answer = waiter(lambda: maybe_json(inbox / (request_id + '.result.json')), timeout)
         require(answer.get('id') == request_id and answer.get('request') == text, 'Toolkit answer identity mismatch')
         self.session.record('request', side=self.side, text=text, answer=answer)
-        require(answer.get('outcome') == expect, f'Unexpected Toolkit result: {answer}')
+        if expect is not None:
+            require(answer.get('outcome') == expect, f'Unexpected Toolkit result: {answer}')
         if reason:
             require(answer.get('reason') == reason, 'Unexpected failure reason')
         if text.startswith('run ') and 'resultFile' in answer:
@@ -207,7 +208,14 @@ class Game:
                         elif (self.dir / 'config/devtool/inbox/status.json').exists():
                             self.request('client quit', timeout=timeout, cleanup=True)
                         else:
-                            self.request('quit', 'client-inbox', timeout=timeout, cleanup=True)
+                            answer = self.request('quit', 'client-inbox', timeout=timeout, expect=None, cleanup=True)
+                            if answer.get('outcome') == 'refused' and answer.get('reason') == 'inWorld':
+                                if server and server.p.poll() is None:
+                                    server.request('client quit', timeout=timeout, cleanup=True)
+                                else:
+                                    self.request('client quit', timeout=timeout, cleanup=True)
+                            else:
+                                require(answer.get('outcome') == 'done', f'Unexpected Toolkit result: {answer}')
                     self.p.wait(timeout)
                     require(self.p.returncode == 0, f'Nonzero shutdown: {self.p.returncode}')
                     self.session.record('stopped', side=self.side, label=self.label, exitCode=self.p.returncode)

@@ -65,6 +65,20 @@ class RuntimeTests(unittest.TestCase):
                                {'action': 'expectExit', 'side': 'client', 'timeout': 3}], mode='client')
         self.assertEqual('passed', result['status'])
 
+    def test_client_stop_falls_back_to_inbox_when_refused_in_world(self):
+        result = self.session([{'action': 'start', 'side': 'client', 'timeout': 3},
+                               {'action': 'stop', 'side': 'client'}], mode='client-inworld')
+        self.assertEqual('passed', result['status'], result['errors'])
+        events = json.loads((Path(result['evidence']) / 'events.json').read_text())
+        texts = [e.get('text') for e in events if e.get('event') == 'request']
+        self.assertEqual(['quit', 'client quit'], texts)
+
+    def test_client_stop_fails_on_non_inworld_refusal(self):
+        result = self.session([{'action': 'start', 'side': 'client', 'timeout': 3},
+                               {'action': 'stop', 'side': 'client'}], mode='client-refuse')
+        self.assertEqual('failed', result['status'])
+        self.assertIn('busy', str(result['errors']))
+
     def test_dead_process_is_failure(self):
         result = self.session([{'action': 'start', 'side': 'server', 'timeout': 3}], mode='crash')
         self.assertEqual('failed', result['status'])
