@@ -106,6 +106,13 @@ after a waited step a few ticks. A command that matches nothing now fails unless
 removal commands or declares the key, so `testfor` is a check again. You can also read and assert
 one NBT value by path and any entity's health, and wait for a picture with `await screenshot`
 (same guideline, Tolerated Failures, Waiting For The Client, Other Capabilities To Plan Around).
+With toolkit 1.11.0 you also hover over a point of a screen and read its tooltip, type into a
+field, open a mod's config screen, and drive a second player's game (`client for`); a screen click
+goes through the mouse queue, so give it `wait=done` before a server read. A bundle stops when its
+player dies unless it sets `"operatorMayDie": true`, and can wait for a record, a log line or
+`wait=server` instead of a guessed delay. A config screen in a single-player world pauses the game:
+work in it through the request channel (same guideline, Screens, Another Player's Client, Waiting
+For The Client, Client Request Channel).
 
 **Ask for one thing only: what the logs cannot hold.** Visual layout, animation, colour, sound,
 whether an input felt right, real multi-client behaviour, an environment whose files you cannot
