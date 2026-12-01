@@ -305,6 +305,37 @@ class PrepareTests(unittest.TestCase):
             self.invoke()
         self.assertFalse((self.workspace / 'runtime').exists())
 
+    def test_world_defaults_to_flat_without_a_seed(self):
+        manifest = read_json(Path(self.invoke()['root']) / 'runtime.json')
+        self.assertEqual({'type': 'FLAT', 'seed': None}, manifest['world'])
+
+    def test_world_type_and_seed_are_recorded_in_the_manifest(self):
+        for number, world in enumerate(({'type': 'DEFAULT', 'seed': -4172144997902289642}, {'type': 'LARGEBIOMES'}, {'seed': 0})):
+            with self.subTest(world=world):
+                self.cfg['world'] = world
+                write_json(self.profile, self.cfg)
+                root = Path(prepare(self.profile, self.workspace, f'world-{number}')['root'])
+                self.assertEqual({'type': world.get('type', 'FLAT'), 'seed': world.get('seed')}, read_json(root / 'runtime.json')['world'])
+                self.assertEqual(world, read_json(root / 'profile.json')['world'])
+
+    def test_unknown_world_values_fail_before_destination_writes(self):
+        for world in ('FLAT', {'type': 'default'}, {'type': 'CUSTOMIZED'}, {'type': 'BIOMESOP'}, {'type': None},
+                      {'seed': '123'}, {'seed': True}, {'seed': 1.5}, {'seed': 2 ** 63}, {'seed': -2 ** 63 - 1},
+                      {'type': 'FLAT', 'generatorSettings': '3;minecraft:air;1;'}):
+            with self.subTest(world=world):
+                self.cfg['world'] = world
+                with self.assertRaisesRegex(RuntimeErrorDetail, 'world'):
+                    self.invoke()
+                self.assertFalse((self.workspace / 'runtime').exists())
+
+    @patch('refresh.require_stopped')
+    def test_refresh_keeps_the_prepared_world(self, stopped):
+        self.cfg['world'] = {'type': 'DEFAULT', 'seed': 42}
+        root, candidate, previous, current = self.prepare_builds()
+        refresh(root, candidate, previous, current)
+        self.assertEqual({'type': 'DEFAULT', 'seed': 42}, read_json(root / 'runtime.json')['world'])
+        self.assertEqual({'type': 'DEFAULT', 'seed': 42}, read_json(root / 'profile.json')['world'])
+
     def test_toolkit_channel_input_cannot_be_imported(self):
         self.cfg['files'] = [{**self.pin(self.source / 'client.jar'), 'target': 'client/config/devtool/client-inbox/status.json'}]
         with self.assertRaisesRegex(RuntimeErrorDetail, 'Tool-managed'):

@@ -490,7 +490,7 @@ Dimension coverage is also risk-based. When behavior is dimension-agnostic, sour
 Before Implementation begins, present one compact decision packet for owner-performed manual checks. Record each as:
 
 - **Test now:** required before the affected issue can be Done.
-- **Defer:** postponed to a named later checkpoint.
+- **Defer:** postponed to a named later checkpoint. When that checkpoint is another issue, carry the criterion as Validation Waivers in `guidelines/process-control.md` describes.
 - **Waive:** accepted as unperformed for this workflow, with the evidence limitation recorded.
 
 Do not repeatedly ask about a deferred or waived check unless new evidence materially changes its risk.

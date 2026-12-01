@@ -94,3 +94,20 @@ def check_tree(root):
 def bounded(value, low, high, label):
     require(type(value) in (int, float) and low <= value <= high, f'{label} must be {low}..{high}')
     return value
+
+
+# Vanilla 1.12.2 world types the dedicated server accepts by name without extra generator settings.
+# Minecraft silently falls back to DEFAULT for an unknown name, so the tool refuses one instead.
+WORLD_TYPES = ('FLAT', 'DEFAULT', 'LARGEBIOMES', 'AMPLIFIED')
+FLAT_GENERATOR = '3;minecraft:bedrock,2*minecraft:dirt,minecraft:grass;1;'
+
+
+def world_settings(value):
+    """The profile's world choice for a server-created world: type (default FLAT) and optional 64-bit seed."""
+    value = {} if value is None else value
+    require(isinstance(value, dict) and set(value) <= {'type', 'seed'}, 'world takes only type and seed')
+    kind = value.get('type', 'FLAT')
+    require(kind in WORLD_TYPES, 'world type must be one of ' + ', '.join(WORLD_TYPES))
+    seed = value.get('seed')
+    require(seed is None or (type(seed) is int and -2**63 <= seed < 2**63), 'world seed must be a whole number in the signed 64-bit range')
+    return {'type': kind, 'seed': seed}

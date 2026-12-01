@@ -217,7 +217,7 @@ Document which categories appear viable through shared behavior, which require m
 10. Evaluate candidate libraries against the project defaults, recording exact inspected artifacts separately from minimum-only shipping constraints.
 11. Record evidence and confidence for each conclusion.
 12. Classify the feasibility of every high-level feature.
-13. Identify risks and questions requiring later validation.
+13. Identify risks and questions requiring later validation. Compare every limit the research finds on what the mod can do (size, count, area, supported content) with the scale target from Concept and Scope, and state what fits under the limit and what does not, with examples. A limit below the target is a finding for the owner under `guidelines/collaboration-guidelines.md#questioning-and-decisions`.
 14. When the toolkit was selected, record its inspected compatibility findings, required runtime placement, and any load check deferred to Initialization or Implementation.
 15. Present findings that require project-owner decisions.
 16. Return to Concept and Scope if findings require material scope changes.

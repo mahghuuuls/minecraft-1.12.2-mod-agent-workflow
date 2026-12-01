@@ -16,6 +16,8 @@ In the current workflow or cycle ledger entry, use a bullet such as `- Validatio
 
 For a multi-profile campaign, agree on the owner-approved retirement scope before staging. Retire each stopped disposable installation after verifying its evidence and replay inputs and before preparing the next incompatible group when possible. If a path falls outside the approved scope, keep it and put it into the next cleanup briefing. Reuse a compatible project-owned installation while the campaign still depends on it.
 
+When an issue's final evidence pack verifies, propose retiring that issue's stopped disposable installations in the same report, so they do not pile up until closure; the pack keeps their evidence. In every issue completion report and stage checkpoint briefing, state the size of `workspace/runtime/` (count of installations and bytes) and the free space on its drive.
+
 At closure, propose retirement of any remaining disposable installation together with its staging directories. The next cycle prepares a fresh runtime from pinned inputs when its tests need one. Record a specific dependency for each installation or directory that must remain available. Measure the remaining footprint by purpose so that collections of small assets and both client and server copies are included.
 
 Build the retirement inventory around three dispositions:

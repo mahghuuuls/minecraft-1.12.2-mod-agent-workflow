@@ -373,6 +373,70 @@ class RuntimeTests(unittest.TestCase):
                 validate_plan({'schema': 1, 'steps': [step]})
         validate_plan({'schema': 1, 'steps': [{'action': 'ownerWait', 'side': 'client', 'contains': 'OWNER_DONE'}]})
 
+    def server_world(self, result):
+        evidence = Path(result['evidence'])
+        configured = next(e for e in json.loads((evidence / 'events.json').read_text()) if e['event'] == 'server-configured')
+        return (evidence / '000-server/before/server.properties').read_text(), configured
+
+    def test_older_manifest_keeps_the_flat_world_without_a_seed(self):
+        self.assertNotIn('world', self.manifest)
+        result = self.session([{'action': 'start', 'side': 'server', 'timeout': 3}])
+        self.assertEqual('passed', result['status'], result['errors'])
+        properties, configured = self.server_world(result)
+        self.assertIn('\nlevel-type=FLAT\ngenerator-settings=3;minecraft:bedrock,2*minecraft:dirt,minecraft:grass;1;\n', properties)
+        self.assertNotIn('level-seed', properties)
+        self.assertEqual({'type': 'FLAT', 'seed': None}, configured['world'])
+        self.assertFalse(configured['existingWorld'])
+
+    def test_profile_world_type_and_seed_reach_the_server_settings(self):
+        self.manifest['world'] = {'type': 'DEFAULT', 'seed': -4172144997902289642}
+        write_json(self.root / 'runtime.json', self.manifest)
+        result = self.session([{'action': 'start', 'side': 'server', 'timeout': 3}])
+        self.assertEqual('passed', result['status'], result['errors'])
+        properties, configured = self.server_world(result)
+        self.assertIn('\nlevel-type=DEFAULT\ngenerator-settings=\nlevel-seed=-4172144997902289642\n', properties)
+        self.assertEqual(self.manifest['world'], configured['world'])
+        self.assertEqual(self.manifest['world'], json.loads((Path(result['evidence']) / 'runtime.json').read_text())['world'])
+
+    def test_existing_world_is_left_alone_and_recorded(self):
+        level = self.root / 'server/runtime-test/level.dat'
+        level.parent.mkdir()
+        level.write_bytes(b'prepared world settings')
+        self.manifest['world'] = {'type': 'AMPLIFIED', 'seed': 7}
+        write_json(self.root / 'runtime.json', self.manifest)
+        result = self.session([{'action': 'start', 'side': 'server', 'timeout': 3}])
+        self.assertEqual('passed', result['status'], result['errors'])
+        _, configured = self.server_world(result)
+        self.assertTrue(configured['existingWorld'])
+        self.assertEqual(sha256(level), configured['levelDatSha256'])
+        self.assertEqual(b'prepared world settings', level.read_bytes())
+
+    def test_unknown_manifest_world_is_refused_before_launch(self):
+        for world in ({'type': 'FLAT\nmotd=x'}, {'type': 'flat'}, {'seed': '12'}, {'type': 'FLAT', 'generator': 'x'}):
+            with self.subTest(world=world):
+                self.manifest['world'] = world
+                write_json(self.root / 'runtime.json', self.manifest)
+                with self.assertRaisesRegex(RuntimeErrorDetail, 'world'):
+                    self.session([{'action': 'start', 'side': 'server'}])
+                self.assertFalse((self.root / 'active.lock').exists())
+                self.assertFalse((self.root / 'server/server.properties').exists())
+
+    def test_entry_point_runs_in_python_isolated_mode(self):
+        absent = str(Path(self.tmp.name).resolve() / 'absent')
+        for args, code in ((['--help'], 0),
+                           (['run', '--root', absent, '--plan', absent + '.json'], 1),
+                           (['prepare', '--profile', absent + '.json', '--workspace', absent, '--name', 'x'], 1),
+                           (['refresh', '--root', absent, '--jar', absent + '.jar', '--from-sha256', '0' * 64, '--sha256', '1' * 64], 1)):
+            with self.subTest(action=args[0]):
+                run = subprocess.run([sys.executable, '-I', str(TOOL / 'runtime.py'), *args], cwd=self.tmp.name,
+                                     capture_output=True, text=True, timeout=60)
+                output = run.stdout + run.stderr
+                self.assertNotIn('No module named', output)
+                self.assertNotIn('ImportError', output)
+                self.assertEqual(code, run.returncode, output)
+                if code:
+                    self.assertEqual('failed', json.loads(run.stderr)['status'])
+
     def test_evidence_keeps_the_launch_arguments(self):
         (self.root / 'server.args').write_text('"-Dexample.flag=true"\n')
         result = self.session([{'action': 'start', 'side': 'server', 'timeout': 3}])

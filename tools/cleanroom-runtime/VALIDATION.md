@@ -56,6 +56,15 @@ On Windows x64 with Cleanroom 0.7.14-alpha, Java 25, Toolkit 1.10.0, Fugue 0.25.
 
 The automated suite passed all 78 tests. Its added cases cover the disconnected-screen gate, refusal of a stopped server's leftover proof, fixture target validation, the absent resource-pack option, and byte-for-byte restoration after successful and failed sessions.
 
+## World type and seed, isolated mode (2026-11-30)
+
+Added the profile `world` option (type `FLAT`, `DEFAULT`, `LARGEBIOMES` or `AMPLIFIED`, optional 64-bit seed; default the flat world) and made `runtime.py` put its own folder on the import path. `py -3 -m unittest discover -s ./tools/cleanroom-runtime/tests` passed all 87 tests, also with `-W error::ResourceWarning`. The added cases cover the default and recorded `world` in `runtime.json`, refused types, seeds and fields before any destination write, the world kept by a refresh, the `server.properties` written for an older manifest (unchanged flat settings, no seed) and for a chosen type and seed, a refused manifest value before launch, an existing `level.dat` left byte for byte and recorded by hash, and `runtime.py` under `python -I` for `--help` and each command, with no import error.
+
+Real runtime check, Cleanroom 0.7.14-alpha dedicated server (server only):
+
+- Fresh runtime with `"world": {"type": "DEFAULT", "seed": 123456789}`: `server.properties` held `level-type=DEFAULT` and `level-seed=123456789`; the server logged `Seed: 123456789`; the new `level.dat` names the generator `default`; the `server-configured` event recorded the world and `existingWorld: false`; the session passed.
+- Fresh runtime with `"world": {"type": "FLAT", "seed": 5}` started on a copy of that world: `server.properties` held `level-type=FLAT` and `level-seed=5`, but the server logged `Seed: 123456789` and `level.dat` still names `default`, so the existing world kept its own settings; the event recorded `existingWorld: true` and the `level.dat` SHA-256; the session passed.
+
 ## Limits
 
 The project-JAR refresh has automated Windows coverage through preparation, the refresh CLI, and the next bounded session with a test child. Tests exercise single- and two-side placement, prior-build retention, session ownership, running-Java detection, pin and inventory drift, embedded-dependency changes, a session holding an obsolete manifest, and an interrupted installation. Real Minecraft startup after refresh and campaign disk and timing measurements remain unverified.

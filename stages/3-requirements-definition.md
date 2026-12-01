@@ -146,6 +146,8 @@ If a term is still unresolved but does not materially affect behavior, record it
 
 Turn the [compatibility findings](2-feasibility-research.md#modpack-compatibility) into observable requirements for each material interaction in scope. Define what must coexist, what other mods' entities or content must participate, and what named integrations must do. Include the relevant defaults, conditions, behavior when an optional partner is unavailable, and conflict behavior. Give each support promise acceptance criteria at its stated breadth.
 
+For each integration with another mod, ask the owner how it must behave with later, untested builds of that mod, which the owner may never test or update for. Propose graceful degradation by default: the integration keeps working while it still fits the other mod's code, with a log warning that the build is untested, and only the part that no longer fits turns off, with a warning, without stopping the game or the rest of the mod. A rule that turns an integration off for every untested build is a limit on what the mod can do; ask it under `guidelines/collaboration-guidelines.md#questioning-and-decisions`.
+
 ## Broad Mob Compatibility
 
 Turn the agreed coverage and [feasibility findings](2-feasibility-research.md#broad-mob-compatibility) into an approved release roster for each applicable vanilla or modded reference. Record stable entity identifiers, the reference versions and relevant configuration, and which mobs can use the feature by default or by opt-in. State any exclusions and special eligibility conditions, such as boss phases or neutral mobs after normal provocation.

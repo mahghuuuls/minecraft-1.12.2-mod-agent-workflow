@@ -11,8 +11,8 @@ import threading
 import time
 import uuid
 
-from common import (bounded, check_tree, plain_path, read_json, relative, require,
-                    separate, sha256, verify_file, write_json)
+from common import (FLAT_GENERATOR, bounded, check_tree, plain_path, read_json, relative, require,
+                    separate, sha256, verify_file, world_settings, write_json)
 from fixtures import LaunchFixture, validate_start_fixture
 from windows_job import Job
 
@@ -287,6 +287,8 @@ class Session:
         self.plan = plan
         validate_plan(plan)
         self.manifest = read_manifest(self.root)
+        # Runtimes prepared before the world option have no entry and keep the flat world.
+        self.world = world_settings(self.manifest.get('world'))
         require(self.manifest['authorization'].get('toolkitActions') is True and self.manifest['authorization'].get('eulaAccepted') is True, 'Recorded runtime authorization missing')
         if any(s['action'] == 'start' and s['side'] == 'client' for s in plan['steps']):
             require(self.manifest['authorization'].get('clientLaunch') is True, 'Graphical client launch has not been authorized')
@@ -317,11 +319,19 @@ class Session:
             sock.bind(('127.0.0.1', chosen))
             self.port = sock.getsockname()[1]
         # Java binds next. A race is reported by readiness/early-exit, never by killing the listener.
-        text = f'server-ip=127.0.0.1\nserver-port={self.port}\nonline-mode=false\nlevel-name=runtime-test\nlevel-type=FLAT\ngenerator-settings=3;minecraft:bedrock,2*minecraft:dirt,minecraft:grass;1;\nspawn-protection=0\nmax-players=2\nview-distance=4\ngamemode=1\nmax-tick-time=60000\nenable-rcon=false\nenable-query=false\n'
+        kind, seed = self.world['type'], self.world['seed']
+        world = f'level-type={kind}\ngenerator-settings=' + (FLAT_GENERATOR if kind == 'FLAT' else '') + '\n'
+        if seed is not None:
+            world += f'level-seed={seed}\n'
+        text = f'server-ip=127.0.0.1\nserver-port={self.port}\nonline-mode=false\nlevel-name=runtime-test\n{world}spawn-protection=0\nmax-players=2\nview-distance=4\ngamemode=1\nmax-tick-time=60000\nenable-rcon=false\nenable-query=false\n'
         (self.root / 'server/server.properties').write_text(text, encoding='utf-8')
         write_json(self.root / 'server/ops.json', [{'uuid': self.manifest['playerUuid'], 'name': self.manifest['player'], 'level': 4, 'bypassesPlayerLimit': False}])
         require('eula=true' in (self.root / 'server/eula.txt').read_text(), 'Runtime EULA file no longer records acceptance')
-        self.record('server-configured', port=self.port, bind='127.0.0.1')
+        # Minecraft reads type and seed only when it creates the world. The tool never writes into the world folder,
+        # so an existing level.dat (an earlier launch's, or one placed before the first run) keeps its own settings.
+        level = self.root / 'server/runtime-test/level.dat'
+        existing = {'existingWorld': True, 'levelDatSha256': sha256(level)} if level.is_file() else {'existingWorld': False}
+        self.record('server-configured', port=self.port, bind='127.0.0.1', world=self.world, **existing)
 
     def expand(self, text, port=None):
         if '{port}' in text:

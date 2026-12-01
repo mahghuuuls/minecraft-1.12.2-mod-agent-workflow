@@ -10,7 +10,7 @@ import uuid
 import zipfile
 
 from common import (bounded, inside, plain_path, read_json, relative, require,
-                    separate, sha256, verify_file, write_json)
+                    separate, sha256, verify_file, world_settings, write_json)
 
 MC = '1.12.2'
 MAIN = 'top.outlands.foundation.boot.Foundation'
@@ -125,6 +125,8 @@ def prepare(profile_path, workspace, name):
     hide_chat = cfg.get('hideChatHistory', False)
     require(type(hide_chat) is bool, 'hideChatHistory must be true or false')
     extra_jvm = jvm_properties(cfg.get('jvmArgs', []))
+    # The server applies these only when it creates the world; an existing level.dat keeps its own seed and type.
+    world = world_settings(cfg.get('world'))
     java = verify_file(cfg['java']['path'], cfg['java']['sha256'])
     require(java.name.lower() == 'java.exe', 'Select java.exe, not a launcher or shell')
     # Java 8 cannot read an @argument file, so its launch arguments go on the command line itself.
@@ -337,7 +339,7 @@ def prepare(profile_path, workspace, name):
     immutable = {e['path']: e['sha256'] for e in entries.values() if not e['path'].startswith(('client/config/', 'server/config/', 'client/scripts/', 'server/scripts/'))}
     for path in [*root.glob('*.args'), *(root / 'natives').glob('*.dll')]:
         immutable[path.relative_to(root).as_posix()] = sha256(path)
-    manifest = {'schema': 1, 'root': str(root), 'minecraft': MC, 'loader': loader, 'cleanroom': cfg.get('cleanroom'), 'forge': cfg.get('forge'), 'javaMajor': major, 'argFile': arg_file, 'java': cfg['java'], 'player': player, 'playerUuid': player_uuid, 'authorization': auth, 'protectedRoots': list(map(str, protected)), 'inputs': list(entries.values()), 'immutable': immutable, 'allowedGenerated': generated}
+    manifest = {'schema': 1, 'root': str(root), 'minecraft': MC, 'loader': loader, 'cleanroom': cfg.get('cleanroom'), 'forge': cfg.get('forge'), 'javaMajor': major, 'argFile': arg_file, 'java': cfg['java'], 'player': player, 'playerUuid': player_uuid, 'world': world, 'authorization': auth, 'protectedRoots': list(map(str, protected)), 'inputs': list(entries.values()), 'immutable': immutable, 'allowedGenerated': generated}
     write_json(root / 'profile.json', cfg)
     write_json(root / 'runtime.json', manifest)
     (root / 'preparing.json').unlink()

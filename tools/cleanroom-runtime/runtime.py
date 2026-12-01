@@ -2,10 +2,16 @@
 """CLI for isolated Minecraft 1.12.2 packaged Cleanroom test sessions."""
 import argparse
 import json
+from pathlib import Path
 import platform
 import sys
 
-from common import read_json
+# Python's isolated mode (-I) leaves the script's folder off the import path; the sibling modules live there.
+TOOL = str(Path(__file__).resolve().parent)
+if sys.path[:1] != [TOOL]:
+    sys.path.insert(0, TOOL)
+
+from common import read_json  # noqa: E402
 
 
 def main():

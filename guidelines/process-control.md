@@ -368,6 +368,8 @@ A validation waiver is valid only when:
 
 After a waiver is accepted, later stages may reference it but should not repeatedly ask to perform the same check unless new evidence makes it release-blocking or the owner reopens it.
 
+When a waiver or deferral moves an acceptance criterion to a later issue, carry it in three places in the same change: the receiving issue's Requirements list, its Acceptance Criteria, and the requirement's row in the plan's traceability table. Coverage read from the plan then names the issue that will really check it.
+
 Do not use a waiver to hide a known defect, contradiction, failed check, or unverified claim that the public materials still rely on.
 
 A dedicated-server check is expected by default and is not waivable as a matter of preference. Omit it only when the mod never loads server-side, and record that scope reason rather than an owner decision. See `guidelines/project-defaults.md`.
