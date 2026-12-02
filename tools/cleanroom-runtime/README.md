@@ -73,6 +73,8 @@ Cleanroom supplies some mod ids itself, with no JAR in `mods`. Pass them with `-
 ./tools/mod-jar/mod-jar.cmd check -Folder C:/work/example/workspace/runtime/campaign-a/client/mods -Provided cleanroom,mixinbooter,fermiumbooter
 ```
 
+Cleanroom 0.7.17-alpha names `cleanroom`, `mixinbooter`, `cleanmix` and `configanytime` in its join line with no JAR in `mods` (observed 2026-12-02, Java 25.0.3, Agent Test Toolkit 1.11.0). `fermiumbooter` is not in that line. Pass `-Provided cleanroom,mixinbooter,cleanmix,configanytime` for that version.
+
 A list that leaves one out lets a separate JAR of that mod pass the check, and the game then stops at launch on the duplicate. Standard Forge provides only `minecraft`, `mcp`, `FML` and `forge`; MixinBooter is a separate JAR there. For another Cleanroom version, read the list again from a log of that runtime that entered a world: the ids in `Client attempting to join with <n> mods : ...` that no JAR in its `mods` folder supplies.
 
 ## Run A Session

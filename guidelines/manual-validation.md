@@ -134,6 +134,7 @@ Keep headings and language stable across cards so the owner does not have to rel
   - A warning or error the mod logs once per run appears only the first time in that server run; a card that expects it again needs a fresh start.
   - A canceled join of a player, or of an entity spawned by a dimension change, still adds it to the world.
   - A bundle's command runs at the server tick end, after the tick-end listeners that mods registered during pre-initialization (the toolkit registers its runner later, in initialization; read from the toolkit 1.6.0 classes). Within one tick it therefore sees what those listeners already did, and a read that must see the state a command leaves before any listener reacts goes directly after that command in the same bundle, with no delay.
+  - On the development dedicated server, the client is a separate process. A command run on the server, such as a test addon's switch, changes static state only in the server process, so a client-side behavior it should turn on never changes. For a client-side switch, use single player (one process) or a client-side command.
   Name in the session map the fact each affected expected result depends on, with the run that showed it (the smoke launch in Before The Session).
 - State whether the owner should keep the game or server open. Do not leave the runtime lifecycle implicit.
 - Do not ask the owner to repeat authoritative values, diagnostic output, log lines, or file content the agent can inspect directly.
