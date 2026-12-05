@@ -556,6 +556,7 @@ The packet is eligible only when all of the following are true:
 - Every affected canonical artifact and dependent plan section is identified.
 - The exact proposed changes are shown before approval, as a patch, replacement text, or equally precise revision summary.
 - When the correction removes a feature or a term, the packet lists the search it ran for the removed term and for the plain words that describe it (not only setting or identifier names) over every approved document, the project glossary, the plan, the issues, and public copy, with each hit and its disposition: changed, kept with the reason, or historical record. Run the search again after applying the revisions, before the reapproval.
+- When the correction changes a rule that existing code and tests carry out (an order, a threshold, a priority, a selection), the packet reports the result of the existing tests run against an uncommitted trial of the rule, reverted before the packet is shown, or names the tests not run and why. A rule the code cannot meet is found before the owner approves it, not after.
 - No material scope, licensing, compatibility, ownership, public-promise, or unresolved preference decision remains hidden inside the correction.
 - Existing implementation can remain intact while affected implementation remains stopped and outside the bundle.
 - Applying the described artifact changes is reversible and does not change external state.

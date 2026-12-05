@@ -32,6 +32,17 @@ function Get-BulletValue([string]$text, [string]$label) {
     return Normalize-MarkdownValue $match.Groups['value'].Value
 }
 
+function Get-CurrentBulletValue([string]$text, [string]$label) {
+    # During a Change Cycle the ledger can keep the closed Initial Development fields first.
+    # The Active Cycle section's own field wins; otherwise the first field in the current text.
+    $cycle = @($text -split '(?m)(?=^##[ \t]+)') | Where-Object { $_ -match '^##\s+Active Cycle\b' } | Select-Object -First 1
+    if ($cycle) {
+        $value = Get-BulletValue $cycle $label
+        if (-not [string]::IsNullOrWhiteSpace($value)) { return $value }
+    }
+    return Get-BulletValue $text $label
+}
+
 function Resolve-ProcessPath([string]$value) {
     if ([string]::IsNullOrWhiteSpace($value)) { return $null }
     $inlinePath = [regex]::Match($value, '`?(?<path>(?:workspace[/\\]|[A-Za-z]:[/\\])[^`]+)')
@@ -405,7 +416,7 @@ foreach ($plan in $planFiles) {
 }
 
 if (Test-Path -LiteralPath $statusPath -PathType Leaf) {
-    $activeArtifactValue = Get-BulletValue $currentStatusText 'Artifact root'
+    $activeArtifactValue = Get-CurrentBulletValue $currentStatusText 'Artifact root'
     if (-not [string]::IsNullOrWhiteSpace($activeArtifactValue)) {
         try {
             $activeArtifactRoot = Resolve-ProcessPath $activeArtifactValue
@@ -460,7 +471,7 @@ if (Test-Path -LiteralPath $statePath -PathType Leaf) {
     if (Test-Path -LiteralPath $statusPath -PathType Leaf) {
         foreach ($pair in @(@('Active repository', 'Active repository'), @('Active workflow', 'Workflow'), @('Artifact root', 'Artifact root'))) {
             $stateValue = Get-BulletValue $stateText $pair[0]
-            $statusValue = Get-BulletValue $currentStatusText $pair[1]
+            $statusValue = Get-CurrentBulletValue $currentStatusText $pair[1]
             if ([string]::IsNullOrWhiteSpace($stateValue) -or [string]::IsNullOrWhiteSpace($statusValue)) { continue }
             if ($pair[0] -in @('Active repository', 'Artifact root')) {
                 try {

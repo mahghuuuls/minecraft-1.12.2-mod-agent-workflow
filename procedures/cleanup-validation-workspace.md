@@ -10,15 +10,26 @@ In the current workflow or cycle ledger entry, use a bullet such as `- Validatio
 2. Check the setup, ledger, baselines, release handoffs, evidence manifests, runtime profiles and regression instructions for dependencies on the candidates. Include parked and newer cycles, outstanding defect reproductions, pending reviews and backups. A server installed for an old pilot may now supply the only pinned library cache for future tests. Keep it at the recorded path.
 3. Keep the mod repository, canonical and retained release JARs, documentation, artwork, evidence packs, and anything still needed to interpret or repeat a test. This includes unique logs, results, configurations, fixtures, worlds, scripts and pinned offline inputs. Shared instances, reference packs, other projects and machine-wide caches are outside the cleanup scope.
 4. Propose generated scratch output or redundant copies from disposable runs. For each candidate, establish why its **path** can disappear and how to reproduce its contents if needed. For a duplicate, verify a retained copy outside the entire removal list by size and SHA-256. For evidence already captured in a pack, run the [evidence pack verification](../tools/evidence-pack/README.md) and establish that the pack covers the specific evidence. Keep uncertain items. Preserve independent files in reusable runtimes because hard links can couple writes across tests or cause a runtime integrity check to refuse a launch.
-5. At the ordinary closure briefing, show the exact proposed paths (a file list grouped by run is sufficient), their purpose, estimated reclaimable space, and significant items kept for reuse. Request cleanup approval only when there are candidates. The owner may approve the list in the same reply as closure, decline it, or defer it. Closure approval alone leaves the files in place. A deferred cleanup can be handled after handoff.
+5. Installations retired under [Retiring completed runtimes](#retiring-completed-runtimes) are reported, not proposed. At the ordinary closure briefing, show the exact proposed paths (a file list grouped by run is sufficient), their purpose, estimated reclaimable space, and significant items kept for reuse. Request cleanup approval only when there are candidates. The owner may approve the list in the same reply as closure, decline it, or defer it. Closure approval alone leaves the files in place. A deferred cleanup can be handled after handoff.
 
 ### Retiring completed runtimes
 
-For a multi-profile campaign, agree on the owner-approved retirement scope before staging. Retire each stopped disposable installation after verifying its evidence and replay inputs and before preparing the next incompatible group when possible. If a path falls outside the approved scope, keep it and put it into the next cleanup briefing. Reuse a compatible project-owned installation while the campaign still depends on it.
+Retiring a stopped disposable installation under `workspace/runtime/` is the agent's own housekeeping, not an owner decision. Do not ask the owner to approve it, and do not offer a standing authorization for it.
 
-When an issue's final evidence pack verifies, propose retiring that issue's stopped disposable installations in the same report, so they do not pile up until closure; the pack keeps their evidence. In every issue completion report and stage checkpoint briefing, state the size of `workspace/runtime/` (count of installations and bytes) and the free space on its drive.
+Retire a stopped installation the agent prepared for this project once its evidence and replay inputs are copied and the owning evidence pack verifies, or earlier when no later step needs it. Log each removal under `workspace/validation/cleanup/` with the path, the reason and where its evidence is kept, and verify the owning pack again afterwards. Keep disk use low during a campaign: retire each group before preparing the next incompatible one when possible, and reuse a compatible project-owned installation while the campaign still depends on it.
 
-At closure, propose retirement of any remaining disposable installation together with its staging directories. The next cycle prepares a fresh runtime from pinned inputs when its tests need one. Record a specific dependency for each installation or directory that must remain available. Measure the remaining footprint by purpose so that collections of small assets and both client and server copies are included.
+Always keep, without asking:
+
+- An installation that a later step, profile, project or pending reproduction still uses.
+- An installation with an ownership lock that is stale or not the agent's own.
+- An installation without the runtime tool's manifest, or one the agent did not prepare or cannot identify.
+- Replay inputs, evidence packs and release jars.
+
+Never touch a shared or protected instance. Ask the owner only for something outside this scope: a shared or protected instance, an unknown folder, or a removal that would lose evidence no pack holds.
+
+Mention disk use in a report only when it matters: low free space on the drive, or growth far above what the work explains.
+
+At closure, retire any remaining disposable installation the same way and report it in the cleanup disposition. Propose its staging directories in the closure briefing, because they hold replay inputs. The next cycle prepares a fresh runtime from pinned inputs when its tests need one. Record a specific dependency for each installation or directory that must remain available. Measure the remaining footprint by purpose so that collections of small assets and both client and server copies are included.
 
 Build the retirement inventory around three dispositions:
 

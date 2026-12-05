@@ -336,6 +336,7 @@ Before capture:
 - Capture a campaign pack directly into `workspace/validation/campaigns/<campaign>/` (the folder that holds `manifest.json`), and a pack that supersedes it into a sibling such as `workspace/validation/campaigns/<campaign>-2/`. `scripts/validate-workspace.ps1` resolves the folder an issue names one level under `campaigns/`; a nested checkpoint folder like the per-issue example in the tool's README is not found there and reports every issue of the campaign as missing its pack.
 - Use `requireClean: false` only when the approved checkpoint intentionally captures dirty pre-commit state; the manifest must remain truthful about that state.
 - State the runtime provenance honestly. A campaign often runs across several launches while fixes land, and the clean commit captured at the end is newer than the tree the owner played. List every retained runtime output's real source under `runtimeSources`; a jar in the pack that never ran in the session is only honest evidence when the manifest says so.
+- Game evidence carries over to a later commit only when the later build gives the same bytes. "Only tests and comments changed" is not enough: a comment that adds or removes a line moves the line numbers compiled into the class, and the next build writes a different jar. After each such commit, rebuild and compare the jar's SHA-256, or every compiled class, with the jar the game ran, and record the result. Keep every line number when a comment in main code must change after game checks; otherwise run the checks again.
 
 After capture, run `verify` against the retained manifest. For a validation campaign, `procedures/close-campaign.md` owns the order of the closing work: the follow-up review comes before the completion commit and the capture, so the pack is captured once, from the reviewed tree. For any other checkpoint, capture and verify before the independent review of that evidence. Reference the manifest path and hash in the owning issue. When a correction changes source or any retained output, create a new pack, mark the previous checkpoint superseded, and update the reference; do not rewrite the old pack to make it appear current.
 
@@ -409,7 +410,7 @@ When a card fails:
 After every included issue satisfies its Definition of Done, resolve the campaign completion checkpoint for the exact scope:
 
 - If the mod repository is unchanged from the validation checkpoint, record that no additional commit is needed and identify the checkpoint commit that contains the completed implementation.
-- If validation or follow-up review required corrections, reverify and independently review them, then prepare one separate follow-up commit. Do not amend or rewrite the validation checkpoint merely to make the history look like one commit.
+- If validation or follow-up review required corrections, reverify and independently review them under [Follow-Up Review Rounds](#follow-up-review-rounds), then prepare one separate follow-up commit. Do not amend or rewrite the validation checkpoint merely to make the history look like one commit.
 - Create any follow-up commit under the routine Git policy after the required checks and review. The earlier validation checkpoint does not satisfy those gates for later corrections.
 
 ### Closing A Campaign
@@ -672,6 +673,14 @@ A review suggestion that rests on a fact about vanilla or a dependency (an item'
 If the reviewer finds that an approved requirement, architecture decision, or scope boundary is flawed, treat that as a process finding rather than forcing code to comply blindly. Evaluate it against the approved evidence and route legitimate artifact problems through the backward-transition process.
 
 A clean review context improves independence, but does not make the review automatically correct. Review findings must be evaluated against the approved requirements, architecture, evidence, and accepted validation waivers.
+
+### Follow-Up Review Rounds
+
+After each review round, correct the findings, then decide whether the corrections need another independent round.
+
+- Run another round when a correction changes code, tests, evidence, or adds or strengthens a claim, and when the round had a blocking finding about evidence strength: a test that cannot fail, a label stronger than how the fact was established, an absence checked where it could not show, or evidence that does not reach the criterion.
+- Do not run another round when the round had no blocking finding and the corrections only change record wording or weaken a claim the reviewer named (a label lowered, a sentence narrowed), with no new claim, test or evidence. Record in the issue that these corrections were applied without another round, and why.
+- Write result lines short: one fact, its label and its source. A short line needs fewer corrections and no dated markers that a later reader must work through.
 
 ### Independent Review Availability
 

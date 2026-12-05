@@ -296,6 +296,40 @@ try {
     if ($historicalResult.Output -like '*Resume snapshot may be stale*') {
         throw "Historical fields affected the resume comparison. Output: $($historicalResult.Output)"
     }
+    # A ledger that keeps the closed Initial Development fields first, with their original labels,
+    # is compared through the Active Cycle's own fields.
+    $closedFieldsFirst = @'
+# Project Status
+
+## Initial Development
+
+- Workflow: Initial Development
+- Status: **Approved**
+- Validation cleanup: No candidates
+- Artifact root: `workspace/documentation/`
+- Active repository: `workspace/project/example/`
+
+## Active Cycle
+
+- Workflow: Change Cycle
+- Status: **In Progress**
+- Artifact root: `workspace/documentation/cycles/CYCLE-001-fixture/`
+
+| Stage | Disposition | Status |
+| --- | --- | --- |
+| Implementation | Revisit | **In Progress** |
+
+- IMP-001 is **Done**.
+'@
+    Write-Utf8 (Join-Path $documentationRoot 'project-status.md') $closedFieldsFirst
+    $closedFirstResult = Invoke-Validator
+    Assert-ExitCode 'closed workflow fields before the active cycle' 0 $closedFirstResult
+    if ($closedFirstResult.Output -like '*Resume snapshot may be stale*') {
+        throw "The closed workflow's fields were compared with the snapshot. Output: $($closedFirstResult.Output)"
+    }
+    Write-Utf8 (Join-Path $documentationRoot 'project-status.md') ($closedFieldsFirst.Replace('IMP-001 is **Done**', 'IMP-001 is **Ready**'))
+    Assert-ExitCode 'the active cycle artifact root is used for ledger issue checks' 1 (Invoke-Validator)
+    Write-Utf8 (Join-Path $documentationRoot 'project-status.md') $activeCycleStatus
     $closedCycle = $activeCycleStatus.Replace('## Active Cycle', '## Completed Cycle').Replace('**In Progress**', '**Approved**')
     Assert-CleanupWarning 'previous cleanup cannot satisfy current cycle' ($closedCycle.Replace('### Historical Issues', "- Validation cleanup: Applied`n`n### Historical Issues")) $true
     Assert-CleanupWarning 'latest completed cycle with its own disposition' ($closedCycle.Replace('## Completed Cycle', "## Completed Cycle`n`n- Validation cleanup: Deferred")) $false
@@ -582,7 +616,7 @@ Change boundary: `<path>`, SHA-256 `00` (read-only).
         throw "Validator warned about the patch of an In Progress issue. Output: $($earlyPatch.Output)"
     }
 
-    Write-Host 'Workspace validator tests passed: valid state, stage statuses with a date and a note, Not Applicable stages and earlier record tables accepted (the active table checked strictly), plain and linked issue summaries with or without a status column (missing, duplicate, stale and cross-cycle targets rejected), cycle-scoped identifiers accepted, and a completed cycle whose issues were never separate files warned rather than rejected; evidence packs of Done issues checked (a change-boundary patch and a non-pack folder beside a pack not read as packs); a session map without a criterion-to-card table rejected before its campaign and accepted with one, a session-map card without a results line rejected and a recorded one accepted, for a work-folder campaign and for a change-cycle map that names its results file (cards by identifier, maps counted, an unlinked map warned); change-cycle issues with a status note or the older bold form read; a missing change-boundary patch of an Awaiting Validation or Done issue warned (also when named with backslashes) and a present or unnamed one, or a rooted path of another workspace, not; invalid status, missing stage artifacts, ledger or plan disagreement, and multiple active issues rejected.' -ForegroundColor Green
+    Write-Host 'Workspace validator tests passed: valid state, stage statuses with a date and a note, Not Applicable stages and earlier record tables accepted (the active table checked strictly), plain and linked issue summaries with or without a status column (missing, duplicate, stale and cross-cycle targets rejected), cycle-scoped identifiers accepted, the fields of the Active Cycle compared with the snapshot when closed workflow fields come first, and a completed cycle whose issues were never separate files warned rather than rejected; evidence packs of Done issues checked (a change-boundary patch and a non-pack folder beside a pack not read as packs); a session map without a criterion-to-card table rejected before its campaign and accepted with one, a session-map card without a results line rejected and a recorded one accepted, for a work-folder campaign and for a change-cycle map that names its results file (cards by identifier, maps counted, an unlinked map warned); change-cycle issues with a status note or the older bold form read; a missing change-boundary patch of an Awaiting Validation or Done issue warned (also when named with backslashes) and a present or unnamed one, or a rooted path of another workspace, not; invalid status, missing stage artifacts, ledger or plan disagreement, and multiple active issues rejected.' -ForegroundColor Green
 } finally {
     $resolvedTestRoot = [System.IO.Path]::GetFullPath($testRoot)
     $resolvedTempRoot = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath())

@@ -372,6 +372,7 @@ When screenshots are agent-captured, the agent follows the shot list itself:
 
 - Stage each scene in a disposable world, with the released jar or the validated release candidate. Use as many launches as the shots need; announce each graphical launch as Project Setup requires.
 - Capture with the means the runtime offers (with the Agent Test Toolkit: screenshots that leave out the chat and toasts, menu pictures). Keep a real mouse pointer and other windows out of the frame, and set the window size the platform displays well.
+- When a scene needs time to pass near the camera (leaves decaying, crops growing, snow, fire), wait with the camera player in creative or survival mode. In Minecraft 1.12.2 a chunk with only spectators near it gets no random ticks (`PlayerChunkMap`), so a wait in spectator mode shows the world as if no time passed. Switch to spectator only to take the pictures.
 - Open and read every picture before selecting it. Discard a picture with debug text, test markers, half-drawn screens, or anything that shows behaviour the mod does not have; retake it.
 - Select gallery pictures that show what the mod does in play. A Mods list entry is discovery evidence for the handoff, not a gallery picture, unless the owner asks for one.
 - Revert staged state after capture, as for any staged scenario.
