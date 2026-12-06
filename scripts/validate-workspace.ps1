@@ -504,7 +504,9 @@ function Test-CriterionTable([string]$mapName, [string]$mapText) {
 # Every card of a campaign session map has a line in that campaign's results file once the results file exists.
 # A card that was deferred or not run still gets a line saying so; a card with no line was silently lost.
 # A session map anywhere under the documentation names its results file on a "Results file:" line, and starts
-# each card with a bold identifier ("1. **G1 Create.**") that the results file repeats.
+# each card with a bold identifier ("1. **G1 Create.**") or a heading that starts with it ("#### G1 Create"),
+# which the results file repeats. A map with a results file in which no card is found is reported, not counted as
+# checked: its check would compare nothing.
 $checkedMaps = 0
 $mapsWithoutResults = 0
 foreach ($sessionMap in @(Get-ChildItem -LiteralPath $documentationRoot -Recurse -File -Filter '*session-map.md' -ErrorAction SilentlyContinue)) {
@@ -521,7 +523,15 @@ foreach ($sessionMap in @(Get-ChildItem -LiteralPath $documentationRoot -Recurse
     }
     $checkedMaps++
     $resultsText = Get-Content -Raw -LiteralPath $resultsPath
-    foreach ($card in @([regex]::Matches($mapText, '(?m)^\d+[a-z]?\.\s+\*\*(?<id>[A-Z]+\d+[a-z]?)\b') | ForEach-Object { $_.Groups['id'].Value } | Sort-Object -Unique)) {
+    $mapCardIds = @(
+        @([regex]::Matches($mapText, '(?m)^\d+[a-z]?\.\s+\*\*(?<id>[A-Z]+\d+[a-z]?)\b')) +
+        @([regex]::Matches($mapText, '(?m)^#{2,6}\s+\*{0,2}(?<id>[A-Z]+\d+[a-z]?)\b')) |
+            ForEach-Object { $_.Groups['id'].Value } | Sort-Object -Unique)
+    if ($mapCardIds.Count -eq 0) {
+        Add-ValidationWarning "Session map $($sessionMap.Directory.Name)/$($sessionMap.Name) names a results file, but no card was found in it, so its cards were not checked; start each card with a bold identifier ('1. **G1 Create.**') or a heading that starts with it ('#### G1 Create') (guidelines/manual-validation.md, Before The Session)."
+        $checkedMaps--
+    }
+    foreach ($card in $mapCardIds) {
         if ($resultsText -notmatch ('(?<![A-Za-z0-9])' + [regex]::Escape($card) + '(?![A-Za-z0-9])')) {
             Add-ValidationError "Session map $($sessionMap.Name): card $card has no line in $($link.Groups['path'].Value); record it as passed, failed, deferred, or not run."
         }

@@ -559,6 +559,24 @@ Results file: `workspace/validation/staging/cyc2-final/running-notes.md`
         throw "Validator warned about a patch although no issue names one. Output: $($unlinked.Output)"
     }
 
+    # Cards written as headings are found too; a linked map in which no card is found is reported, not counted as checked.
+    $headingMapPath = Join-Path $cycleTwoRoot 'heading-session-map.md'
+    $headingResultsPath = Join-Path $stagingRoot 'heading-results.md'
+    Write-Utf8 $headingResultsPath "# Results`n`n- **H1 Open.** Passed.`n"
+    Write-Utf8 $headingMapPath "# Heading Map`n`nResults file: ``workspace/validation/staging/cyc2-final/heading-results.md```n`n#### H1 Open the world`n`n#### H2 Close the game`n"
+    $lostHeadingCard = Invoke-Validator
+    Assert-ExitCode 'a heading-form card with no results line' 1 $lostHeadingCard
+    if ($lostHeadingCard.Output -notlike '*card H2 has no line*') {
+        throw "Validator did not find the heading-form card. Output: $($lostHeadingCard.Output)"
+    }
+    Write-Utf8 $headingMapPath "# Heading Map`n`nResults file: ``workspace/validation/staging/cyc2-final/heading-results.md```n`n- Cards written in a form the validator does not read.`n"
+    $noCards = Invoke-Validator
+    Assert-ExitCode 'a linked session map with no card found' 0 $noCards
+    if ($noCards.Output -notlike '*heading-session-map.md names a results file, but no card was found*' -or $noCards.Output -notlike '*every card of 2 session map(s)*') {
+        throw "Validator did not report the map with no card found, or counted it as checked. Output: $($noCards.Output)"
+    }
+    Remove-Item -LiteralPath $headingMapPath, $headingResultsPath
+
     # A change-boundary patch named by an Awaiting Validation or Done issue: a missing file warns, a present one does not.
     $patchIssuePath = Join-Path $cycleTwoRoot 'issues/CYC2-001-fixture.md'
     $patchIssue = @'

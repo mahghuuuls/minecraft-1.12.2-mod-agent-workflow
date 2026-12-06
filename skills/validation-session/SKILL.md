@@ -113,6 +113,11 @@ player dies unless it sets `"operatorMayDie": true`, and can wait for a record, 
 `wait=server` instead of a guessed delay. A config screen in a single-player world pauses the game:
 work in it through the request channel (same guideline, Screens, Another Player's Client, Waiting
 For The Client, Client Request Channel).
+With toolkit 1.12.0 a hover can probe several points without failing, and `tooltip=notObserved`
+is not "no tooltip": a mod's own tooltip box is not seen, so read the picture there. The server
+can hold a player in place, move a player to another dimension and mount a player, and a player
+takes no damage for 60 ticks after a respawn, so a damage scene runs before any death (same
+guideline, Screens, Holding, Moving And Riding, Waiting For The Client).
 
 **Ask for one thing only: what the logs cannot hold.** Visual layout, animation, colour, sound,
 whether an input felt right, real multi-client behaviour, an environment whose files you cannot

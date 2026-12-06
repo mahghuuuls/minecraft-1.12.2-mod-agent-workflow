@@ -55,7 +55,7 @@ Establish:
 - Create or update `CHANGELOG.md` as repository release history
 - Draft the separate distribution-platform release changelog, retain its exact approved copy in `release-presentation.md`, and provide it directly in chat for the owner's publication form
 - Prepare a CurseForge-style project description or summary text when public copy is agent-managed
-- Prepare the platform listing packet: the one-sentence summary for the platform's summary field, the main category and up to three additional categories from the platform's current list with one line of reasoning each, the source repository URL, the issue tracker URL, and the license name
+- Prepare the platform listing packet: the one-sentence summary for the platform's summary field, the main category and up to three additional categories from the platform's current list with one line of reasoning each, the source repository URL, the issue tracker URL, and the license name. Record each field's exact text every release, also when it is carried forward unchanged; "unchanged" alone loses the text after a few releases. When no record holds a field's text, read the live field, or ask the owner at the stage checkpoint, and record the answer
 - Include the default AI usage disclaimer in `MOD-PAGE.md` or equivalent player/download-facing copy unless the owner opts out
 - Summarize implemented features in player language
 - Summarize configuration at a high level when applicable
@@ -495,7 +495,7 @@ This stage is complete when:
 - `<artifact-root>/release-presentation.md` is generated and approved.
 - `<artifact-root>/release-handoff.md` is generated and approved when a release artifact is built, identified, or handed off.
 - The approved release version is recorded; first public releases default to `1.0.0` unless the owner chose otherwise.
-- The platform listing packet (summary sentence, main and additional categories with reasons, source and issue tracker URLs, license) is recorded in `release-presentation.md` and was shown for confirmation at the stage checkpoint.
+- The platform listing packet (summary sentence, main and additional categories with reasons, source and issue tracker URLs, license) is recorded in `release-presentation.md` with each field's exact text, also for a field carried forward, and was shown for confirmation at the stage checkpoint.
 - Agent-managed release artifacts are built, inspected, and checksummed from the clean committed source revision recorded in the handoff.
 - Agent-managed release handoffs record the packaged discovery and Mods list evidence required by [Release Build And Discovery](../procedures/release-build-and-discovery.md).
 - The validated upload-ready JAR remains at its canonical `<mod-repository>/build/libs/` path, exactly one normal distributable JAR is identified there, and no stale normal distributable JAR from an older version remains.
