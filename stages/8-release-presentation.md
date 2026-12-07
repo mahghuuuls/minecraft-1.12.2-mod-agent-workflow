@@ -376,7 +376,8 @@ When screenshots are agent-captured, the agent follows the shot list itself:
 - Open and read every picture before selecting it. Discard a picture with debug text, test markers, half-drawn screens, or anything that shows behaviour the mod does not have; retake it.
 - Select gallery pictures that show what the mod does in play. A Mods list entry is discovery evidence for the handoff, not a gallery picture, unless the owner asks for one.
 - Revert staged state after capture, as for any staged scenario.
-- Deliver the selected gallery pictures in the [publication packet](#publication-packet): for each, its file path, a platform title and description written for players (on CurseForge, at most 128 and 256 characters), and which picture to mark as the featured image. The owner may replace or drop any of them.
+- Copy all selected mod-page screenshots (gallery pictures and any inline illustrations) into one dedicated folder under `workspace/artwork/screenshots/` with clear ordered filenames (for example `01-featured-<subject>.png`), so the owner can inspect and upload them from a single directory. Copy rather than move captures that come from a sealed evidence pack so its manifest checksums stay intact. Apply the same single-folder staging when the agent prepares owner-provided captures under **Agent Helps Prepare Screenshots**.
+- Deliver that folder and the selected gallery pictures in the [publication packet](#publication-packet): the folder path, and for each picture its staged file path, a platform title and description written for players (on CurseForge, at most 128 and 256 characters), and which picture to mark as the featured image. The owner may replace or drop any of them.
 
 Screenshots stay optional: a failed or skipped capture never blocks release approval.
 
@@ -458,7 +459,7 @@ When a release artifact is built, inspected, identified, or handed off, also pro
 
 ### Publication Packet
 
-The publication packet is everything the owner needs to publish, in one message: the canonical upload-ready jar path from the handoff, the file settings the platform asks for (release type, game version, loader, relations), the exact paste-ready distribution-platform release changelog, the platform listing packet, the selected gallery screenshots with their titles, descriptions and featured choice when applicable, and the owner-managed steps from the handoff in order, including any message the owner relays to another project.
+The publication packet is everything the owner needs to publish, in one message: the canonical upload-ready jar path from the handoff, the file settings the platform asks for (release type, game version, loader, relations), the exact paste-ready distribution-platform release changelog, the platform listing packet, the single folder holding the selected mod-page screenshots with each file's title, description and featured choice when applicable, and the owner-managed steps from the handoff in order, including any message the owner relays to another project.
 
 Give it once, as the workflow's last message, after the workflow approval and after any merge or push the published pages depend on, under the heading `Ready to publish now`. Do not give it at the Stage 8 checkpoint: upload steps shown while the cycle summary, the merge, or the workflow approval are still ahead read as an instruction to publish now, and a page published before the merge links to documentation that does not show the release yet.
 
