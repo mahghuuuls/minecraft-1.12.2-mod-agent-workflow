@@ -485,7 +485,7 @@ Verify:
 - Processed mod metadata contains the approved values.
 - Processed mod metadata applies the canonical minimum-only policy to every declared mod dependency, while build resolution still identifies the exact inspected artifact.
 - A declared MixinBooter minimum follows Mixins in `guidelines/project-defaults.md`, never higher than the version the target Cleanroom runtime reports for `mixinbooter`.
-- The main mod class and package compile.
+- The main mod class and package compile. When `use_tags = true` on `CleanroomMC/ForgeDevEnv`, check `tag_class_name`: the template default `${root_package}.${mod_id}.Tags` duplicates `${mod_id}` when `root_package` already ends with `${mod_id}` (for example `com.<owner>.<mod_id>.<mod_id>.Tags`); set `tag_class_name = ${root_package}.Tags` unless the extra package segment is intentional.
 - The produced artifact is the expected normal distributable mod artifact for the selected loader.
 - The normal distributable mod artifact is produced under `<mod-repository>/build/libs/`; auxiliary classifier artifacts are distinguishable from it.
 - The artifact targets the approved Java runtime version.

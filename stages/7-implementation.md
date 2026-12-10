@@ -307,6 +307,8 @@ When a framework generates or rewrites user-visible files such as configuration 
 
 Check a fresh generation. When existing users or committed defaults may be affected, also check the relevant existing-file migration or preservation path. Record the generated path and observed content in completion evidence.
 
+When an issue adds a custom HUD or tooltip icon drawn beside another mod's icons (such as Quark Visual Stat Display rows), compare its non-transparent pixel bounding box against the neighboring icon's footprint (for example, keeping 1px transparent corner margins to match `7x7` inner cores inside `9x9` icons) and preview it with the owner during the implementing issue rather than waiting for Release Presentation.
+
 When dependency metadata changes, inspect both the source metadata and the processed metadata inside the distributable artifact. Verify the loader-specific relation accepts the approved minimum and representative later versions, rejects versions below the minimum, and contains neither an exact-only constraint nor an upper bound. Keep this separate from the exact artifact used by the development build.
 
 ## Evidence Packs
