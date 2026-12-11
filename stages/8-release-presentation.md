@@ -68,7 +68,7 @@ Establish:
 - Produce `<artifact-root>/release-presentation.md`
 - Confirm the approved release version before packaging or handoff
 - Build, inspect, checksum, and record the release artifact when release JAR generation/validation is agent-managed by Project Setup or explicit owner instruction
-- Read the release artifact's `META-INF/MANIFEST.MF` and confirm every attribute names something the jar actually carries; a `MixinConfigs` entry for a file that is not in the jar is a crash at discovery on any loader that honours it
+- Compare the manifest produced by the approved clean build with the discovery attributes the project requires. For a Forge JAR that ships both a core plugin and an `@Mod`, verify the `FMLCorePlugin` class, `FMLCorePluginContainsFMLMod: true`, and any additional flag its packaging requires (for example, `ForceLoadAsMod: true`). Check that each named class or resource exists in the JAR, including every file listed in `MixinConfigs`.
 - Confirm packaged mod discovery on the target test instance and the displayed name, version, and logo or approved no-logo state before finalizing the handoff. Follow [Release Build And Discovery](../procedures/release-build-and-discovery.md) for a fresh launch or eligible evidence from packaged gameplay.
 - When the Agent Diagnostics Toolkit was used, verify that its classes, JAR, metadata relation, and development-only test assets are absent from the shipping artifact and player dependency instructions
 - Verify that every shipped mod dependency relation follows the canonical minimum-only policy and remains distinct from exact build-artifact pinning
