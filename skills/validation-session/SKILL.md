@@ -118,6 +118,14 @@ is not "no tooltip": a mod's own tooltip box is not seen, so read the picture th
 can hold a player in place, move a player to another dimension and mount a player, and a player
 takes no damage for 60 ticks after a respawn, so a damage scene runs before any death (same
 guideline, Screens, Holding, Moving And Riding, Waiting For The Client).
+With toolkit 1.13.0 a bundle can hurt an entity with a named damage source (`hurt`), wait for a
+screen (`client await screen`) and for a step's picture, and a single inbox request with
+`wait=done` waits too. A player is also protected for 60 ticks after a join: read
+`spawnProtectionTicks` before a damage scene. Start the first bundle after the join with
+`await client <own name>` and check `allowActions=true`. A mod that reads its own keys only while
+the game has focus ignores key steps in a window in the back: read `gameFocus`, and force the
+focus (`focus gained force=true`) or keep the card for the owner (same guideline, Player Input,
+Waiting For The Client, Client Request Channel).
 
 **Ask for one thing only: what the logs cannot hold.** Visual layout, animation, colour, sound,
 whether an input felt right, real multi-client behaviour, an environment whose files you cannot

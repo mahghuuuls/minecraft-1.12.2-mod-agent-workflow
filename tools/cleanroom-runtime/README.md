@@ -7,7 +7,7 @@ Prepare cached, hash-pinned Minecraft 1.12.2 Cleanroom or standard Forge files i
 - Windows x64, CPython 3.11 or later, and a suitable installed Java runtime. Tested with Cleanroom 0.7.14-alpha and Java 25.0.3, and with standard Forge 14.23.5.2864 and Java 8 (1.8.0_462). The tool reads the Java version from the installation's `release` file (the JDK root, or above `jre/` in a JDK 8) and refuses a Java it cannot identify; a Forge profile needs Java 8, and a Cleanroom profile a Java its pinned metadata lists in `compatibleJavaMajors` (25 for Cleanroom 0.7.14-alpha), and at least Java 9. Java 8 cannot read an `@` argument file, so for it the tool passes the same verified arguments on the command line, refusing one longer than the Windows limit.
 - For standard Forge (`"loader": "forge"`): a launcher installation of Forge for 1.12.2 (its `versions/forge-<version>/forge-<version>.json`, the vanilla `versions/1.12.2/1.12.2.json`, the matching `libraries` tree and the client JAR) and the vanilla 1.12.2 server JAR. Both JARs are checked against the vanilla version file's SHA-1.
 - For Cleanroom profiles: a complete cached Cleanroom 0.7.x installation: the three MultiMC-format metadata files, matching libraries, Minecraft client, Minecraft 1.12 assets, and an installed dedicated server with its five-line `win_args.txt`.
-- Pinned Agent Test Toolkit 1.8.0 or later on each side that uses its control channel. Include runtime support mods required by the selected profile, such as Fugue and Scalar Legacy, and the project JAR being tested.
+- Pinned Agent Test Toolkit 1.8.0 or later on each side that uses its control channel (1.13.0 or later for queued keys on Cleanroom 0.7.16 and later). Include runtime support mods required by the selected profile, such as Fugue and Scalar Legacy, and the project JAR being tested.
 - Explicit authorization recorded for the selected local tests and applicable owner EULA acceptance. Graphical launches are separately represented by `clientLaunch`.
 
 This version imports existing files. It does not install Java, download Minecraft, authenticate accounts, migrate Gradle templates or launch an owner's pack. Missing or changed inputs produce errors before destination creation. It uses a local offline identity on a server bound to `127.0.0.1`; it is not an online multiplayer launcher. The client needs a logged-in graphical Windows session. A selected mod may perform its own downloads or write user-level caches; this tool is an isolation convention for game directories, not a sandbox for untrusted mod code.
@@ -100,7 +100,7 @@ When the recorded Java launch path needs `host-run`, use its finite-command wrap
 | Action | Fields and success condition |
 | --- | --- |
 | `start` | `side`; waits for a live server's Done marker or this client's fresh Toolkit channel timestamp. Optionally stage a pinned server `configFixture` or client `resourcePack` for this launch |
-| `stop` | `side`; sends server `stop` or the appropriate Toolkit client quit and requires exit zero |
+| `stop` | `side`; sends server `stop` or the appropriate Toolkit client quit and requires exit zero. A client channel `quit` refused `busy` (a world join still running) is retried, see [Client stop during a join](#client-stop-during-a-join) |
 | `console` | Server `side`, one-line `text`, `contains`; requires that marker in output produced after the command |
 | `bundle` | Server `side`, `name`; waits for a new matching console bundle result and zero failed commands |
 | `request` | `side`, `text`, optional `channel` (`inbox` or `client-inbox`); checks request identity and `outcome` |
@@ -112,6 +112,12 @@ When the recorded Java launch path needs `host-run`, use its finite-command wrap
 | `interrupt` | `side`; deliberately terminates this session's child when interruption testing is enabled; follow with `stop` to archive it |
 
 For an interactive owner showcase or playtest session (dropping the owner straight into a prepared world with items and dummies without writing an ad-hoc launcher), use a normal session plan with `start` (server), `pair`, `start` (client), `request` (`connect 127.0.0.1:{port}` on `client-inbox`), `request` (`run <showcase_bundle>` on server `inbox`), `expectExit` on `client` (`code: 0`, with `timeoutSeconds` sized for the playtest), and `stop` (server). Set `hideChatHistory: false` in the profile so in-game chat stays visible.
+
+### Client stop during a join
+
+A client stop with no running server inbox sends `quit` to the client's request channel. While the client still shows a joining screen, the Toolkit refuses that `quit` with `reason: busy`. The stop then sends `quit` again every quarter second until the Toolkit answers something else, and records each retry as a `quit-busy-retry` event (with its attempt number) beside the usual `request` events. When the join ends the answer is `done`, or `inWorld`, which takes the usual route to `client quit` through an inbox. The first `quit` and all its retries share one `stopSeconds` window, so the shutdown allowance for `host-run` stays the same. A `busy` that lasts the whole window fails the stop with a message that names the busy refusal, and the existing forced cleanup follows, which fails the session.
+
+Agent Test Toolkit 1.13.0 answers `connect`, `open` and `create` only after the join, so a `busy` quit is rare there. Older Toolkits can answer `connect` with `done` while "Downloading terrain" still shows, so a stop right after it needs the retry.
 
 Each step except `ownerWait` accepts `timeout` (default 120 seconds, maximum 600), bounded by the session deadline. Request `expect` defaults to `done`; `failed` or `refused` also requires the specific `reason`. Request and console text support `{player}`, `{port}` and `{run}` substitutions. `{run}` is unique and expands to 24 characters. Before launch, the runner checks that successful client-inbox `create` and `open` requests fit the Toolkit limit of 32 characters after substitution. A dynamic port reserves five digits. Requests explicitly testing a refusal still go to the Toolkit.
 
@@ -133,6 +139,39 @@ Each `evidence/<timestamp>-<unique-id>/` contains the session plan, runtime mani
 
 Exit zero means preparation succeeded or every session step and shutdown succeeded. Exit one means failure. A session normally records `result.json`, including cleanup failures; abrupt supervisor death may leave no final result and must not be called a pass. Read the errors and relevant logs. The tool does not mechanically classify every warning printed by mods.
 
+## Retire A Runtime
+
+`retire` removes one stopped runtime that this tool prepared, once its owning evidence pack holds its evidence. It is the command for [Retiring completed runtimes](../../procedures/cleanup-validation-workspace.md#retiring-completed-runtimes). Run `plan` first: it does every check and prints what `apply` would remove, and it writes nothing. Then run the same command with `apply`:
+
+```powershell
+py -3 -I ./tools/cleanroom-runtime/runtime.py retire plan --root C:/work/example/workspace/runtime/campaign-a --pack C:/work/example/workspace/validation/campaigns/campaign-a/manifest.json --records C:/work/example/workspace/validation/staging/campaign-a/retired-runtimes --log C:/work/example/workspace/validation/cleanup/2026-12-14-campaign-a-retirement.md --reason "Campaign A done; evidence in its pack"
+```
+
+| Option | Meaning |
+| --- | --- |
+| `plan` or `apply` | Check only, or check and remove |
+| `--root` | The runtime folder, `<workspace>/runtime/<name>` as `prepare` made it |
+| `--pack` | The owning evidence pack's `manifest.json`. Leave it out only for a runtime that holds no session evidence (one never launched) |
+| `--records` | Folder that keeps `<name>/runtime.json` and `<name>/profile.json` after the removal |
+| `--log` | Retirement log file. `apply` appends one entry to it and creates it when missing |
+| `--reason` | One line for the log: why the runtime can go |
+| `--sha256` | Optional: the `runtime.json` SHA-256 recorded at its `prepare`, so a different runtime cannot pass |
+
+Both modes refuse, and remove nothing, when any check fails:
+
+- The folder is a `runtime/<name>` folder with this tool's `runtime.json` and `profile.json`, and the manifest names this folder (not a moved copy). With `--sha256`, `runtime.json` has exactly that hash.
+- There is no `active.lock` and no `preparing.json`.
+- There is no reparse point (link or junction) on the path or anywhere under the folder, and no hard-linked file.
+- No running process names the folder in its command line or executable path (read from `Win32_Process`). The process that runs `retire` and its callers, such as `host-run`, are left out because they name the folder to start it. A `java.exe` or `javaw.exe` whose command line cannot be read also refuses. The check stops nothing.
+- The pack's `manifest.json` matches its `manifest.sha256`. Every `retainedPath` in it stays inside the pack folder: no `..`, absolute path, drive, backslash or link that leads out, checked even when the evidence-pack tool is absent. The pack holds a byte-equal copy of the runtime's `runtime.json` and, in the same folder, every file under the runtime's `evidence/`, equal by size and SHA-256 both in the manifest and in the retained file itself. A campaign pack usually keeps them under `runtime/<name>/`.
+- When `tools/evidence-pack` is in its usual place beside this tool, its `verify` passes on the pack.
+- The pack, the records folder and the log are all outside the runtime folder, the records folder and the log are outside the pack folder, and no different `runtime.json` or `profile.json` is already kept under the records folder.
+- The log is a file or does not exist yet, and its folder exists or can be created. `plan` judges this without writing; `apply` creates the folder and proves a write there before it copies or removes anything.
+
+`apply` checks that the folder is this tool's runtime before it writes its own `active.lock` there, and holds that lock from its checks to the removal, so no session or refresh can start in between. It then copies `runtime.json` and `profile.json` to the records folder through a temporary file renamed into place, so a failed copy leaves no partial record, and reads them back. It removes every file and folder of the runtime (read-only files too), reading each entry just before it removes or enters it: a link or junction that appeared after the checks stops the removal there, and is neither entered nor removed. It then runs the pack's `verify` again. Its log entry gives the path, the reason, the files and bytes removed, the `runtime.json` SHA-256, where the pack keeps the evidence and both verification results. When the evidence-pack tool is not beside this one, the result and the log say that the pack was not verified, so verify it by hand. A pack that no longer verifies after the removal makes the command fail; the log records it. A removal that stops partway logs an incomplete entry and leaves `active.lock` in the folder for inspection. When the log entry cannot be written after the removal, the command says on stderr and in its result (`logError`) that the runtime was removed but the entry is missing, and fails; add the entry by hand. Exit zero means `plan` found every check passed, or `apply` removed the runtime with no failed verification; exit one means a refusal or a failure.
+
+World saves, logs and configurations outside `evidence/` go with the runtime. Copy anything there that a later step needs into the pack or the staging folder first. `retire` never touches a folder without this tool's manifest, such as a development client folder. Those stay under the procedure's rules.
+
 ## Tests
 
 See the [validation record](VALIDATION.md) for the tested runtime profile, actual game results and limits.
@@ -141,4 +180,4 @@ See the [validation record](VALIDATION.md) for the tested runtime profile, actua
 py -3 -m unittest discover -s ./tools/cleanroom-runtime/tests -v
 ```
 
-These tests use disposable source/cache fixtures and real small Python child processes. They check copying and hash boundaries, standard Forge profiles (launch entry points, the native placeholder skip, server and client JAR identity, refused Cleanroom fields, a library that resolves to no pinned JAR), the Java version checks, and the Java 8 command line with its length limit, the client and server `fml.queryResult` arguments, `jvmArgs` limits, the `world` values and the server settings written from them (including an existing world left alone), the entry script under `-I`, the generated Toolkit settings, `ownerWait` release only on a fresh marker, references and reparse points, declared embedded dependencies, protocol freshness and identity, ports, ownership, deadlines, early exits, graceful/forced cleanup and Windows job behavior, including abrupt supervisor termination. They cannot establish Minecraft loading, rendering, networking or a mod's behavior; use the actual smoke session and project scenarios for those boundaries.
+These tests use disposable source/cache fixtures and real small Python child processes. They check copying and hash boundaries, standard Forge profiles (launch entry points, the native placeholder skip, server and client JAR identity, refused Cleanroom fields, a library that resolves to no pinned JAR), the Java version checks, and the Java 8 command line with its length limit, the client and server `fml.queryResult` arguments, `jvmArgs` limits, the `world` values and the server settings written from them (including an existing world left alone), the entry script under `-I`, the generated Toolkit settings, `ownerWait` release only on a fresh marker, references and reparse points, declared embedded dependencies, protocol freshness and identity, ports, ownership, deadlines, early exits, graceful/forced cleanup (including a `busy` client quit right after a connect that is retried until the join ends, and one that never clears and ends in the forced cleanup) and Windows job behavior, including abrupt supervisor termination. The `retire` tests build temporary runtimes and packs, run the real evidence-pack `verify`, and cover a plan then an apply, a never-launched runtime without a pack, and each refusal: no pack for a runtime with evidence, a moved manifest, a missing profile, a different recorded hash, an existing lock or preparation marker, a running process that names the folder, a junction, a pack without the runtime's `runtime.json`, a missing evidence file, changed retained bytes, a changed pack manifest, a failed `verify`, conflicting records, a log inside the runtime, records or a log inside the pack, a retained path that leads out of the pack, a log folder that cannot be created and no lock written into an unidentified folder. They also make a junction appear after the checks, during the pack `verify` and just before the removal, and show that nothing outside the runtime is deleted; and they show that a failed records copy leaves no partial record and that a log write failing after the removal fails the command with a clear message. They cannot establish Minecraft loading, rendering, networking or a mod's behavior; use the actual smoke session and project scenarios for those boundaries.

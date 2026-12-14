@@ -34,10 +34,17 @@ else:
     inbox.mkdir(parents=True, exist_ok=True)
     if mode != 'stale':
         (inbox / 'status.json').write_text(json.dumps({'startedAtMillis': int(time.time() * 1000)}))
+    join_ends = None
     while True:
         for path in inbox.glob('*.req'):
             text = path.read_text().strip()
-            if mode == 'client-inworld' and text == 'quit':
+            if mode.startswith('client-joining') and text.startswith('connect '):
+                # Older Toolkits answer connect done while the joining screen still shows.
+                join_ends = time.monotonic() + .6
+            joining = join_ends is not None and time.monotonic() < join_ends
+            if joining and text == 'quit':
+                reply = {'id': path.stem, 'request': text, 'outcome': 'refused', 'reason': 'busy'}
+            elif mode in ('client-inworld', 'client-joining-inworld') and text == 'quit':
                 reply = {'id': path.stem, 'request': text, 'outcome': 'refused', 'reason': 'inWorld'}
                 world_inbox.mkdir(parents=True, exist_ok=True)
                 (world_inbox / 'status.json').write_text(json.dumps({'startedAtMillis': int(time.time() * 1000)}))

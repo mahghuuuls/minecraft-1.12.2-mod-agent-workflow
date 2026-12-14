@@ -72,6 +72,14 @@ $Responder = {
                 '^run bad_' { $result = [ordered]@{ schemaVersion = 1; id = $id; request = $line; verb = 'run'; outcome = 'failed'; reason = 'bundleFailed'; bundle = $line.Substring(4); executed = 2; failed = 1; tolerated = 0; total = 2; stoppedEarly = $false; durationTicks = 3; firstFailure = 'commands.fill.failed' } }
                 '^run leave_' { $result = [ordered]@{ schemaVersion = 1; id = $id; request = $line; verb = 'run'; outcome = 'failed'; reason = 'senderLost'; bundle = $line.Substring(6); executed = 1; failed = 0; tolerated = 0; total = 4; stoppedEarly = $true; durationTicks = 30; senderLost = $true } }
                 '^reload$' { $result = [ordered]@{ schemaVersion = 1; id = $id; request = $line; verb = 'reload'; outcome = 'done' } }
+                # A client menu step: the held keys come back as one comma-separated string, as the toolkit writes them.
+                '^click ' {
+                    $held = @($line.Split(' ') | Where-Object { $_ -eq 'shift' -or $_ -eq 'ctrl' })
+                    $result = [ordered]@{ schemaVersion = 1; id = $id; request = $line; step = 'click'; outcome = 'done'; showing = 'net.minecraft.client.gui.GuiWorldSelection' }
+                    if ($held.Count -gt 0) { $result['keys'] = $held -join ','; $result['keysSeen'] = $held -join ',' }
+                }
+                # Fields named like members of a dictionary (Count, Values), with a comma-list value.
+                '^list$' { $result = [ordered]@{ schemaVersion = 1; id = $id; request = $line; outcome = 'refused'; reason = 'noItems'; count = '0'; values = 'a,b' } }
                 default { $result = [ordered]@{ schemaVersion = 1; id = $id; request = $line; outcome = 'refused'; reason = 'verbNotAllowed' } }
             }
             $temporary = Join-Path $Path ($id + '.result.json.tmp')
@@ -225,6 +233,35 @@ try {
         Assert-Equal $run.Code 0 'A one-request batch exits 0.'
         Assert-Contains $run.Lines 'request="run ok_only" outcome=done' 'A one-request batch prints its answer.'
         Assert-Contains $run.Lines 'batch: 1 of 1 sent, 1 as expected' 'A one-request batch counts its line.'
+    }
+    finally { Stop-Job $job; Remove-Job $job }
+    $tests++
+
+    # batch: expectations named keys=, count= or values= (names of a dictionary's own members),
+    # and comma-list values. FB-037: keys= read the expectation's value instead of its names.
+    $keysInbox = New-Inbox 'batch-keys' -Open
+    $keysFile = Join-Path $TestDirectory 'batch-keys.txt'
+    [IO.File]::WriteAllLines($keysFile, @(
+        'click button shift 1 route=direct => outcome=done showing=net.minecraft.client.gui.GuiWorldSelection keys=shift keysSeen=shift',
+        'click button shift ctrl 1 => keys=shift,ctrl keysSeen=shift,ctrl outcome=done',
+        'click button 3 => outcome=done keys=(absent)',
+        'list => outcome=refused count=0 values=a,b'
+    ), $Utf8NoBom)
+    $job = Start-Responder $keysInbox
+    try {
+        $run = Invoke-Tool @('batch', '-Inbox', $keysInbox, '-File', $keysFile, '-Prefix', 'k1')
+        Assert-Equal $run.Code 0 'Expectations named keys, keysSeen, count and values, with comma lists, are met.'
+        Assert-Contains $run.Lines 'batch: 4 of 4 sent, 4 as expected' 'Every keys= and comma-list line is as expected.'
+        # The field is really compared, not skipped: a wrong value is a mismatch naming the field.
+        [IO.File]::WriteAllLines($keysFile, @(
+            'click button shift 1 => outcome=done keys=shift,ctrl keysSeen=shift',
+            'list => count=1'
+        ), $Utf8NoBom)
+        $run = Invoke-Tool @('batch', '-Inbox', $keysInbox, '-File', $keysFile, '-Prefix', 'k2', '-ContinueOnMismatch')
+        Assert-Equal $run.Code 6 'A wrong keys= value exits 6.'
+        Assert-Contains $run.Lines 'MISMATCH line 1: keys expected shift,ctrl got shift' 'A wrong keys= value names the field and both values.'
+        Assert-Contains $run.Lines 'MISMATCH line 2: count expected 1 got 0' 'A wrong count= value names the field and both values.'
+        Assert-Contains $run.Lines 'batch: 2 of 2 sent, 0 as expected' 'Both wrong lines are counted.'
     }
     finally { Stop-Job $job; Remove-Job $job }
     $tests++

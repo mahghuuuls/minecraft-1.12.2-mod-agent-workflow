@@ -271,7 +271,10 @@ function Read-BatchFile {
         $number++
         $line = $raw.Trim()
         if ($line.Length -eq 0 -or $line.StartsWith('#')) { continue }
-        $expect = [ordered]@{}
+        # A list of Name/Value pairs, not a dictionary: on a dictionary PowerShell's member access
+        # returns an entry before a member, so an expectation named keys=, count= or values= would
+        # replace .Keys, .Count or .Values with its own value (FB-037).
+        $expect = New-Object System.Collections.Generic.List[object]
         $split = $line.IndexOf('=>')
         if ($split -ge 0) {
             $expectText = $line.Substring($split + 2).Trim()
@@ -280,10 +283,10 @@ function Read-BatchFile {
                 if ($pair.Length -eq 0) { continue }
                 $eq = $pair.IndexOf('=')
                 if ($eq -le 0) { Stop-Usage ("Line ${number}: expectation '$pair' is not key=value.") }
-                $expect[$pair.Substring(0, $eq)] = $pair.Substring($eq + 1)
+                $expect.Add([pscustomobject]@{ Name = $pair.Substring(0, $eq); Value = $pair.Substring($eq + 1) })
             }
         }
-        if ($expect.Count -eq 0) { $expect['outcome'] = 'done' }
+        if ($expect.Count -eq 0) { $expect.Add([pscustomobject]@{ Name = 'outcome'; Value = 'done' }) }
         $items += [pscustomobject]@{ Number = $number; Line = $line; Expect = $expect }
     }
     if ($items.Count -eq 0) { Stop-Usage ("Batch file has no requests: $resolved") }
@@ -297,10 +300,12 @@ function Compare-Expectation {
     if ($Outcome.State -ne 'answered') {
         return @("state=$($Outcome.State)")
     }
-    foreach ($key in $Expect.Keys) {
-        $actual = Get-Property $Outcome.Result $key
+    # Each expected value is compared whole, as text: a comma list such as keys=shift,ctrl must
+    # equal the field's text exactly.
+    foreach ($pair in $Expect) {
+        $actual = Get-Property $Outcome.Result $pair.Name
         $actualText = if ($null -eq $actual) { '(absent)' } elseif ($actual -is [bool]) { ([string]$actual).ToLowerInvariant() } else { [string]$actual }
-        if ($actualText -ne [string]$Expect[$key]) { $mismatches += "$key expected $($Expect[$key]) got $actualText" }
+        if ($actualText -ne $pair.Value) { $mismatches += "$($pair.Name) expected $($pair.Value) got $actualText" }
     }
     return $mismatches
 }

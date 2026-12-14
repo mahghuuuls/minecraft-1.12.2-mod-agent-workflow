@@ -13,6 +13,7 @@ Use this procedure every time `stages/7-implementation.md` requires an independe
 - A code review of an implementation issue at **Review**.
 - An evidence review of an evidence-only issue, where the deliverable is a confirmation, a verification, or an investigation rather than a diff.
 - The follow-up review of a campaign's results file and corrections, before any included issue moves to **Done**.
+- The short review of a session map revision made between launches, which `guidelines/manual-validation.md#failure-and-revision` requires.
 
 Use [Mod Page Review](#mod-page-review) when `stages/8-release-presentation.md` calls for independent review or focused verification.
 
@@ -27,6 +28,7 @@ For implementation reviews, gather the following inputs. Mod-page inputs are lis
 - The owning issue, whole.
 - The items `stages/7-implementation.md` lists under "The review agent must receive" for a code review, or under the evidence-only paragraph for an evidence review.
 - For a campaign follow-up: the session map, the results file, the staged logs and screenshots, and the pack manifest when one exists.
+- For a map revision: the revised session map, its diff since the last reviewed revision, the identifiers of the changed cards, and the criteria those cards check.
 
 ## Boundaries
 
@@ -41,9 +43,9 @@ For implementation reviews, gather the following inputs. Mod-page inputs are lis
 
 For implementation reviews, follow these steps.
 
-1. Name the review kind: code, evidence-only, campaign follow-up, or implementation follow-up round. The kind decides which list in `stages/7-implementation.md` the brief follows. An implementation follow-up round gets the previous report, the correction for each finding, and the changed files or records, and checks only the corrections and what they touch (`stages/7-implementation.md#follow-up-review-rounds`).
-2. List the inputs by path. For a code review, every item under "The review agent must receive". For an evidence review, the criterion, each evidence item with its label, the environment tier each came from, and the raw material. For a campaign follow-up, the map, the results file, the staged evidence, and each included issue's criteria.
-3. State the rules the reviewer applies, by file: `guidelines/coding-standards.md` for code, `guidelines/manual-validation.md` and the Evidence Labels section of `stages/7-implementation.md` for evidence.
+1. Name the review kind: code, evidence-only, campaign follow-up, implementation follow-up round, or map revision. The kind decides which list in `stages/7-implementation.md` the brief follows. An implementation follow-up round gets the previous report, the correction for each finding, and the changed files or records, and checks only the corrections and what they touch (`stages/7-implementation.md#follow-up-review-rounds`). A map revision review checks only the changed cards; the re-pin part of the revision is covered by its mechanical check, and goes to the reviewer only when no such check covers it (`guidelines/manual-validation.md#failure-and-revision`). When a map revision follows a defect fix and shares its round with the fix's code review, one brief names both kinds and carries both diffs, each with its own inputs and instruction.
+2. List the inputs by path. For a code review, every item under "The review agent must receive". For an evidence review, the criterion, each evidence item with its label, the environment tier each came from, and the raw material. For a campaign follow-up, the map, the results file, the staged evidence, and each included issue's criteria. For a map revision, the items under Required Inputs.
+3. State the rules the reviewer applies, by file: `guidelines/coding-standards.md` for code, `guidelines/manual-validation.md` and the Evidence Labels section of `stages/7-implementation.md` for evidence, and `guidelines/manual-validation.md` for a map revision.
 4. Give the instruction below, adapted to the kind, and nothing that presupposes the answer.
 5. Ask for the report in the three groups `stages/7-implementation.md` defines (Blocking findings, Architecture/process findings, Improvement suggestions), each finding with its file and line or its results line, the rule or criterion involved, and the concrete consequence. Ask for one short paragraph per finding and a closing list of what was checked and how each check could have failed.
 6. Read the report against the sources it cites before acting on it. A finding that cites a line which says something else is itself a finding about the review.
@@ -58,6 +60,10 @@ For a code review:
 For an evidence review or a campaign follow-up, add:
 
 > Judge whether each label is correct, whether an inferred claim is presented as observed, whether an absence requirement was checked in an environment that could satisfy it at all, and whether the evidence reaches the criterion or merely surrounds it. Compare each card's expected result with the criterion it claims to check. Name every criterion, or part of one, that no card reached: a craft never performed, an effect never applied, an item never looked at. Open every cited log line and file; a citation you could not open is a finding. Downgrading a label is a blocking finding.
+
+For a map revision:
+
+> Review the listed cards of this session map against the criteria they check and `guidelines/manual-validation.md`. For each card, compare its expected result and its steps with the criterion's own words, and name the change in the mod or the setup that would make the card fail. A card that would pass with the feature absent, or that its bundles do not set up as the card says, is a finding. Lines outside the listed cards are outside this review.
 
 ## Mod Page Review
 

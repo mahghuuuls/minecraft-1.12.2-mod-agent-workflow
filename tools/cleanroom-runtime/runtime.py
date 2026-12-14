@@ -29,6 +29,14 @@ def main():
     run = sub.add_parser('run')
     run.add_argument('--root', required=True)
     run.add_argument('--plan', required=True)
+    retiring = sub.add_parser('retire', help='check (plan) or remove (apply) a stopped runtime whose pack holds its evidence')
+    retiring.add_argument('mode', choices=('plan', 'apply'))
+    retiring.add_argument('--root', required=True)
+    retiring.add_argument('--pack', help="the owning evidence pack's manifest.json; omit only for a runtime with no evidence")
+    retiring.add_argument('--records', required=True, help='folder that keeps <name>/runtime.json and profile.json')
+    retiring.add_argument('--log', required=True, help='retirement log file to append to')
+    retiring.add_argument('--reason', required=True, help='one line for the log')
+    retiring.add_argument('--sha256', help="runtime.json's SHA-256 as recorded at its prepare")
     args = parser.parse_args()
     try:
         if platform.system() != 'Windows':
@@ -39,6 +47,9 @@ def main():
         elif args.action == 'refresh':
             from refresh import refresh
             result = refresh(args.root, args.jar, args.from_sha256, args.sha256)
+        elif args.action == 'retire':
+            from retire import retire
+            result = retire(args.mode, args.root, args.pack, args.records, args.log, args.reason, args.sha256)
         else:
             from session import Session
             result = Session(args.root, read_json(args.plan)).run()

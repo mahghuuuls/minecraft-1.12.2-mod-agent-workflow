@@ -198,6 +198,24 @@ class Game:
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(self.dir / name, dest)
 
+    def quit_channel(self, timeout):
+        """The client channel's quit, retried while the Toolkit answers busy because a world join is still running.
+
+        Toolkit 1.13.0 answers connect, open and create only after the join, so busy is rare there; an older Toolkit
+        can answer a connect done while the joining screen still shows. All attempts share one stop timeout."""
+        end = time.monotonic() + timeout
+        answer = self.request('quit', 'client-inbox', timeout=timeout, expect=None, cleanup=True)
+        attempts = 1
+        while answer.get('outcome') == 'refused' and answer.get('reason') == 'busy':
+            left = end - time.monotonic()
+            require(left > .25, f'Client quit still refused busy (a world join in progress) after {attempts} attempts '
+                                f'in {timeout} s; the stop falls back to a forced cleanup')
+            self.session.record('quit-busy-retry', side=self.side, label=self.label, attempt=attempts + 1)
+            time.sleep(.25)
+            answer = self.request('quit', 'client-inbox', timeout=left - .25, expect=None, cleanup=True)
+            attempts += 1
+        return answer
+
     def stop(self):
         failed = None
         timeout = self.session.plan.get('stopSeconds', 30)
@@ -213,7 +231,7 @@ class Game:
                         elif (self.dir / 'config/devtool/inbox/status.json').exists():
                             self.request('client quit', timeout=timeout, cleanup=True)
                         else:
-                            answer = self.request('quit', 'client-inbox', timeout=timeout, expect=None, cleanup=True)
+                            answer = self.quit_channel(timeout)
                             if answer.get('outcome') == 'refused' and answer.get('reason') == 'inWorld':
                                 if server and server.p.poll() is None:
                                     server.request('client quit', timeout=timeout, cleanup=True)

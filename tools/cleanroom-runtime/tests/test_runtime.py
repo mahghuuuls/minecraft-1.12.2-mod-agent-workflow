@@ -156,11 +156,33 @@ class RuntimeTests(unittest.TestCase):
             validate_plan({'schema': 1, 'steps': [
                 {**start['steps'][0], 'resourcePack': {'path': 'x', 'sha256': 'x'}}]})
 
-    def test_client_stop_fails_on_non_inworld_refusal(self):
+    def test_client_stop_retries_a_busy_quit_right_after_a_connect(self):
+        for mode, expected in (('client-joining', ['quit']), ('client-joining-inworld', ['quit', 'client quit'])):
+            with self.subTest(mode=mode):
+                result = self.session([{'action': 'start', 'side': 'client', 'timeout': 3},
+                                       {'action': 'request', 'side': 'client', 'channel': 'client-inbox', 'text': 'connect 127.0.0.1:25565'},
+                                       {'action': 'stop', 'side': 'client'}], mode=mode, stopSeconds=5)
+                self.assertEqual('passed', result['status'], result['errors'])
+                events = json.loads((Path(result['evidence']) / 'events.json').read_text())
+                answers = [(e['text'], e['answer'].get('reason')) for e in events if e.get('event') == 'request'][1:]
+                retries = [e for e in events if e.get('event') == 'quit-busy-retry']
+                self.assertEqual(('quit', 'busy'), answers[0])
+                self.assertEqual(len(retries), sum(1 for _, reason in answers if reason == 'busy'))
+                self.assertEqual(list(range(2, len(retries) + 2)), [e['attempt'] for e in retries])
+                self.assertEqual(expected, [text for text, reason in answers if reason != 'busy'])
+                self.assertNotIn('forced-cleanup', [e['event'] for e in events])
+                self.assertEqual(0, next(e for e in events if e['event'] == 'stopped')['exitCode'])
+
+    def test_client_stop_falls_back_when_busy_never_clears(self):
         result = self.session([{'action': 'start', 'side': 'client', 'timeout': 3},
                                {'action': 'stop', 'side': 'client'}], mode='client-refuse')
         self.assertEqual('failed', result['status'])
-        self.assertIn('busy', str(result['errors']))
+        self.assertIn('still refused busy', str(result['errors']))
+        events = json.loads((Path(result['evidence']) / 'events.json').read_text())
+        self.assertTrue([e for e in events if e.get('event') == 'quit-busy-retry'])
+        forced = [e for e in events if e.get('event') == 'forced-cleanup']
+        self.assertEqual(1, len(forced))
+        self.assertIn('forced cleanup', forced[0]['reason'])
 
     def test_dead_process_is_failure(self):
         result = self.session([{'action': 'start', 'side': 'server', 'timeout': 3}], mode='crash')

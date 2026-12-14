@@ -18,6 +18,8 @@ Retiring a stopped disposable installation under `workspace/runtime/` is the age
 
 Retire a stopped installation the agent prepared for this project once its evidence and replay inputs are copied and the owning evidence pack verifies, or earlier when no later step needs it. Log each removal under `workspace/validation/cleanup/` with the path, the reason and where its evidence is kept, and verify the owning pack again afterwards. Keep disk use low during a campaign: retire each group before preparing the next incompatible one when possible, and reuse a compatible project-owned installation while the campaign still depends on it.
 
+Retire an installation the runtime tool prepared with its [`retire` command](../tools/cleanroom-runtime/README.md#retire-a-runtime): run `retire plan`, then the same command with `apply`, with `--log` set to a file under `workspace/validation/cleanup/` and `--reason` naming why no later step needs it. The command checks the tool's manifest, the absence of `active.lock` and `preparing.json`, running processes that name the folder, reparse points, and that the owning pack holds every evidence file and the `runtime.json` byte for byte. It then keeps `runtime.json` and `profile.json` aside, removes the folder, writes the log entry and verifies the pack again. It does not decide whether a later step, profile or reproduction still needs the installation, or whether its replay inputs are kept elsewhere; settle that first. When it refuses, keep the installation and resolve or report the cause. Do not remove it by other means to get around the refusal.
+
 Always keep, without asking:
 
 - An installation that a later step, profile, project or pending reproduction still uses.
