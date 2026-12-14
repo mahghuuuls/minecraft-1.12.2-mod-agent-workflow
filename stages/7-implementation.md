@@ -337,10 +337,11 @@ Before capture:
 - Keep the output outside the mod repository and use a new checkpoint directory. Never overwrite an earlier pack.
 - Capture a campaign pack directly into `workspace/validation/campaigns/<campaign>/` (the folder that holds `manifest.json`), and a pack that supersedes it into a sibling such as `workspace/validation/campaigns/<campaign>-2/`. `scripts/validate-workspace.ps1` resolves the folder an issue names one level under `campaigns/`; a nested checkpoint folder like the per-issue example in the tool's README is not found there and reports every issue of the campaign as missing its pack.
 - Use `requireClean: false` only when the approved checkpoint intentionally captures dirty pre-commit state; the manifest must remain truthful about that state.
+- When each game run or test session starts, record the mod repository's HEAD and `git status --short` in that run's staging folder, so `runtimeSources` can name the real tree later.
 - State the runtime provenance honestly. A campaign often runs across several launches while fixes land, and the clean commit captured at the end is newer than the tree the owner played. List every retained runtime output's real source under `runtimeSources`; a jar in the pack that never ran in the session is only honest evidence when the manifest says so.
 - Game evidence carries over to a later commit only when the later build gives the same bytes. "Only tests and comments changed" is not enough: a comment that adds or removes a line moves the line numbers compiled into the class, and the next build writes a different jar. After each such commit, rebuild and compare the jar's SHA-256, or every compiled class, with the jar the game ran, and record the result. Keep every line number when a comment in main code must change after game checks; otherwise run the checks again.
 
-After capture, run `verify` against the retained manifest. For a validation campaign, `procedures/close-campaign.md` owns the order of the closing work: the follow-up review comes before the completion commit and the capture, so the pack is captured once, from the reviewed tree. For any other checkpoint, capture and verify before the independent review of that evidence. Reference the manifest path and hash in the owning issue. When a correction changes source or any retained output, create a new pack, mark the previous checkpoint superseded, and update the reference; do not rewrite the old pack to make it appear current.
+After capture, run `verify` against the retained manifest. For a validation campaign, `procedures/close-campaign.md` owns the order of the closing work: the follow-up review comes before the completion commit and the capture, so the pack is captured once, from the reviewed tree. A per-issue final pack follows the same order, because the issue's commit comes after its review: give the reviewer the uncommitted tree with the staged evidence, or a provisional `requireClean: false` pack; after the review, commit, then capture the clean final pack, verify it, and declare earlier runs in `runtimeSources`. Capture before the review only for a provisional pack. Reference the manifest path and hash in the owning issue. When a correction changes source or any retained output, create a new pack, mark the previous checkpoint superseded, and update the reference; do not rewrite the old pack to make it appear current.
 
 The packager establishes file identity and internal mechanical consistency only. It does not determine whether a test is meaningful, interpret a log, assign an evidence label, corroborate a diagnostic, validate an external runtime, or decide that an issue is Done. Every claim derived from a pack still needs the accurate **inspected** or weaker label required below. Owner-observed evidence remains separate.
 
@@ -459,7 +460,8 @@ The pre-campaign validation checkpoint described above is a separate reproducibi
 
 Before creating a commit, or requesting permission when the owner chose an ask policy:
 
-- Inspect the active mod repository status.
+- Inspect the active mod repository status, and confirm with `git status --ignored` or `git check-ignore` that no file the change created is ignored.
+- Before the issue's runtimes are retired, copy every session of the issue that its evidence pack does not hold, failed setup runs included, to the issue's staging folder. Then retire its stopped runtimes under `procedures/cleanup-validation-workspace.md#retiring-completed-runtimes`.
 - Summarize the completed code change in repository terms.
 - Summarize verification evidence and remaining limitations.
 - Confirm that no unrelated files are included.
@@ -682,6 +684,9 @@ After each review round, correct the findings, then decide whether the correctio
 
 - Run another round when a correction changes code, tests, evidence, or adds or strengthens a claim, and when the round had a blocking finding about evidence strength: a test that cannot fail, a label stronger than how the fact was established, an absence checked where it could not show, or evidence that does not reach the criterion.
 - Do not run another round when the round had no blocking finding and the corrections only change record wording or weaken a claim the reviewer named (a label lowered, a sentence narrowed), with no new claim, test or evidence. Record in the issue that these corrections were applied without another round, and why.
+- Before the first review, check every evidence label in the issue's Completion Evidence yourself, as `procedures/close-campaign.md` asks for a campaign, so the reviewer does not find them one at a time.
+- When a finding corrects one label or claim, apply the same correction to every claim of the same kind in the issue, not only the one the reviewer named.
+- A follow-up round reviews the corrections and what they touch, not the whole issue again. Give it the previous findings and the corrections through `procedures/independent-review-brief.md`.
 - Write result lines short: one fact, its label and its source. A short line needs fewer corrections and no dated markers that a later reader must work through.
 
 ### Independent Review Availability

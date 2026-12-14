@@ -186,6 +186,8 @@ For a screen the mod draws itself, a requirement says what the player can do the
 
 Write "the player can tell which upgrade is installed in the machine before removing it", not "the screen has an upgrade display box and a Remove button".
 
+For each player-facing rule, note what it will put on a screen (a button, a timer, a status, hover text), so the owner can weigh a niche rule against its screen cost before approving it.
+
 ## Requirement Format
 
 Use stable identifiers such as `REQ-001`.

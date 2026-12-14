@@ -5,6 +5,7 @@ Facts verified while building a ZenScript surface for a Forge 1.12.2 mod (Setwor
 ## Build
 
 - Artifacts on `https://maven.blamejared.com`: `CraftTweaker2:CraftTweaker2-MC1120-Main:1.12-4.1.20.716` (the mod jar; its POM pulls `CraftTweaker2-API` and `ZenScript` of the same version). `compileOnly` on the Main artifact compiles against all three. For the development runtime use `runtimeOnly rfg.deobf(...)` on the Main artifact behind a Gradle property, so the shipped jar never carries it.
+- 4.1.20.718 (verified 2026-12): the Maven `CraftTweaker2-MC1120-Main:1.12-4.1.20.718:deobf` build has no `FMLAT` manifest entry, so its access transformer is not applied and a server crashes with `IllegalAccessError` on `LanguageMap.instance`. The CurseForge jar works through `rfg.deobf` once its three repeated `META-INF` entries are reduced to their last copy (a development-only copy, see `guidelines/coding-standards.md`, Dependencies).
 - ZenScript annotations live in the ZenScript jar: `stanhebben.zenscript.annotations.ZenClass`, `ZenMethod`, `ZenGetter`, `ZenExpansion`, `Optional`. `crafttweaker.annotations.ZenRegister` marks a class for CraftTweaker's ASM scan; no `@ModOnly` is needed for the mod's own classes when the mod loads them only behind `Loader.isModLoaded("crafttweaker")`.
 
 ## Loaders

@@ -293,6 +293,8 @@ When required template submodules were materialized, copy only their working con
 
 After copying, verify that the only Git metadata in the final project belongs to its own repository.
 
+Check that the copied `.gitignore` does not hide source. Run `git check-ignore -v` on the approved main and test package paths, for example `src/main/java/<package path>/build/Example.java`. A rule meant for build output must be anchored (`/build`, not `build`) so it does not match a source package of the same name.
+
 ## Apply Shared Defaults
 
 Read values from `setup/template-defaults.properties` instead of hardcoding them.

@@ -41,7 +41,7 @@ For implementation reviews, gather the following inputs. Mod-page inputs are lis
 
 For implementation reviews, follow these steps.
 
-1. Name the review kind: code, evidence-only, or campaign follow-up. The kind decides which list in `stages/7-implementation.md` the brief follows.
+1. Name the review kind: code, evidence-only, campaign follow-up, or implementation follow-up round. The kind decides which list in `stages/7-implementation.md` the brief follows. An implementation follow-up round gets the previous report, the correction for each finding, and the changed files or records, and checks only the corrections and what they touch (`stages/7-implementation.md#follow-up-review-rounds`).
 2. List the inputs by path. For a code review, every item under "The review agent must receive". For an evidence review, the criterion, each evidence item with its label, the environment tier each came from, and the raw material. For a campaign follow-up, the map, the results file, the staged evidence, and each included issue's criteria.
 3. State the rules the reviewer applies, by file: `guidelines/coding-standards.md` for code, `guidelines/manual-validation.md` and the Evidence Labels section of `stages/7-implementation.md` for evidence.
 4. Give the instruction below, adapted to the kind, and nothing that presupposes the answer.
@@ -76,13 +76,13 @@ For an evidence review or a campaign follow-up, add:
 
 The role and questions:
 
-> You are a player opening this screen of a Minecraft 1.12.2 mod for the first time. You have only these pictures. Do not look for other files. Answer from what the pictures show: (1) What is this screen for? (2) What would you do first, and why? (3) For every control, slot, symbol, and text in each picture: what does it do or mean, and what on the screen tells you that (a label, hover text, its shape, its place) or is it a guess? (4) What state is each picture in, and how can you tell it from the others? (5) What is shown more than once? (6) What is missing that you would need before acting? (7) Where does the screen differ from what a vanilla screen would do? Do not guess generously: when a control does not explain itself, say so.
+> You are a player opening this screen of a Minecraft 1.12.2 mod for the first time. You have only these pictures. Do not look for other files. Answer from what the pictures show: (1) What is this screen for? (2) What would you do first, and why? (3) For every control, slot, symbol, and text in each picture: what does it do or mean, and what on the screen tells you that (a label, hover text, its shape, its place) or is it a guess? (4) What state is each picture in, and how can you tell it from the others? (5) What is shown more than once, and which text would you remove without losing anything? (6) What is missing that you would need before acting? (7) Where does the screen differ from what a vanilla screen would do? Do not guess generously: when a control does not explain itself, say so.
 
 The output format:
 
 - A one-sentence answer to questions 1 and 2.
 - A table with one row for each control or element in each picture: picture letter, element and where it is, what it does or means, what tells you that, and whether the answer is certain, likely, or a guess.
-- A list of findings, each with a stable ID, the picture letter, the element, what is unclear or misleading, and what a first-time player would probably do wrong because of it.
+- A list of findings, each with a stable ID, the picture letter, the element, what is unclear or misleading, and what a first-time player would probably do wrong because of it. Sort each finding into one kind: the player cannot find how to do the main task; the screen shows something twice or more than it needs (clutter); or the player needs a hover to learn a detail. A detail that a hover picture explains is not a finding.
 
 ## Completion
 
