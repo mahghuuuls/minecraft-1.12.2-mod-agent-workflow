@@ -51,7 +51,7 @@ py -3 ./tools/cleanroom-runtime/runtime.py prepare --profile C:/work/example/wor
 
 `runtime.py` puts its own folder first on the import path, so every command also runs under Python's isolated mode (`py -3 -I ./tools/cleanroom-runtime/runtime.py ...`).
 
-The manifest pins input files and allows only declared `ContainedDeps` extracted from selected mod JARs into `mods/1.12.2`, with their embedded hashes. Cleanroom may also write the declared LLibrary core 1.0.11-1.12.2 at its exact Maven path under `mods/memory_repo`. The same embedded hash is required there. Extra or changed JARs fail before another launch. `config` and `scripts` are copied into each launch's evidence; the game may legitimately rewrite them.
+The manifest pins input files and allows only declared `ContainedDeps` extracted from selected mod JARs into `mods/1.12.2`, with their embedded hashes. As Forge does, it reads a declared name at the JAR root and otherwise under `META-INF/libraries/`; a declared name in neither place fails preparation and names the JAR. Cleanroom may also write the declared LLibrary core 1.0.11-1.12.2 at its exact Maven path under `mods/memory_repo`. The same embedded hash is required there. Extra or changed JARs fail before another launch. `config` and `scripts` are copied into each launch's evidence; the game may legitimately rewrite them.
 
 ## Refresh the project JAR
 
@@ -83,7 +83,7 @@ A list that leaves one out lets a separate JAR of that mod pass the check, and t
 
 ## Run A Session
 
-A session file is schema 1 with `steps`, `timeoutSeconds` (default 600, maximum 7200), `stopSeconds` (default 30, maximum 60), and optional `port` (zero chooses an available loopback port). One session owns at most one server and one client. `allowInterruptionTest` must be explicitly true for a deliberate process interruption.
+A session file is schema 1 with `steps`, `timeoutSeconds` (default 600, maximum 7200), `stopSeconds` (default 30, maximum 180), optional `port` (zero chooses an available loopback port), and optional `player`. `player` (1 to 16 letters, digits or `_`) plays this session's client under another local name: the client gets a copy of the verified arguments with only the `--username` value changed, kept as `client-session.args` in the launch evidence, and the server's `ops.json` and `{player}` use the same name. A second player on the same server world is a second session with its own `player`, not a second prepared runtime. One session owns at most one server and one client. `allowInterruptionTest` must be explicitly true for a deliberate process interruption.
 
 ```powershell
 py -3 ./tools/cleanroom-runtime/runtime.py run --root C:/work/example/workspace/runtime/campaign-a --plan C:/work/example/workspace/session.json
@@ -113,13 +113,17 @@ When the recorded Java launch path needs `host-run`, use its finite-command wrap
 
 For an interactive owner showcase or playtest session (dropping the owner straight into a prepared world with items and dummies without writing an ad-hoc launcher), use a normal session plan with `start` (server), `pair`, `start` (client), `request` (`connect 127.0.0.1:{port}` on `client-inbox`), `request` (`run <showcase_bundle>` on server `inbox`), `expectExit` on `client` (`code: 0`, with `timeoutSeconds` sized for the playtest), and `stop` (server). Set `hideChatHistory: false` in the profile so in-game chat stays visible.
 
+### Early exit
+
+An owned process that ends before the plan expects fails the session with its exit code. When its console log shows a Forge startup question (`StartupQuery` or `fml.queryResult`), the error says so: the profile's query result answered the question and stopped the start. Read the question in the console log. A missing support mod (Cleanroom 0.7.19-alpha needs Fugue and Scalar Legacy) or a changed world is the usual cause. When the log shows Forge's `MissingModsException`, the error says a required mod is missing; the log names it and the version it needs.
+
 ### Client stop during a join
 
 A client stop with no running server inbox sends `quit` to the client's request channel. While the client still shows a joining screen, the Toolkit refuses that `quit` with `reason: busy`. The stop then sends `quit` again every quarter second until the Toolkit answers something else, and records each retry as a `quit-busy-retry` event (with its attempt number) beside the usual `request` events. When the join ends the answer is `done`, or `inWorld`, which takes the usual route to `client quit` through an inbox. The first `quit` and all its retries share one `stopSeconds` window, so the shutdown allowance for `host-run` stays the same. A `busy` that lasts the whole window fails the stop with a message that names the busy refusal, and the existing forced cleanup follows, which fails the session.
 
 Agent Test Toolkit 1.13.0 answers `connect`, `open` and `create` only after the join, so a `busy` quit is rare there. Older Toolkits can answer `connect` with `done` while "Downloading terrain" still shows, so a stop right after it needs the retry.
 
-Each step except `ownerWait` accepts `timeout` (default 120 seconds, maximum 600), bounded by the session deadline. Request `expect` defaults to `done`; `failed` or `refused` also requires the specific `reason`. Request and console text support `{player}`, `{port}` and `{run}` substitutions. `{run}` is unique and expands to 24 characters. Before launch, the runner checks that successful client-inbox `create` and `open` requests fit the Toolkit limit of 32 characters after substitution. A dynamic port reserves five digits. Requests explicitly testing a refusal still go to the Toolkit.
+Each step except `ownerWait` accepts `timeout` (default 120 seconds, maximum 1800, for the start of a large pack), bounded by the session deadline. Request `expect` defaults to `done`; `failed` or `refused` also requires the specific `reason`. Request and console text support `{player}`, `{port}` and `{run}` substitutions. `{run}` is unique and expands to 24 characters. Before launch, the runner checks that successful client-inbox `create` and `open` requests fit the Toolkit limit of 32 characters after substitution. A dynamic port reserves five digits. Requests explicitly testing a refusal still go to the Toolkit.
 
 The paired server has an explicit operator entry for the generated offline test identity, scoped to this isolated server. `pair` is required because these two game folders are separate; the client otherwise cannot prove a local join. It transfers the ephemeral proof between those folders. The returning pair records the unchanged client PID and the new server PID. Follow the returning pair with a client `connect 127.0.0.1:{port}` request and verify the fresh join and server inbox. Proof content is excluded from evidence and removed on cleanup.
 

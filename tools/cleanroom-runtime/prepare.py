@@ -1,6 +1,7 @@
 """Resolve pinned cached inputs, then copy them into a new isolated runtime (Cleanroom or standard Forge)."""
 from pathlib import Path
 import hashlib
+import io
 import json
 import platform
 import re
@@ -21,19 +22,50 @@ LAUNCH = 'net.minecraft.launchwrapper.Launch'
 FORGE_SERVER_MAIN = 'net.minecraftforge.fml.relauncher.ServerLaunchWrapper'
 
 
+def manifest_fields(data):
+    """Main-section fields of a JAR manifest (or a Forge .meta file, which uses the same format)."""
+    text = data.decode('utf-8').replace('\r', '').replace('\n ', '')
+    return dict(line.split(': ', 1) for line in text.split('\n\n', 1)[0].splitlines() if ': ' in line)
+
+
+def maven_target(artifact):
+    """mods/memory_repo path Forge extracts a packed library to, from its Maven-Artifact value."""
+    coordinate, _, extension = artifact.partition('@')
+    parts = coordinate.split(':')
+    require(3 <= len(parts) <= 4 and all(bool(re.fullmatch('[A-Za-z0-9_.+-]+', x)) for x in parts),
+            f'Unsupported Maven-Artifact: {artifact}')
+    group, name, version = parts[:3]
+    classifier = '-' + parts[3] if len(parts) == 4 else ''
+    return f'mods/memory_repo/{group.replace(".", "/")}/{name}/{version}/{name}-{version}{classifier}.{extension or "jar"}'
+
+
 def contained_dependencies(path):
     """Pin only dependencies explicitly declared by a selected mod's JAR manifest."""
     with zipfile.ZipFile(path) as jar:
-        if 'META-INF/MANIFEST.MF' not in jar.namelist():
+        names = jar.namelist()
+        if 'META-INF/MANIFEST.MF' not in names:
             return {}
-        manifest = jar.read('META-INF/MANIFEST.MF').decode('utf-8').replace('\r', '').replace('\n ', '')
-        main = manifest.split('\n\n', 1)[0]
-        fields = dict(line.split(': ', 1) for line in main.splitlines() if ': ' in line)
+        fields = manifest_fields(jar.read('META-INF/MANIFEST.MF'))
         result = {}
         for name in fields.get('ContainedDeps', '').split():
             item = relative(name)
             require(len(item.parts) == 1 and name.endswith('.jar'), 'Unsupported nested dependency path')
-            result['mods/1.12.2/' + name] = hashlib.sha256(jar.read(name)).hexdigest()
+            if name in names:
+                result['mods/1.12.2/' + name] = hashlib.sha256(jar.read(name)).hexdigest()
+                continue
+            # Forge also looks under META-INF/libraries/ and extracts such a library to its Maven path in
+            # mods/memory_repo, read from <name>.meta or else from the library's own manifest.
+            member = 'META-INF/libraries/' + name
+            require(member in names, f'Declared nested dependency {name} is not in {Path(path).name}')
+            data = jar.read(member)
+            if member + '.meta' in names:
+                meta = manifest_fields(jar.read(member + '.meta'))
+            else:
+                require(zipfile.is_zipfile(io.BytesIO(data)), f'Nested dependency {name} in {Path(path).name} is not a JAR')
+                with zipfile.ZipFile(io.BytesIO(data)) as inner:
+                    meta = manifest_fields(inner.read('META-INF/MANIFEST.MF')) if 'META-INF/MANIFEST.MF' in inner.namelist() else {}
+            target = maven_target(meta['Maven-Artifact']) if 'Maven-Artifact' in meta else 'mods/1.12.2/' + name
+            result[target] = hashlib.sha256(data).hexdigest()
         return result
 
 

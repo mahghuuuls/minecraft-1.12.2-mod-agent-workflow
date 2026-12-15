@@ -17,6 +17,12 @@ if mode == 'job-parent':
     sys.exit(0)
 if mode == 'crash':
     sys.exit(17)
+if mode == 'missing-mod':
+    print('net.minecraftforge.fml.common.MissingModsException: Mod a requires [b@[1,)]', flush=True)
+    sys.exit(0)
+if mode == 'query-cancel':
+    print('net.minecraftforge.fml.common.StartupQuery$AbortedException', flush=True)
+    sys.exit(0)
 if mode == 'hang':
     time.sleep(60)
     sys.exit(0)

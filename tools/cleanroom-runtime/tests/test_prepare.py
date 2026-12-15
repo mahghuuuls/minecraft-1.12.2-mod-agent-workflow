@@ -1,4 +1,5 @@
 import hashlib
+import io
 import json
 from pathlib import Path
 import shutil
@@ -215,6 +216,34 @@ class PrepareTests(unittest.TestCase):
         result = self.invoke()
         manifest = read_json(Path(result['root']) / 'runtime.json')
         self.assertEqual(hashlib.sha256(b'embedded jar').hexdigest(), manifest['allowedGenerated']['server/mods/1.12.2/child-lib.jar'])
+
+    def test_bundled_dependency_under_meta_inf_libraries_is_pinned(self):
+        mod = self.source / 'container.jar'
+        with zipfile.ZipFile(mod, 'w') as jar:
+            plain = io.BytesIO()
+            with zipfile.ZipFile(plain, 'w') as lib:
+                lib.writestr('a/A.class', b'class')
+            jar.writestr('META-INF/libraries/inner.jar', plain.getvalue())
+            jar.writestr('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\r\nContainedDeps: inner.jar meta.jar own.jar\r\n\r\n')
+            jar.writestr('META-INF/libraries/meta.jar', b'meta library')
+            jar.writestr('META-INF/libraries/meta.jar.meta', 'Maven-Artifact: com.example.lib:core:3.6.0\n')
+            inner = io.BytesIO()
+            with zipfile.ZipFile(inner, 'w') as own:
+                own.writestr('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\r\nMaven-Artifact: org.example:own:0.0.2:extra\r\n\r\n')
+            jar.writestr('META-INF/libraries/own.jar', inner.getvalue())
+        self.cfg['mods'] = [{**self.pin(mod), 'sides': ['server']}]
+        generated = read_json(Path(self.invoke()['root']) / 'runtime.json')['allowedGenerated']
+        self.assertEqual(hashlib.sha256(plain.getvalue()).hexdigest(), generated['server/mods/1.12.2/inner.jar'])
+        self.assertEqual(hashlib.sha256(b'meta library').hexdigest(), generated['server/mods/memory_repo/com/example/lib/core/3.6.0/core-3.6.0.jar'])
+        self.assertEqual(hashlib.sha256(inner.getvalue()).hexdigest(), generated['server/mods/memory_repo/org/example/own/0.0.2/own-0.0.2-extra.jar'])
+
+    def test_missing_bundled_dependency_is_named(self):
+        mod = self.source / 'container.jar'
+        with zipfile.ZipFile(mod, 'w') as jar:
+            jar.writestr('META-INF/MANIFEST.MF', 'Manifest-Version: 1.0\r\nContainedDeps: gone.jar\r\n\r\n')
+        self.cfg['mods'] = [{**self.pin(mod), 'sides': ['server']}]
+        with self.assertRaisesRegex(RuntimeErrorDetail, 'gone.jar is not in container.jar'):
+            self.invoke()
 
     def test_client_query_result_defaults_to_cancel_on_both_sides(self):
         root = Path(self.invoke()['root'])

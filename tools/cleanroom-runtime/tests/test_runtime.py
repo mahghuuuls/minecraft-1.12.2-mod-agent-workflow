@@ -189,6 +189,44 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual('failed', result['status'])
         self.assertIn('17', str(result['errors']))
 
+    def test_early_exit_after_a_startup_question_names_it(self):
+        result = self.session([{'action': 'start', 'side': 'server', 'timeout': 3}], mode='query-cancel')
+        self.assertEqual('failed', result['status'])
+        self.assertIn('startup question', str(result['errors']))
+        result = self.session([{'action': 'start', 'side': 'server', 'timeout': 3}], mode='missing-mod')
+        self.assertIn('missing required mod', str(result['errors']))
+        result = self.session([{'action': 'start', 'side': 'server', 'timeout': 3}], mode='crash')
+        self.assertNotIn('startup question', str(result['errors']))
+        self.assertNotIn('missing required mod', str(result['errors']))
+
+    def test_session_player_replaces_only_the_client_username(self):
+        args = ['-Dfile.encoding=UTF-8', '-cp', 'C:/runtime/a.jar', 'main.Class', '--username', 'RuntimeTester', '--version', 'x']
+        java_args(self.root / 'client.args', args)
+        with contextlib.redirect_stdout(self.sink):
+            session = Session(self.root, {'schema': 1, 'player': 'SecondTester', 'steps': [{'action': 'start', 'side': 'client'}]})
+            session.evidence.mkdir(parents=True)
+            probe = Game(session, 'client', 'probe')
+            command = probe.command()
+            probe.log_handle.close()
+        written = Path(command[1][1:])
+        self.assertEqual(session.evidence / 'probe' / 'client-session.args', written)
+        self.assertEqual([*args[:5], 'SecondTester', *args[6:]], read_java_args(written))
+        self.assertEqual(args, read_java_args(self.root / 'client.args'))
+        self.assertEqual('say SecondTester', session.expand('say {player}'))
+        self.assertNotEqual(self.manifest['playerUuid'], session.player_uuid)
+
+    def test_session_player_name_is_checked(self):
+        for name in ('', 'has space', 'x' * 17, 7):
+            with self.subTest(name=name), self.assertRaises(RuntimeErrorDetail):
+                validate_plan({'schema': 1, 'player': name, 'steps': [{'action': 'start', 'side': 'client'}]})
+
+    def test_long_start_limits(self):
+        validate_plan({'schema': 1, 'stopSeconds': 180, 'steps': [{'action': 'start', 'side': 'server', 'timeout': 1800}]})
+        for plan in ({'stopSeconds': 181, 'steps': [{'action': 'start', 'side': 'server'}]},
+                     {'steps': [{'action': 'start', 'side': 'server', 'timeout': 1801}]}):
+            with self.subTest(plan=plan), self.assertRaises(RuntimeErrorDetail):
+                validate_plan({'schema': 1, **plan})
+
     def test_stale_readiness_cannot_pass(self):
         inbox = self.root / 'client/config/devtool/client-inbox'
         inbox.mkdir()

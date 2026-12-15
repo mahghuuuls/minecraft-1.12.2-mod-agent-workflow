@@ -1,5 +1,6 @@
 """Bounded sessions over Java stdin and the Agent Test Toolkit file protocol."""
 import datetime
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -33,11 +34,30 @@ def maybe_json(path):
         return None
 
 
+STARTUP_QUERY = ('StartupQuery', 'fml.queryResult')
+
+
+def exit_hint(child):
+    """A short reason from the process's own console log, when the tool can name one."""
+    path = getattr(child, 'console_log', None)
+    try:
+        text = path.read_text(encoding='utf-8', errors='replace') if path else ''
+    except OSError:
+        return ''
+    if any(mark in text for mark in STARTUP_QUERY):
+        return ('. Forge asked a startup question and the profile\'s query result answered it, which stops the start: '
+                'read the question in the console log; a missing support mod (Cleanroom 0.7.19-alpha needs Fugue and '
+                'Scalar Legacy) or a changed world is the usual cause')
+    if 'MissingModsException' in text:
+        return '. Forge reports a missing required mod (MissingModsException): the console log names the mod and the version it needs'
+    return ''
+
+
 def wait_until(test, timeout, processes=(), deadline=None):
     end = min(time.monotonic() + timeout, deadline or float('inf'))
     while True:
         for child in processes:
-            require(child.poll() is None, f'Owned process {child.pid} exited unexpectedly: {child.returncode}')
+            require(child.poll() is None, f'Owned process {child.pid} exited unexpectedly: {child.returncode}' + exit_hint(child))
         value = test()
         if value:
             return value
@@ -62,7 +82,9 @@ class Ownership:
 def validate_plan(plan):
     require(plan.get('schema') == 1, 'Expected session schema 1')
     bounded(plan.get('timeoutSeconds', 600), 1, 7200, 'timeoutSeconds')
-    bounded(plan.get('stopSeconds', 30), 1, 60, 'stopSeconds')
+    bounded(plan.get('stopSeconds', 30), 1, 180, 'stopSeconds')
+    if 'player' in plan:
+        require(isinstance(plan['player'], str) and bool(re.fullmatch('[A-Za-z0-9_]{1,16}', plan['player'])), 'Invalid session player name')
     steps = plan.get('steps')
     require(isinstance(steps, list) and 0 < len(steps) <= 500, 'Use 1..500 session steps')
     actions = {'start', 'stop', 'console', 'bundle', 'request', 'screenshot', 'pair', 'interrupt', 'waitLog', 'ownerWait', 'expectExit'}
@@ -79,7 +101,7 @@ def validate_plan(plan):
             marker = step.get('contains', '')
             require(isinstance(marker, str) and bool(re.fullmatch('[A-Za-z0-9_.-]{4,128}', marker)), 'ownerWait needs a Toolkit mark label of 4..128 letters, digits, _ . or -')
             continue
-        bounded(step.get('timeout', 120), .1, 600, 'step timeout')
+        bounded(step.get('timeout', 120), .1, 1800, 'step timeout')
         if step['action'] in ('console', 'request'):
             value = step.get('text', '')
             require(isinstance(value, str) and 0 < len(value) <= 512 and all(32 <= ord(c) <= 126 for c in value), 'Commands must be one printable ASCII line of 1..512 characters')
@@ -118,10 +140,21 @@ class Game:
     def start(self):
         self.p = self.session.job.start(self.command(), cwd=self.dir, stdin=subprocess.PIPE,
                                         stdout=self.log_handle, stderr=subprocess.STDOUT, text=True, encoding='utf-8')
+        self.p.console_log = self.log_path
         self.session.record('launched', side=self.side, label=self.label, pid=self.p.pid)
 
     def command(self):
         java, args = self.session.manifest['java']['path'], self.session.root / (self.side + '.args')
+        if self.side == 'client' and self.session.player != self.session.manifest['player']:
+            # A session player: the verified arguments with only the --username value changed, kept with the evidence.
+            values = read_java_args(args)
+            index = values.index('--username') + 1
+            require(values[index] == self.session.manifest['player'], 'Unexpected --username in the client arguments')
+            values[index] = self.session.player
+            args = self.evidence / 'client-session.args'
+            # Same format as prepare.java_args, which read_java_args reads back.
+            args.write_text('\n'.join('"' + v.replace('"', '\\"') + '"' for v in values) + '\n', encoding='utf-8')
+            self.session.record('session-player', side=self.side, player=self.session.player)
         if self.session.manifest.get('argFile', True):
             return [java, '@' + str(args)]
         # Java 8 has no @argument files: pass the same verified arguments directly.
@@ -317,6 +350,8 @@ class Session:
         self.job_factory = job_factory
         self.record_lock = threading.Lock()
         self.deadline = time.monotonic() + plan.get('timeoutSeconds', 600)
+        self.player = plan.get('player', self.manifest['player'])
+        self.player_uuid = str(uuid.UUID(bytes=hashlib.md5(('OfflinePlayer:' + self.player).encode()).digest(), version=3))
 
     def record(self, event, **values):
         # One writer at a time: events.json is replaced through a fixed temporary name.
@@ -343,7 +378,7 @@ class Session:
             world += f'level-seed={seed}\n'
         text = f'server-ip=127.0.0.1\nserver-port={self.port}\nonline-mode=false\nlevel-name=runtime-test\n{world}spawn-protection=0\nmax-players=2\nview-distance=4\ngamemode=1\nmax-tick-time=60000\nenable-rcon=false\nenable-query=false\n'
         (self.root / 'server/server.properties').write_text(text, encoding='utf-8')
-        write_json(self.root / 'server/ops.json', [{'uuid': self.manifest['playerUuid'], 'name': self.manifest['player'], 'level': 4, 'bypassesPlayerLimit': False}])
+        write_json(self.root / 'server/ops.json', [{'uuid': self.player_uuid, 'name': self.player, 'level': 4, 'bypassesPlayerLimit': False}])
         require('eula=true' in (self.root / 'server/eula.txt').read_text(), 'Runtime EULA file no longer records acceptance')
         # Minecraft reads type and seed only when it creates the world. The tool never writes into the world folder,
         # so an existing level.dat (an earlier launch's, or one placed before the first run) keeps its own settings.
@@ -357,7 +392,7 @@ class Session:
                 port = self.port
             require(port is not None, 'No server port is active')
             text = text.replace('{port}', str(port))
-        return text.replace('{player}', self.manifest['player']).replace('{run}', self.evidence.name)
+        return text.replace('{player}', self.player).replace('{run}', self.evidence.name)
 
     def check_save_names(self):
         for index, step in enumerate(self.plan['steps'], 1):
