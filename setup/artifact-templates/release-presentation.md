@@ -92,7 +92,11 @@
 
 ## Screenshot Path
 
--
+- Screenshot ownership or deferral:
+- Gallery upload folder and final contents check:
+- Upload order, numbered filenames, featured choice, exact titles and descriptions:
+- Inline illustrations and their separate paths:
+- Gallery fields delivered in chat per [Publication Packet](../../stages/8-release-presentation.md#publication-packet):
 
 ## Public-Facing Known Limitations
 

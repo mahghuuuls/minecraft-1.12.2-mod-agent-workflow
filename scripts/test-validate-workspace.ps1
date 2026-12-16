@@ -577,6 +577,32 @@ Results file: `workspace/validation/staging/cyc2-final/running-notes.md`
     }
     Remove-Item -LiteralPath $headingMapPath, $headingResultsPath
 
+    # A passing documentation map must not mask a missing result in a nested staging map.
+    $nested = Join-Path $stagingRoot 'editor'
+    New-Item -ItemType Directory -Path $nested | Out-Null
+    $editorMap = Join-Path $nested 'session-map.md'
+    $editorResults = Join-Path $nested 'results.md'
+    Write-Utf8 $editorMap @'
+Results file: workspace/validation/staging/cyc2-final/editor/results.md
+
+1. **U-12 Appearance.** Check the editor.
+#### D17A Uncached
+#### D17B Cached
+'@
+    Write-Utf8 $editorResults "U-120 passed. D17A passed."
+    $missing = Invoke-Validator
+    Assert-ExitCode 'missing hyphenated and suffixed staging cards' 1 $missing
+    if ($missing.Output -notlike '*card U-12 has no line*' -or $missing.Output -notlike '*card D17B has no line*') {
+        throw "Validator missed distinct staging cards. Output: $($missing.Output)"
+    }
+    Write-Utf8 $editorResults "U-12 passed. D17A passed. D17B deferred."
+    $covered = Invoke-Validator
+    Assert-ExitCode 'linked staging results' 0 $covered
+    if (-not $covered.Output.Contains($editorMap) -or -not $covered.Output.Contains($editorResults) -or $covered.Output -notlike '*every card of 3 session map(s)*') {
+        throw "Validator did not identify the staged map and results. Output: $($covered.Output)"
+    }
+    Remove-Item -LiteralPath $editorMap, $editorResults
+
     # A change-boundary patch named by an Awaiting Validation or Done issue: a missing file warns, a present one does not.
     $patchIssuePath = Join-Path $cycleTwoRoot 'issues/CYC2-001-fixture.md'
     $patchIssue = @'

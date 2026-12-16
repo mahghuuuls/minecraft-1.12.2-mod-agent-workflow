@@ -378,10 +378,15 @@ When screenshots are agent-captured, the agent follows the shot list itself:
 - Open and read every picture before selecting it. Discard a picture with debug text, test markers, half-drawn screens, or anything that shows behaviour the mod does not have; retake it.
 - Select gallery pictures that show what the mod does in play. A Mods list entry is discovery evidence for the handoff, not a gallery picture, unless the owner asks for one.
 - Revert staged state after capture, as for any staged scenario.
-- Copy all selected mod-page screenshots (gallery pictures and any inline illustrations) into one dedicated folder under `workspace/artwork/screenshots/` with clear ordered filenames (for example `01-featured-<subject>.png`), so the owner can inspect and upload them from a single directory. Copy rather than move captures that come from a sealed evidence pack so its manifest checksums stay intact. Apply the same single-folder staging when the agent prepares owner-provided captures under **Agent Helps Prepare Screenshots**.
-- Deliver that folder and the selected gallery pictures in the [publication packet](#publication-packet): the folder path, and for each picture its staged file path, a platform title and description written for players (on CurseForge, at most 128 and 256 characters), and which picture to mark as the featured image. The owner may replace or drop any of them.
+- Follow [Preparing the gallery](#preparing-the-gallery) for the selected pictures.
 
 Screenshots stay optional: a failed or skipped capture never blocks release approval.
+
+#### Preparing the gallery
+
+For **Agent Captures Screenshots** and **Agent Helps Prepare Screenshots**, copy only the images selected for gallery upload into one dedicated release folder under `workspace/artwork/screenshots/`. Preserve the originals and sealed evidence. Keep inline-only illustrations, icons, alternate takes, previews and caption files outside the upload folder.
+
+Number the files consecutively in upload order, starting at `01`. Use a consistent width and descriptive names such as `01-featured-bridge.png` and `02-underwater-air.png`. The owner may replace or drop any image. After changes, update numbering, captions and preview links. Before handoff, verify that selecting everything in the folder uploads exactly the intended gallery and that the sorted filenames match the [publication packet](#publication-packet) in order.
 
 ## Internal Presentation Record
 
@@ -463,7 +468,27 @@ When a release artifact is built, inspected, identified, or handed off, also pro
 
 ### Publication Packet
 
-The publication packet is everything the owner needs to publish, in one message: the canonical upload-ready jar path from the handoff, the file settings the platform asks for (release type, game version, loader, relations), the exact paste-ready distribution-platform release changelog, the platform listing packet, the single folder holding the selected mod-page screenshots with each file's title, description and featured choice when applicable, and the owner-managed steps from the handoff in order, including any message the owner relays to another project.
+Give the owner one concise message in submission order. Include the platform listing packet, the approved icon and page copy when applicable, the [prepared gallery](#preparing-the-gallery), the canonical upload-ready JAR path from the handoff, file settings (release type, game version, loader, relations), the exact paste-ready distribution-platform release changelog and the remaining owner-managed steps, including any message to relay to another project. Keep technical verification details in the handoff. Use plain headings without decorative icons or emoji.
+
+When there are gallery uploads, link the folder once. For every image in upload order, use a plain numbered heading matching the filename prefix, mark the featured choice in words when applicable, and link the staged file. Give the player-facing title and description directly in chat in **two separate fenced text blocks**. Keep labels, numbering, links and featured status outside the blocks so copying either field gives only its exact value. On CurseForge, limit titles to 128 characters and descriptions to 256. A link to a caption sheet alone is insufficient.
+
+Example gallery entry (link the filename to the actual staged image when delivering it):
+
+````markdown
+### 01 - Featured image
+
+01-featured-bridge.png
+
+**Title**
+```text
+Crossing the bridge
+```
+
+**Description**
+```text
+The health and hunger bars sit directly above the hotbar.
+```
+````
 
 Give it once, as the workflow's last message, after the workflow approval and after any merge or push the published pages depend on, under the heading `Ready to publish now`. Do not give it at the Stage 8 checkpoint: upload steps shown while the cycle summary, the merge, or the workflow approval are still ahead read as an instruction to publish now, and a page published before the merge links to documentation that does not show the release yet.
 

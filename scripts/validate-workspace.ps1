@@ -503,42 +503,49 @@ function Test-CriterionTable([string]$mapName, [string]$mapText) {
 
 # Every card of a campaign session map has a line in that campaign's results file once the results file exists.
 # A card that was deferred or not run still gets a line saying so; a card with no line was silently lost.
-# A session map anywhere under the documentation names its results file on a "Results file:" line, and starts
+# A session map under documentation or validation/staging names its results file on a "Results file:" line, and starts
 # each card with a bold identifier ("1. **G1 Create.**") or a heading that starts with it ("#### G1 Create"),
 # which the results file repeats. A map with a results file in which no card is found is reported, not counted as
 # checked: its check would compare nothing.
 $checkedMaps = 0
-$mapsWithoutResults = 0
-foreach ($sessionMap in @(Get-ChildItem -LiteralPath $documentationRoot -Recurse -File -Filter '*session-map.md' -ErrorAction SilentlyContinue)) {
-    $mapText = Get-Content -Raw -LiteralPath $sessionMap.FullName
-    $link = [regex]::Match($mapText, '(?m)^\s*Results file:\s*`?(?<path>[^`\r\n]+?)`?\s*$')
-    if (-not $link.Success) {
-        $mapsWithoutResults++
-        continue
-    }
-    $resultsPath = Resolve-ProcessPath $link.Groups['path'].Value
-    if (-not (Test-Path -LiteralPath $resultsPath -PathType Leaf)) {
-        Test-CriterionTable $sessionMap.Name $mapText
-        continue
-    }
-    $checkedMaps++
-    $resultsText = Get-Content -Raw -LiteralPath $resultsPath
-    $mapCardIds = @(
-        @([regex]::Matches($mapText, '(?m)^\d+[a-z]?\.\s+\*\*(?<id>[A-Z]+\d+[a-z]?)\b')) +
-        @([regex]::Matches($mapText, '(?m)^#{2,6}\s+\*{0,2}(?<id>[A-Z]+\d+[a-z]?)\b')) |
-            ForEach-Object { $_.Groups['id'].Value } | Sort-Object -Unique)
-    if ($mapCardIds.Count -eq 0) {
-        Add-ValidationWarning "Session map $($sessionMap.Directory.Name)/$($sessionMap.Name) names a results file, but no card was found in it, so its cards were not checked; start each card with a bold identifier ('1. **G1 Create.**') or a heading that starts with it ('#### G1 Create') (guidelines/manual-validation.md, Before The Session)."
-        $checkedMaps--
-    }
-    foreach ($card in $mapCardIds) {
-        if ($resultsText -notmatch ('(?<![A-Za-z0-9])' + [regex]::Escape($card) + '(?![A-Za-z0-9])')) {
-            Add-ValidationError "Session map $($sessionMap.Name): card $card has no line in $($link.Groups['path'].Value); record it as passed, failed, deferred, or not run."
+$cardIdPattern = '[A-Z]+-?\d+[a-zA-Z]?'
+$mapRoots = @($documentationRoot, (Join-Path $WorkspaceRoot 'validation/staging'))
+foreach ($mapRoot in $mapRoots) {
+    if (-not (Test-Path -LiteralPath $mapRoot -PathType Container)) { continue }
+    $mapsWithoutResults = 0
+    foreach ($sessionMap in Get-ChildItem -LiteralPath $mapRoot -Recurse -File -Filter '*session-map.md') {
+        $mapText = Get-Content -Raw -LiteralPath $sessionMap.FullName
+        $link = [regex]::Match($mapText, '(?m)^\s*Results file:\s*`?(?<path>[^`\r\n]+?)`?\s*$')
+        if (-not $link.Success) {
+            $mapsWithoutResults++
+            continue
+        }
+        $resultsPath = Resolve-ProcessPath $link.Groups['path'].Value
+        if (-not (Test-Path -LiteralPath $resultsPath -PathType Leaf)) {
+            Test-CriterionTable $sessionMap.Name $mapText
+            continue
+        }
+        $resultsText = Get-Content -Raw -LiteralPath $resultsPath
+        $mapCardIds = @(
+            @([regex]::Matches($mapText, "(?m)^\d+[a-z]?\.\s+\*\*(?<id>$cardIdPattern)\b")) +
+            @([regex]::Matches($mapText, "(?m)^#{2,6}\s+\*{0,2}(?<id>$cardIdPattern)\b")) |
+                ForEach-Object { $_.Groups['id'].Value } | Sort-Object -Unique)
+        if ($mapCardIds.Count -eq 0) {
+            Add-ValidationWarning "Session map $($sessionMap.Directory.Name)/$($sessionMap.Name) names a results file, but no card was found in it, so its cards were not checked; start each card with a bold identifier ('1. **G1 Create.**') or a heading that starts with it ('#### G1 Create') (guidelines/manual-validation.md, Before The Session)."
+            continue
+        }
+        $checkedMaps++
+        Write-Host "Checking $($sessionMap.FullName) -> $resultsPath ($($mapCardIds -join ', '))"
+        foreach ($card in $mapCardIds) {
+            if ($resultsText -notmatch ('(?<![A-Za-z0-9])' + [regex]::Escape($card) + '(?![A-Za-z0-9])')) {
+                Add-ValidationError "Session map $($sessionMap.Name): card $card has no line in $($link.Groups['path'].Value); record it as passed, failed, deferred, or not run."
+            }
         }
     }
-}
-if ($mapsWithoutResults -gt 0) {
-    Add-ValidationWarning "$mapsWithoutResults session map(s) under the documentation name no 'Results file:'; their cards were not checked."
+    if ($mapsWithoutResults -gt 0) {
+        $location = if ($mapRoot -eq $documentationRoot) { 'the documentation' } else { 'validation/staging' }
+        Add-ValidationWarning "$mapsWithoutResults session map(s) under $location name no 'Results file:'; their cards were not checked."
+    }
 }
 $campaignWorkRoot = Join-Path $WorkspaceRoot 'validation/work'
 if (Test-Path -LiteralPath $campaignWorkRoot -PathType Container) {
@@ -550,8 +557,13 @@ if (Test-Path -LiteralPath $campaignWorkRoot -PathType Container) {
             continue
         }
         if ($null -eq $sessionMap -or $null -eq $resultsFile) { continue }
-        $checkedMaps++
         $mapCards = @([regex]::Matches((Get-Content -Raw -LiteralPath $sessionMap.FullName), '(?m)^(?<card>\d+[a-z]?)\. ') | ForEach-Object { $_.Groups['card'].Value } | Sort-Object -Unique)
+        if ($mapCards.Count -eq 0) {
+            Add-ValidationWarning "No numbered cards found in $($sessionMap.FullName)."
+            continue
+        }
+        $checkedMaps++
+        Write-Host "Checking $($sessionMap.FullName) -> $($resultsFile.FullName) ($($mapCards -join ', '))"
         $resultCards = @([regex]::Matches((Get-Content -Raw -LiteralPath $resultsFile.FullName), '(?m)^(?<card>\d+[a-z]?)\. ') | ForEach-Object { $_.Groups['card'].Value } | Sort-Object -Unique)
         foreach ($card in $mapCards) {
             if ($resultCards -notcontains $card) {
