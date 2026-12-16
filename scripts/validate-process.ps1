@@ -29,6 +29,13 @@ $requiredPaths = @(
     'procedures/revalidate-release.md',
     'scripts/agent-relay.ps1',
     'scripts/validate-workspace.ps1',
+    'scripts/resolve-test-runtime.ps1',
+    'scripts/test-runtime-setup.ps1',
+    'setup/project.properties.example',
+    'tools/dependency-manager/AGENTS.md',
+    'tools/dependency-manager/README.md',
+    'tools/dependency-manager/manager.py',
+    'tools/dependency-manager/recipes.json',
     'scripts/test-validate-workspace.ps1',
     'stages/0-project-setup.md',
     'stages/1-concept-and-scope.md',
@@ -174,7 +181,9 @@ $requiredProcessText = [ordered]@{
     'stages/6-implementation-plan.md' = @('## Verification Environment Plan', '**Test now:**', '**Defer:**', '**Waive:**', '## Complexity Management', '## Existing-Code Design Fit', '## Defect Regression Protection')
     'stages/7-implementation.md' = @('## Validation Environment Tiers', '## Generated Artifact Inspection', '## Small Follow-Up Path', '**Complexity argument**', 'pre-correction failure', 'Strategic Modification', 'Coherent fit / Justified tactical compromise', 'scripts/validate-workspace.ps1', 'tools/session-log/README.md', 'tools/mod-jar/README.md', 'procedures/close-campaign.md', 'procedures/independent-review-brief.md')
     'stages/8-release-presentation.md' = @('https://github.com/mahghuuuls/minecraft-1.12.2-mod-agent-workflow', 'authoritative records for the current release artifact checksum', '<mod-repository>/build/libs/', 'canonical upload source', '## Distribution-Platform Release Changelog', 'use exactly `Initial release` by default', 'paste-ready block', 'procedures/release-build-and-discovery.md')
-    'setup/workflow-feedback-template.md' = @('## End Of Workflow Retrospective')
+    'setup/workflow-feedback-template.md' = @('## End Of Workflow Retrospective', 'Dependency preparation')
+    'procedures/isolated-cleanroom-validation.md' = @('## Managed Inputs', 'tools/dependency-manager/README.md')
+    'setup/owner-defaults-template.md' = @('## Dependency Manager Preferences')
     'setup/template-defaults.properties' = @('release_owner_changelog=agent', 'release_owner_platform_changelog=agent')
     'guidelines/agent-diagnostics-toolkit.md' = @('development-runtime only', 'Do not clone the toolkit repository into every mod project', 'setup/agent-diagnostics-toolkit-feedback-template.md')
     'procedures/cross-project-agent-consultation.md' = @('This is an optional procedure.', 'Agreement between agents is not evidence', 'tools/agent-session/agent-session.cmd')
@@ -218,7 +227,7 @@ $portabilityFiles = [System.Collections.Generic.List[System.IO.FileInfo]]::new()
 foreach ($file in $markdownFiles) {
     $portabilityFiles.Add($file)
 }
-Get-ChildItem -LiteralPath (Join-Path $root 'setup') -Recurse -File -Filter '*.properties' | ForEach-Object { $portabilityFiles.Add($_) }
+Get-ChildItem -LiteralPath (Join-Path $root 'setup') -Recurse -File -Filter '*.properties*' | ForEach-Object { $portabilityFiles.Add($_) }
 
 $prohibitedPortabilityPatterns = [ordered]@{
     'Owner-specific GitHub username used as a project value' = '(?im)^\s*github_username\s*=\s*mahghuuuls\s*$'
@@ -375,6 +384,16 @@ foreach ($file in $markdownFiles) {
     }
 }
 
+foreach ($template in 'setup/template-defaults.properties','setup/project.properties.example') {
+    try {
+        $choice = & (Join-Path $root 'scripts/resolve-test-runtime.ps1') -Properties (Join-Path $root $template)
+        if ($choice.Route -ne 'isolated' -or $choice.UnusedInstanceFields -or
+            $choice.Manager -ne 'off' -or $choice.CacheRoot -or $choice.Acquisition -ne 'offline') {
+            Add-Error "Unexpected fresh runtime selection in $template"
+        }
+    } catch { Add-Error "Cannot check runtime settings in ${template}: $_" }
+}
+
 if ($errors.Count -gt 0) {
     Write-Host "Process validation failed with $($errors.Count) error(s):" -ForegroundColor Red
     foreach ($errorMessage in $errors) {
@@ -383,4 +402,4 @@ if ($errors.Count -gt 0) {
     exit 1
 }
 
-Write-Host "Process validation passed: required files, template ownership, headings, references, portability checks, retired-stage checks, numbered lists, stage routing, guideline coverage, canonical copies, and house style are consistent." -ForegroundColor Green
+Write-Host "Process validation passed: required files, template ownership, headings, references, portability checks, fresh runtime settings, retired-stage checks, numbered lists, stage routing, guideline coverage, canonical copies, and house style are consistent." -ForegroundColor Green

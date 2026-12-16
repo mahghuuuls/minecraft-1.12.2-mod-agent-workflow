@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "minecraft": "1.12.2",
+  "loader": "cleanroom",
+  "purpose": "minimal-cleanroom",
+  "profile": "cold-demo",
+  "inputs": [],
+  "recipe": {
+    "id": "synthetic",
+    "loader": "cleanroom",
+    "version": "0.7.21-alpha",
+    "javaMajor": 25,
+    "required": [
+      {
+        "id": "fixture-installer",
+        "role": "installer",
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "action": "acquire"
+      },
+      {
+        "id": "fixture-universal",
+        "role": "universal",
+        "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "action": "acquire"
+      },
+      {
+        "id": "fixture-minecraft-metadata",
+        "role": "minecraft-metadata",
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "action": "acquire"
+      },
+      {
+        "id": "fixture-lwjgl-metadata",
+        "role": "lwjgl-metadata",
+        "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+        "action": "acquire"
+      },
+      {
+        "id": "fixture-loader-metadata",
+        "role": "loader-metadata",
+        "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+        "action": "acquire"
+      },
+      {
+        "id": "fixture-server-arguments",
+        "role": "server-arguments",
+        "sha256": null,
+        "action": "install"
+      },
+      {
+        "id": "fixture-server-library",
+        "role": "server-library",
+        "sha256": null,
+        "action": "install"
+      },
+      {
+        "id": "fixture-client-library",
+        "role": "client-library",
+        "sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+        "action": "acquire"
+      },
+      {
+        "id": "fixture-native",
+        "role": "native",
+        "sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+        "action": "acquire"
+      },
+      {
+        "id": "fixture-minecraft-client",
+        "role": "minecraft-client",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "action": "locate"
+      },
+      {
+        "id": "fixture-assets",
+        "role": "assets",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "action": "locate"
+      },
+      {
+        "id": "fixture-fugue",
+        "role": "fugue",
+        "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "action": "acquire"
+      },
+      {
+        "id": "fixture-scalar-legacy",
+        "role": "scalar-legacy",
+        "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "action": "manual"
+      },
+      {
+        "id": "fixture-toolkit",
+        "role": "toolkit",
+        "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "action": "locate"
+      }
+    ]
+  }
+}

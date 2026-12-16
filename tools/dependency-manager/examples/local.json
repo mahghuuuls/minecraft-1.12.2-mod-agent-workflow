@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "minecraft": "1.12.2",
+  "purpose": "minimal-cleanroom",
+  "loader": "cleanroom",
+  "inputs": [
+    {
+      "id": "fugue",
+      "version": "0.25.5",
+      "source": "modrinth.ijk8Zy92",
+      "sha256": "002bc5dd1e9ba954e8eb6bd14a85a6dc32525ae90c2613aa577c67067c820af3",
+      "bytes": 313503,
+      "visibility": "public",
+      "via": [
+        "cleanroom"
+      ],
+      "locations": [
+        "local/+Fugue-0.25.5.jar"
+      ],
+      "targets": [
+        "client/mods/+Fugue-0.25.5.jar",
+        "server/mods/+Fugue-0.25.5.jar"
+      ]
+    }
+  ]
+}

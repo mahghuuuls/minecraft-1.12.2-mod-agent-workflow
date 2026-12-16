@@ -58,5 +58,6 @@ Move entries here when the owner decides not to apply them now. Record the reaso
 - Owner corrections or defaults overridden:
 - Feedback entries added:
 - Agent Test Toolkit automation suggestions or feedback IDs:
-- CleanroomTestBench configuration or mod suggestions:
+- Dependency preparation, cache reuse, recovery or missing input suggestions:
+- Selected test profile or pack suggestions, only when relevant:
 - No material feedback found, when applicable:

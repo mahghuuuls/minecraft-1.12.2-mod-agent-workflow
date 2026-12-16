@@ -2,6 +2,14 @@
 
 Initiate this review at every Initial Development or Change Cycle closure without waiting for an owner reminder. Review the project-owned validation staging and isolated runtime directories used by the closing work. Record the outcome in the ledger, including when there are no candidates, cleanup was declined or deferred, or a list awaits approval. For an older closed cycle, use the same procedure when cleanup is requested.
 
+## Dependency records
+
+For [managed profiles](isolated-cleanroom-validation.md#managed-inputs), include the local manager directory in the inventory. Separate verified payloads, profile locks and prior revisions, grants, receipts, source views and run records from disposable game copies. Preserve active references, named grants, retained replay inputs, sole private copies and anything of uncertain ownership. Keep the source paths needed by a retained profile. An idle lock filename does not prove an object is unused.
+
+Project cleanup never evicts shared cache files. Leave shared maintenance for a separate owner decision. There is no automatic eviction or migration. If a disposable cache disappears, replan offline using the approved lock, report exact missing inputs and restore only from authorized sources. A cache miss grants no new download or access rights.
+
+Include any [private staging](isolated-cleanroom-validation.md#private-staging) outside the checkout in the closure inventory. Authorization to stage does not authorize deletion. List only project-owned copies individually for approval after checking retained references and a byte-identical recovery source. Leave unknown files, shared directories and originals alone.
+
 ## Prepare the closure briefing
 
 In the current workflow or cycle ledger entry, use a bullet such as `- Validation cleanup: No candidates`. The disposition is one of `No candidates`, `Awaiting decision`, `Declined`, `Deferred`, `Approved pending application`, `Partially applied`, or `Applied`. Put the supporting list, decision, skips or size report on the following lines. Update the field when a pending decision is resolved or an approved list is applied.

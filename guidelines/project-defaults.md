@@ -87,7 +87,7 @@ Use [Isolated Cleanroom Validation](../procedures/isolated-cleanroom-validation.
 
 ### Test Input Sources And Compatibility Profiles
 
-An installed CleanroomTestBench can supply mods and configuration for isolated tests under [Read-Only Modpack References](#read-only-modpack-references). Record which files were copied, their versions and hashes, and the source pack version when known. Copy the inputs into the project-owned runtime and apply test changes there.
+Routine isolated checks need no instance pack. [Project Setup](../stages/0-project-setup.md#test-instance) records how the agent obtains inputs, independently of who launches the game. An explicitly selected pack can supply mods and configuration under [Read-Only Modpack References](#read-only-modpack-references). Record which files were copied, their versions and hashes, and the source pack version when known. Copy the inputs into the project-owned runtime and apply test changes there.
 
 Choose inputs from the behavior being checked. Basic packaged discovery needs the selected runtime, project JAR, required dependencies and relevant test utilities. A focused compatibility check adds the interacting mods and their configuration. A claim about CleanroomTestBench as a pack requires a profile reproducing its relevant full setup, with any differences recorded. Source-pack availability alone does not make all of its mods dependencies of every test.
 
@@ -97,7 +97,7 @@ CleanroomTestBench may serve as an input source, a named compatibility profile, 
 
 When Project Setup selects a shared launcher instance, apply the following baseline, borrowing and reset rules.
 
-- The owner creates it once, in Project Setup or earlier, by installing CleanroomTestBench from the CurseForge App catalog unless the owner chooses another pack. CleanroomTestBench provides the Cleanroom relauncher, performance and compatibility mods, and test utilities. [CleanroomTestBench on CurseForge](https://www.curseforge.com/minecraft/modpacks/cleanroomtestbench)
+- Use the owner's designated test instance. If the owner explicitly chooses a new shared installation, agree on its baseline together. [CleanroomTestBench](https://www.curseforge.com/minecraft/modpacks/cleanroomtestbench) is one optional pack.
 - Project Setup records the launcher, the instance name and path, the template and its version, and the template mod list (the `mods` folder as created, file names and sizes). That list is the reset baseline. It also records the version the instance's runtime reports for `mixinbooter` when a log that entered a world exists (Mixins below). One instance serves every mod the owner develops; `owner-defaults.md` carries it to the next project.
 - The agent may add and remove mods, change configuration, and create, reset, or delete worlds there. It records every change in the campaign results, and it resets the instance to the baseline at the end of every campaign and before a release check: the `mods` folder matches the recorded list, configuration files it changed are restored, and configuration files added mods generated are removed. The lock-note rules under Shared Machine apply, because another project may be using the same instance.
 - At reset, restore changed baseline configuration from the session's snapshot, including files the game rewrites on launch such as `config/splash.properties`, Cleanroom load timings and JEI world settings. Apply any reset exemptions in `owner-defaults.md`.
@@ -107,7 +107,7 @@ When Project Setup selects a shared launcher instance, apply the following basel
 - Some pack mods change what a screenshot shows. CleanroomTestBench includes Gnetum (1.4.3 when checked), which spreads HUD drawing over several frames: a HUD change that lasts one frame, such as the toolkit's `hide=chat`, leaves the chat in the picture there, while F1 (`hide=hud`) still hides the whole HUD (observed 2026-11-11: with Gnetum the chat stayed, with Gnetum moved aside it was left out). Plan picture evidence of a HUD change with this in mind, and record in the owner defaults' instance record any other pack mod found to change HUD or screenshot rendering.
 - The instance is tier 4 of the [Verification Environment Plan](../stages/6-implementation-plan.md#verification-environment-plan). It checks the packaged JAR on a clean base with the selected runtime. The development client and server stay standard Forge.
 - A packaged check on standard Forge (for example with and without MixinBooter) can run in an isolated standard Forge profile of `tools/cleanroom-runtime` ([Isolated Cleanroom Validation](../procedures/isolated-cleanroom-validation.md)).
-- When the Cleanroom relauncher fails on the owner's machine, the owner creates the same instance on standard Forge with the same mod list. Record whether an approved target-modpack run supplies Cleanroom evidence or the check is waived.
+- If a shared relauncher fails, report the gap and agree on an isolated Cleanroom profile, another approved Cleanroom environment or a waiver. A Forge control alone cannot establish Cleanroom behavior.
 - An owner may decline the instance. Record that as the validation waiver `Test instance testing was not performed by owner decision`. Record any separately obtained packaged or Cleanroom evidence with its actual environment.
 
 ### Shared Test Instance Preparation

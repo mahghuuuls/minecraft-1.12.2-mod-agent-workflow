@@ -37,7 +37,7 @@ Do not install a separate Gradle version; initialized projects use their configu
 
 ## 4. Configure the Project Repository
 
-Copy the example only when the repository URL and directory name are known:
+For a fresh setup with no existing properties, copy the example only when the repository URL and directory name are known:
 
 ```bash
 cp setup/project.properties.example workspace/project.properties
@@ -59,6 +59,19 @@ For a new mod, the GitHub repository must be empty before Project Initialization
 For an existing-mod assessment or a change cycle, identify the existing repository. Do not replace or discard its Git history.
 
 Do not leave example URLs or invented placeholder values in the real properties file.
+
+### Packaged test settings
+
+Use [Stage 0](../stages/0-project-setup.md#test-instance) for the decisions. The following read-only check reports candidate settings from one file. It never opens a cache or instance. Use forward slashes in local paths. For an older project, pass the route from the approved setup if it is missing in the file. Without a recorded route, resolve the choice with the owner before use.
+
+```powershell
+./scripts/resolve-test-runtime.ps1 -Properties setup/project.properties.example
+./scripts/resolve-test-runtime.ps1 -Properties workspace/project.properties
+```
+
+For example, to check an older shared launcher record, append `-ApprovedRoute shared-launcher` to the second command only if the approved setup names it. Never overwrite that project with the example.
+
+For a new isolated project that opts into local management, keep both shared instance fields and the cache root empty. Set `dependency_manager=local`. For public reuse choose `shared` and enter the approved absolute directory in `dependency_cache_root`. Keep `dependency_acquisition=offline` unless Stage 0 records separate retrieval approval. A result with `UnusedInstanceFields` leaves historical values in the file and excludes them from the selected profile.
 
 ## 5. Review Template Defaults
 

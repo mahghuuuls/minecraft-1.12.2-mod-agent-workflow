@@ -45,7 +45,7 @@ Read AGENTS.md and guide me through Project Setup for a new Minecraft 1.12.2 mod
 I have an owner-defaults.md and I am providing it here.
 ```
 
-Project Setup records the runtime for packaged checks. With cached inputs and your launch approval, the agent can prepare an isolated Cleanroom installation in the project workspace. A shared launcher instance is also supported. CleanroomTestBench can supply test inputs or serve as the selected test pack. Your mod stays a normal Forge artifact. [Test instance choices](guidelines/project-defaults.md#test-instance) · [CleanroomTestBench on CurseForge](https://www.curseforge.com/minecraft/modpacks/cleanroomtestbench)
+For packaged checks the agent can prepare a private Cleanroom installation in each project. No test modpack is required. Keep using your own runtime inputs or opt into the [dependency manager](tools/dependency-manager/README.md) to reuse verified public files across projects. You can still choose a [shared launcher instance](guidelines/project-defaults.md#test-instance) or test a specific pack.
 
 The optional Agent Diagnostics Toolkit helps automate runtime tests. Once the approved client or server is running, the agent can open a test world or join the development server, run repeatable scenarios, and collect structured evidence from the game log. It can also handle respawns, reconnects, and shutdown. Save your Toolkit preference in `owner-defaults.md` for future projects. [Agent Diagnostics Toolkit](https://github.com/mahghuuuls/agent-test-toolkit)
 

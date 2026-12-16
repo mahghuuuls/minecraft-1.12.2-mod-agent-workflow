@@ -28,7 +28,7 @@ The project-specific setup artifact must record:
 - Known compatibility limitations.
 - The location of the toolkit feedback log when use is selected.
 
-CleanroomTestBench includes the toolkit. Record its installed control settings in the test instance baseline. For a project that selects the toolkit, verify the installed JAR against the pinned release before reusing it. Apply the project's approved Toolkit settings during the campaign.
+For an isolated profile, use the selected Toolkit release from an authorized source. For a shared test instance that already includes the Toolkit, record its control settings in the baseline and verify the installed JAR against the pin before reuse. Apply the project's approved Toolkit settings only in authorized environments.
 
 Do not block the first design stages merely because a release artifact is not yet available. Make artifact acquisition and verification due before the first validation card that depends on the toolkit.
 

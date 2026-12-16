@@ -1,0 +1,26 @@
+{
+  "cleanroom": {
+    "version": "0.7.21-alpha",
+    "javaMajor": 25,
+    "lwjgl": "3.4.3",
+    "main": "top.outlands.foundation.boot.Foundation",
+    "loaderLibrary": "com.cleanroommc:cleanroom:0.7.21-alpha:universal",
+    "loaderTarget": "libraries/com/cleanroommc/cleanroom/0.7.21-alpha/cleanroom-0.7.21-alpha-universal.jar",
+    "serverArgs": "libraries/com/cleanroommc/cleanroom/0.7.21-alpha/win_args.txt",
+    "mods": {
+      "toolkit": "1.13.0",
+      "fugue": "0.25.5",
+      "scalar": "1.0.1"
+    }
+  },
+  "forge": {
+    "version": "14.23.5.2864",
+    "javaMajor": 8,
+    "main": "net.minecraft.launchwrapper.Launch",
+    "loaderLibrary": "net.minecraftforge:forge:1.12.2-14.23.5.2864",
+    "loaderTarget": "libraries/net/minecraftforge/forge/1.12.2-14.23.5.2864/forge-1.12.2-14.23.5.2864.jar",
+    "mods": {
+      "toolkit": "1.13.0"
+    }
+  }
+}

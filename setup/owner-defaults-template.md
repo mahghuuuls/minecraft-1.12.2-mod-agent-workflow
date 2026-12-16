@@ -58,7 +58,7 @@ Record reusable packaged-runtime preferences once. [Test Instance](../guidelines
 
 - Launcher:
 - Instance name and path:
-- Template and version (default: CleanroomTestBench from CurseForge):
+- Shared instance template and version, if selected:
 - Baseline mod list location (captured after the first world join, before adding project mods):
 - Version the runtime reports for `mixinbooter`, with the template and Cleanroom versions it was read from (from `Client attempting to join with ... mods` in a log that entered a world; read again when either changes):
 - Game-written configuration files exempt from the reset, if any:
@@ -79,6 +79,17 @@ Record reusable packaged-runtime preferences once. [Test Instance](../guidelines
 - Toolkit menu/player control in isolated test runtimes and scope of reuse:
 - Approved runtime/cache locations and preferred version pins, if known:
 - Resource and concurrency limits, if different from the workflow default:
+
+## Dependency Manager Preferences
+
+Optional preferences for [packaged tests](../stages/0-project-setup.md#test-instance). Leave blank to decide at setup. A path alone grants no access.
+
+- Manager choice (off, project-local or shared public cache):
+- User-local cache root for shared mode, owner authorization and participating projects:
+- Permitted local input directories, read scope and protected references:
+- Public acquisition (offline or exact approved public files), projects, sources, file scope, expiry and exceptions:
+- Private build policy (project-local unless separately granted to named projects):
+- Authorization source, date and limits on reuse:
 
 ## Modpack Reference
 

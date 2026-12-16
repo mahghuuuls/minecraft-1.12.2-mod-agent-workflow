@@ -77,9 +77,9 @@
 
 ## Test Instance
 
-- Runtime route (isolated Cleanroom profile or shared launcher instance):
+- Runtime route (isolated, shared-launcher or waived) and applicable approval:
 - Decision (recorded from owner defaults, created now, or declined with waiver):
-- Launcher:
+- Launcher and following instance fields, only for a shared launcher:
 - Instance name and path:
 - Template and version:
 - Baseline mod list (file names and sizes, captured after the template's first-launch steps):
@@ -95,6 +95,15 @@
 - Concurrency, memory and session/shutdown bounds:
 - Direct or host-run launch path, smoke-test evidence and remaining limitations:
 - Runtime logs and evidence location:
+
+## Dependency Preparation
+
+- Manager mode (off, local or shared), direct fallback and approval basis:
+- Profile purpose, loader, exact pins, local sources and protected paths:
+- Shared public cache root and authorized projects, if selected:
+- Acquisition mode, inherited scope, restrictions, expiry and manual imports:
+- Private build exceptions by grant reference only:
+- Offline plan, missing files, installation decisions, profile lock and evidence locations:
 
 ## Local Test Server EULA
 

@@ -40,7 +40,7 @@ Establish:
 - Routine Git policy, any explicit owner restrictions, and preferred push cadence
 - Client/server responsibility when the concept is known, or an explicit deferral to Concept and Scope / Feasibility Research when it is premature
 - A provisional loader, compatible-runtime, and template choice for Initial Development
-- The agent-managed test instance: recorded from `owner-defaults.md`, created now by the owner from the recommended template, or declined with a waiver
+- The [packaged runtime and dependency choices](#test-instance), or an explicit waiver
 - The availability of an owner-designated read-only modpack reference for compatibility research
 - Default distribution destination or a known project-specific override, without researching publication mechanics
 - Known dependency source repositories or owner-provided dependency references, only when already relevant
@@ -70,7 +70,7 @@ Establish:
 - Explain the distinction between mod loader, compatible runtime, distribution platform, and installation side before asking about an override involving those concepts
 - Apply owner and shared defaults for provisional loader/runtime/template/distribution choices; research alternatives during Project Setup only when an already-known hard constraint prevents using the default
 - Record provisional loader, runtime, and template candidates or defer final validation to Feasibility Research
-- Ask once about the agent-managed test instance, explain why it matters, and record it (Test Instance in `guidelines/project-defaults.md`)
+- Resolve the [packaged runtime](#test-instance) once and explain why the built JAR needs a separate check
 - Record known dependency source repositories as optional references, or defer dependency-source decisions to Feasibility Research
 - Create or update `workspace/documentation/dependency-references.md` when dependency source references are already approved or supplied
 - Explain repository requirements for the selected scenario
@@ -165,9 +165,9 @@ Inspect and record:
 - Existing configuration and setup artifacts
 - Existing development-runtime log locations, agent access, and observed retention or rotation behavior
 - Whether the agent can execute the build tool itself, established by attempting it rather than by observing that it is installed, and by which launch path (direct, or through `tools/host-run`)
-- Who launches the development client: the agent through `tools/host-run` (`guidelines/manual-validation.md`, Before The Session), or the owner. Offer the agent when the build already runs through `tools/host-run`; apply the owner's decision. Separately inspect prerequisites for an [isolated packaged Cleanroom runtime](../procedures/isolated-cleanroom-validation.md), including pinned caches, CPython, suitable Java and permission for graphical launches and Toolkit actions.
+- Who launches the development client: the agent through `tools/host-run` (`guidelines/manual-validation.md`, Before The Session), or the owner. Offer the agent when the build already runs through `tools/host-run`; apply the owner's decision. Only for an isolated packaged route, run the [packaged input preflight](#test-instance).
 - Other mod projects active on the same computer: other workflow checkouts, the agents working in them, the shared test instances they use, and the dedicated-server ports they recorded; then the port this project takes (Shared Machine in `guidelines/project-defaults.md`)
-- The agent-managed test instance when `owner-defaults.md` names one: its path exists, its `mods` folder against the recorded template list, whether another project's lock note is present, and the version its runtime reports for `mixinbooter`, read from its newest log that entered a world, when one exists (Mixins in `guidelines/project-defaults.md`)
+- The designated shared test instance only when that route applies: its path exists, its `mods` folder against the recorded template list, whether another project's lock note is present, and the version its runtime reports for `mixinbooter`, read from its newest log that entered a world, when one exists (Mixins in `guidelines/project-defaults.md`)
 
 Project defaults define the intended environment. Missing tools may be installed later when they are not needed by the first stage, but record the stage by which each is required.
 
@@ -281,15 +281,27 @@ Record a reason when the toolkit is available but deliberately not selected. Do 
 
 ## Test Instance
 
-Resolve the packaged test runtime once, before the template question, using [Test Instance](../guidelines/project-defaults.md#test-instance). Reuse applicable owner defaults and an existing approved setup. When no choice applies, recommend an isolated agent-launched Cleanroom profile if the required caches, Java, CPython and permissions are available; otherwise offer the shared launcher instance. Record the selected profile or instance, baseline, and who launches and controls it. Save reusable launch/control preferences in owner defaults only at the scope the owner approves.
+Before choosing the development template, resolve [Test Instance](../guidelines/project-defaults.md#test-instance). Development runs alone cannot establish packaged behavior. Read the approved setup first, then applicable saved preferences. Preserve an existing selection or waiver until an approved amendment. Never merge a fresh template over an older project. A legacy template name, cache path or reference pack alone establishes no selection. Resolve conflicts before accessing an instance.
 
-Explain why in a few sentences: development runs do not establish packaged behavior. The chosen profile must test the built JAR with the selected Cleanroom runtime and any base mods relevant to the claims. The isolated route removes repeated owner launches; a bare profile does not prove compatibility with a larger pack. Follow [Isolated Cleanroom Validation](../procedures/isolated-cleanroom-validation.md) for its authorization record and first real smoke test, and check there, in the same approval, that the chosen Cleanroom version is in the local caches or that its download is asked for now.
+For fresh setup recommend `test_runtime_route=isolated`. Leave the shared instance fields empty. Use the [read-only settings check](../setup/manual-workspace-setup.md#packaged-test-settings) to check proposed properties. It cannot approve access or infer decisions from a document. Record the runtime, baseline, launch owner, controls and evidence location in the setup artifact. Save reusable decisions only at the authorized scope.
 
-When the owner selects a new shared launcher instance, recommend the [default test pack](../guidelines/project-defaults.md#shared-launcher-test-instances). Have the owner launch the installed pack and join a disposable world before adding any project mods. Read the reported `mixinbooter` version from the join log using [Mixins](../guidelines/project-defaults.md#mixins). Record the launcher, instance name and path, pack and installed version, and baseline mod list in `project-setup.md`. If the owner declines packaged runtime validation entirely, record the Test Instance waiver once. Selecting an isolated runtime is not a waiver.
+For an isolated runtime choose how to prepare dependencies. Offer these options together with the runtime decision. The properties describe the selection. The agent translates the approved choice into procedure and CLI inputs.
+
+| dependency_manager | Preparation | dependency_cache_root |
+| --- | --- | --- |
+| off | Use the existing direct importer with approved inputs. This is the default and the path for older direct profiles. | Empty |
+| local | Opt into managed preparation inside this checkout only. | Empty |
+| shared | Opt into managed preparation with verified public files reusable by authorized projects on this machine. | Explicit user-local directory outside project, instance and reference trees |
+
+Start with `dependency_acquisition=offline`. For managed preparation offer `approved-public` only under an applicable recorded decision. Present the inherited permissions, participating projects, exact public source and file scope including eligible transitive files, expiry and restrictions. Ask together about exceptions. Keep private builds project-local unless the owner separately approves an exact grant to named projects. A new version, path or public policy cannot broaden that grant.
+
+**Packaged input preflight.** Skip this check for a shared launcher or waiver. For both direct and managed isolated profiles, record [EULA acceptance](#local-test-server-eula) and Toolkit action authorization before preparation, even for client-only tests. Both paths prepare the server files too. If either permission is missing, leave preparation pending. Check [isolated validation](../procedures/isolated-cleanroom-validation.md) for installed Java, legitimate game inputs and assets, CPython, permissions and the selected runtime. Check the [supported recipes](../tools/dependency-manager/recipes.json) for managed profiles. Start from a minimal profile, plan offline and identify missing files, manual steps and any separate installer decision now. For managed copies of nested build outputs or workspace fixtures, include [private staging](../procedures/isolated-cleanroom-validation.md#private-staging) in this decision. Defer project-specific inputs until known. Include exact sources, file identities and sizes when known in the same decision. A missing cache is a provisioning question. Do not request a launcher pack, scan instance directories or require a CurseForge key for routine checks. If prerequisites remain unavailable, keep the gap visible and offer the direct route with verified inputs or an explicitly chosen fallback. Separate these decisions from EULA acceptance, launches, Toolkit actions and desktop control.
+
+For an explicit `shared-launcher` choice use the [shared baseline procedure](../guidelines/project-defaults.md#shared-launcher-test-instances). For a new instance have the owner launch the installed pack and join a disposable world before adding any project mods. Read the reported `mixinbooter` version from the join log using [Mixins](../guidelines/project-defaults.md#mixins). Record the launcher, instance name and path, pack and installed version, and baseline mod list in `project-setup.md`. If the owner declines packaged runtime validation entirely, record `waived` and its reason once. Selecting an isolated runtime is not a waiver.
 
 ## Local Test Server EULA
 
-Read the [saved EULA decision](../guidelines/project-defaults.md#local-test-server-eula) from the local owner defaults. Carry an applicable acceptance into the setup record. If acceptance is missing and local dedicated-server tests are planned, give the owner the EULA link and ask once whether they accept it and authorize saving that decision for local test servers across future projects. Save an approved reusable decision in their shared local `owner-defaults.md`. When dedicated-server testing is still undecided, record the decision as pending before the first server launch.
+Read the [saved EULA decision](../guidelines/project-defaults.md#local-test-server-eula) from the local owner defaults and carry forward applicable acceptance. Before any planned local server preparation, including isolated client tests that also stage `server/eula.txt`, resolve any missing acceptance. Give the owner the EULA link and ask whether they accept it for the intended scope. Ask separately about reuse. Save a reusable decision in shared local defaults only when authorized. If no such preparation is planned, a pending decision can wait until the first need. Launch and Toolkit permissions remain separate.
 
 ## Modpack Reference
 
@@ -410,6 +422,10 @@ Relevant values may include:
 - `routine_git_policy`
 - `preferred_push_cadence`
 - `release_handoff_mode`
+- `test_runtime_route`
+- `dependency_manager`
+- `dependency_cache_root`
+- `dependency_acquisition`
 - `test_instance_path`
 - `test_instance_template`
 - `release_owner_readme`
@@ -460,7 +476,7 @@ Include the [implementation review cadence](../guidelines/process-control.md#imp
 5. Discover accessible current and rotated development logs, or record when runtime initialization must complete that discovery.
 6. Resolve known repository configuration without requiring a final new-mod repository before Concept and Scope.
 7. Collect or defer practical project defaults.
-8. Resolve the agent-managed test instance and offer the [read-only modpack reference](#modpack-reference).
+8. Resolve the [packaged runtime](#test-instance) and offer the independent [read-only modpack reference](#modpack-reference).
 9. Apply or provisionally defer loader, runtime, template, and distribution defaults; ask only about known constraints or requested overrides.
 10. Record the release and validation ownership defaults and collect only necessary overrides, including the [local test-server EULA decision](#local-test-server-eula).
 11. Resolve the Agent Diagnostics Toolkit preference and record any deferred artifact verification.
@@ -524,6 +540,7 @@ This stage is complete when:
 - Future prerequisites have explicit deadlines.
 - The loader, runtime, template, and distribution decisions are recorded or legitimately deferred/not applicable.
 - The packaged test route is recorded with its isolated profile or shared-instance baseline, launch/control ownership and evidence paths, or declined with the recorded waiver.
+- The dependency preparation choice, acquisition scope, opt-in evidence and remaining input gaps are recorded where applicable.
 - The decision on an owner modpack reference is recorded, and any approved reuse preference is saved.
 - Accessible development-log paths and retention or rotation behavior are recorded, or discovery is explicitly due after runtime initialization and before the first runtime validation packet.
 - Whether the agent can execute the build tool is recorded as an attempted result, or explicitly due before the first issue that depends on a build.
