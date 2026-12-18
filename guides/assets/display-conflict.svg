@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="300" viewBox="0 0 960 300" role="img" aria-labelledby="title desc">
+  <title id="title">One hit in three different setups</title>
+  <desc id="desc">One display shows eight, both displays show eight twice, and two disabled displays leave a gap.</desc>
+  <defs>
+    <pattern id="grid" width="48" height="24" patternUnits="userSpaceOnUse"><path d="M0 0L48 24M0 24L48 0" fill="none" stroke="#253D57"/></pattern>
+    <path id="aim" d="M-11 0H-4M4 0H11M0-11V-4M0 4V11" stroke="#D1E1F2" stroke-width="3"/>
+    <g id="eight"><path transform="scale(7)" fill-rule="evenodd" d="M1 0H4V1H5V3H4V4H5V6H4V7H1V6H0V4H1V3H0V1H1ZM1 1V3H4V1ZM1 4V6H4V4Z"/></g>
+  </defs>
+  <rect width="960" height="300" rx="16" fill="#101F32"/>
+  <rect y="70" width="960" height="154" fill="url(#grid)"/>
+  <path d="M320 25V275M640 25V275" stroke="#57718C" stroke-dasharray="5 6"/>
+  <g font-family="Segoe UI, Arial, sans-serif" font-weight="bold" text-anchor="middle">
+    <g transform="translate(0 0)">
+      <text x="160" y="49" font-size="24" fill="#EFF5FF">Partner absent</text>
+      <use href="#eight" x="142" y="103" fill="#FFDD91"/>
+      <use href="#aim" x="160" y="195"/>
+      <text x="160" y="263" font-size="22" fill="#93F3CF">One number</text>
+    </g>
+    <g transform="translate(320 0)">
+      <text x="160" y="49" font-size="24" fill="#EFF5FF">Both displays on</text>
+      <use href="#eight" x="115" y="103" fill="#FFDD91"/><use href="#eight" x="169" y="103" fill="#A4CAF8"/>
+      <use href="#aim" x="160" y="195"/>
+      <text x="160" y="263" font-size="22" fill="#FFDD91">Duplicate numbers</text>
+    </g>
+    <g transform="translate(640 0)">
+      <text x="160" y="49" font-size="24" fill="#EFF5FF">Both displays off</text>
+      <rect x="142" y="103" width="36" height="50" rx="6" stroke="#8CA6BD" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+      <use href="#aim" x="160" y="195"/>
+      <text x="160" y="263" font-size="22" fill="#FFDD91">Missing number</text>
+    </g>
+  </g>
+</svg>

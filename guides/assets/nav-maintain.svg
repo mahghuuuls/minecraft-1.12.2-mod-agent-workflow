@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="112" viewBox="0 0 240 112" role="img" aria-labelledby="title">
+  <title id="title">Longer projects</title>
+  <defs><pattern id="grid" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0 0L40 20M0 20L40 0" fill="none" stroke="#223952"/></pattern></defs>
+  <rect width="240" height="112" rx="10" fill="#101F32"/>
+  <rect width="240" height="112" rx="10" fill="url(#grid)"/>
+  <g transform="translate(53 56) scale(.87)"><path d="M-26 19V-1H26V-19M-26 0V-19M0 0V19" stroke="#649EDF" stroke-width="5" fill="none"/><path fill="#A4CAF8" d="M-34-32H-18v16h-16ZM18-32h16v16H18ZM-34 16h16v16h-16ZM-8 16H8v16H-8Z"/></g>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="106" y="42" font-size="13" letter-spacing="2" font-weight="bold" fill="#A4CAF8">GUIDES 6–8</text>
+    <text x="105" y="76" font-size="27" font-weight="bold" fill="#F3F7FC">Maintain</text>
+  </g>
+</svg>

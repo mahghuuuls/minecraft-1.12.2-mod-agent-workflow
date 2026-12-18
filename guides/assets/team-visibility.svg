@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="320" viewBox="0 0 960 320" role="img" aria-labelledby="title desc">
+  <title id="title">Who sees Alex’s hit?</title>
+  <desc id="desc">Alex hits for eight. Only Alex sees the number by default. When team sharing is enabled, Alex and Sam both see eight.</desc>
+  <defs>
+    <pattern id="grid" width="48" height="24" patternUnits="userSpaceOnUse"><path d="M0 0L48 24M0 24L48 0" fill="none" stroke="#253D57"/></pattern>
+    <g id="panel">
+      <rect width="198" height="159" rx="10" fill="#152B43" stroke="#456281"/>
+      <rect width="198" y="44" height="107" fill="url(#grid)"/>
+      <path d="M88 126h7m8 0h7M99 115v7m0 8v7" stroke="#D1E1F2" stroke-width="3"/>
+    </g>
+    <g id="eight"><path transform="scale(6)" fill="#FFDD91" fill-rule="evenodd" d="M1 0H4V1H5V3H4V4H5V6H4V7H1V6H0V4H1V3H0V1H1ZM1 1V3H4V1ZM1 4V6H4V4Z"/></g>
+  </defs>
+  <rect width="960" height="320" rx="16" fill="#101F32"/>
+  <path d="M480 28V292" stroke="#57718C" stroke-dasharray="5 6"/>
+  <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle" fill="#EFF5FF" font-size="22">
+    <g transform="translate(0 0)">
+      <text x="240" y="48" font-size="26" font-weight="700" fill="#A4CAF8">Current default</text>
+      <use href="#panel" x="32" y="76"/>
+      <use href="#panel" x="250" y="76"/>
+      <text x="131" y="110">Alex</text>
+      <text x="349" y="110">Sam</text>
+      <use href="#eight" x="116" y="129"/>
+      <text x="349" y="158" font-size="20" fill="#CBD9EA">No number</text>
+      <text x="240" y="282">Only Alex sees the hit</text>
+    </g>
+    <g transform="translate(480 0)">
+      <text x="240" y="48" font-size="26" font-weight="700" fill="#93F3CF">Team sharing enabled</text>
+      <use href="#panel" x="32" y="76"/>
+      <use href="#panel" x="250" y="76"/>
+      <text x="131" y="110">Alex</text>
+      <text x="349" y="110">Sam</text>
+      <use href="#eight" x="116" y="129"/>
+      <use href="#eight" x="334" y="129"/>
+      <text x="240" y="282">Both teammates see it</text>
+    </g>
+  </g>
+</svg>

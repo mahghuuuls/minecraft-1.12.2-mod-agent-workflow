@@ -1,175 +1,165 @@
-# Minecraft 1.12.2 Mod Agent Workflow
+![Minecraft 1.12.2 Mod Agent Workflow · Built for Cleanroom compatibility](guides/assets/banner.svg)
 
-A guided workspace for developing Minecraft 1.12.2 mods with a coding agent: any agent that can inspect files and run development commands. It researches constraints, downloads and inspects an approved mod template such as [CleanroomMC/ForgeDevEnv](https://github.com/CleanroomMC/ForgeDevEnv), plans implementation in reviewable increments, and uses appropriate tests, diagnostic features, in-game checks, and independent review to prepare a release-ready mod. See [Development Stages](#development-stages) for the full process.
+# Design the mod. Delegate the engineering.
 
-This is not designed for one-prompt, unattended vibe coding. You remain responsible for product direction, important technical decisions, approval checkpoints, gameplay judgment, and manual publication to the approved distribution platforms.
+This workflow helps you build and maintain mods for the **Minecraft 1.12.2 community**, with a focus on **Cleanroom compatibility**. You decide how each mod should play, which integrations matter and when it’s ready to release.
 
-The process draws on established engineering practice rather than being invented from scratch: staged approval, requirements traced to the work that satisfies them, independent review in a separate agent context, and verification evidence labelled by how strongly each claim is actually known. Those ideas come from books including *Modern Software Engineering*, *A Philosophy of Software Design*, and *The Pragmatic Programmer*, and from the agent skills published at [AI Hero](https://www.aihero.dev/). See [Acknowledgements](#acknowledgements) for what came from where.
+Your coding agent researches potential conflicts, writes the code, keeps project notes up to date and runs repeatable tests. When a question calls for your judgment, the agent prepares a playtest and explains what to look for.
 
-**How Implementation works.** Each issue names the behavior to deliver and how to check it. The agent builds and tests the change, collects evidence, and submits it for independent review. The plan identifies where a real client, server, modpack, or owner observation is needed. For a walkthrough with diagrams, including when the workflow creates or reuses an instance and where to find a test result months later, read the [Implementation guide](references/implementation-guide.md).
+You can work on several mods in parallel. Each gets its own workspace and test worlds, while your agents can share preferences and verified dependencies.
 
-The workflow is revised as mods are actually built with it. Friction encountered during a real project is recorded as feedback and applied afterwards in a separate maintenance pass, so the guidance addresses problems that occurred rather than problems imagined in advance. Mods produced this way target Cleanroom. A small packaged profile can isolate a specific interaction. When the plan calls for target-modpack verification, a disposable copy can expose compatibility and load-order problems specific to that pack.
+[Browse all eight guides](guides/README.md) · [Quick start](#quick-start) · [Set up once for several mods](#one-time-setup-for-multiple-mods) · [How Testing Works](guides/how-testing-works.md)
 
-If your agent is not following the workflow properly, such as answering in walls of text, skipping required reviews, or recording evidence loosely, see [Working With Skills](#working-with-skills) for optional remedies.
+## Quick start
 
-> [!CAUTION]
-> AI agents can be dangerous. Use this workflow with care and review the actions an agent proposes or performs.
+For a guided walkthrough, start with [Your First Mod](guides/your-first-mod.md). [Working With Your Agent](guides/working-with-your-agent.md) shows how to ask for alternatives, challenge a recommendation and give useful playtest feedback.
 
-> [!WARNING]
-> By default, the workflow adds an AI usage disclaimer near the top of the mod-page Markdown. The disclaimer states that AI-agent assistance was used and links to this exact workflow. Some players are cautious about AI-assisted mods, so keeping this disclosure is recommended. It gives readers relevant information and lets them consider that when deciding to download the mod.
+Start with Git, a mod idea and a coding agent that can read and edit workspace files and run commands. For [independent review](stages/7-implementation.md#independent-review-availability), you’ll also need a separate agent session or a qualified human reviewer.
 
-## Quick Start
-
-Clone the repository:
+Give each mod its own folder. From inside that folder, clone the workflow.
 
 ```bash
 git clone https://github.com/mahghuuuls/minecraft-1.12.2-mod-agent-workflow.git
+```
+
+```bash
 cd minecraft-1.12.2-mod-agent-workflow
 ```
 
 > [!IMPORTANT]
-> Use a separate clone of this workflow repository for each mod project.
+> **Your mod’s source can go online before you publish the mod.** By default, the agent makes routine commits in the mod repository and normally pushes at release-ready handoff. To review each operation, add “Ask me before committing or pushing my mod’s source” to your first message.
 
-Open the cloned directory with your coding agent and choose the prompt matching your situation.
-
-### Option 1: New Mod
+Open the cloned folder in your agent. For a **new mod**, start with this prompt and add a short description of your idea.
 
 ```text
 Read AGENTS.md and guide me through Project Setup for a new Minecraft 1.12.2 mod.
 ```
 
-An optional local `owner-defaults.md` file records preferences you want to reuse across mod projects, such as loader, runtime, template, license, publication, documentation, and Git workflow choices. Give each mod the path to the same local file, or create workspace-specific defaults from `setup/owner-defaults-template.md`. You can also attach or paste it with the request:
+**Already have an `owner-defaults.md` file?** Attach it or provide its local path and use this prompt instead.
 
 ```text
 Read AGENTS.md and guide me through Project Setup for a new Minecraft 1.12.2 mod.
 I have an owner-defaults.md and I am providing it here.
 ```
 
-For packaged checks the agent can prepare a private Cleanroom installation in each project. No test modpack is required. Keep using your own runtime inputs or opt into the [dependency manager](tools/dependency-manager/README.md) to reuse verified public files across projects. You can still choose a [shared launcher instance](guidelines/project-defaults.md#test-instance) or test a specific pack.
+**Already have a mod?** [Maintaining an Existing Mod](guides/maintaining-an-existing-mod.md) covers bringing in an existing repository, returning after a break and deciding whether a player report needs a fix.
 
-The agent checks relevant releases as you plan and test your mod. Ask for a [full catalog audit](procedures/mod-catalog.md) to see all reviewed projects, including any that still need an official page check. The report leaves your selected versions in place.
+<details>
+<summary>Starter prompts for existing mods</summary>
 
-The optional Agent Diagnostics Toolkit helps automate runtime tests. Once the approved client or server is running, the agent can open a test world or join the development server, run repeatable scenarios, and collect structured evidence from the game log. It can also handle respawns, reconnects, and shutdown. Save your Toolkit preference in `owner-defaults.md` for future projects. [Agent Diagnostics Toolkit](https://github.com/mahghuuuls/agent-test-toolkit)
-
-### Option 2: Existing Mod New to This Workflow
-
-```text
-Read AGENTS.md and guide me through Project Setup. I have an existing
-Minecraft 1.12.2 mod, and I want you to assess and document its current
-state before we make changes.
-```
-
-### Option 3: Mod Already Managed by This Workflow
+**Bringing an existing mod into the workflow**
 
 ```text
-Read AGENTS.md and guide me through Project Setup. This mod already uses
-this workflow, and I want to plan a new change.
+Read AGENTS.md and guide me through Project Setup. Help me assess and document
+my existing Minecraft 1.12.2 mod before we change it.
 ```
 
-That is enough to begin. The agent will inspect the workspace and guide you through the remaining setup decisions.
+**Returning to a mod that already uses the workflow**
 
-## Documentation Backups
-
-You can opt in to automatic backups of eligible project documentation to your own private GitHub repository at approved checkpoints and handoffs. Save the approval and destination in your owner defaults. See [Project Documentation Backup](procedures/documentation-backup.md).
-
-## Development Stages
-
-For a new mod, the workflow progresses through these stages:
-
-1. **Project Setup:** establish the workspace, tools, defaults, ownership, and project scenario.
-2. **Concept and Scope:** define what the mod should do and what it will not do.
-3. **Feasibility Research:** verify the technical assumptions, dependencies, and Minecraft 1.12.2 constraints.
-4. **Requirements Definition:** turn the approved concept into precise, testable behavior.
-5. **Architecture Definition:** decide how the mod will be structured and how its components interact.
-6. **Project Initialization:** create the independent mod repository from the approved template.
-7. **Implementation Plan:** divide the work into small, ordered, verifiable issues.
-8. **Implementation:** write, test, validate, and independently review each issue.
-9. **Release Presentation:** prepare public documentation, validate the release artifact, and hand it off for publication.
-
-**Workflow Closure** follows the last applicable stage of Initial Development and each Change Cycle. You review the release baseline or cycle summary, the retrospective, and the outcome of the validation cleanup review. You can close the work and defer cleanup. A release ends with the publication packet. A copy-only cycle ends with the approved wording and commit. [Workflow Closure](procedures/workflow-closure.md)
-
-The stages are ordered, but they are not one-way. You are not locked into the current stage. If your feedback changes the scope, requirements, architecture, or plan, the agent will return to the appropriate stage, update the affected decisions, and then continue from the corrected baseline.
-
-Existing-mod assessments and later change cycles reuse only the stages required by their current state and requested work.
-
-## Repository Structure
+Open its existing workflow folder and tell the agent what you want to change.
 
 ```text
-minecraft-1.12.2-mod-agent-workflow/
-|-- AGENTS.md
-|-- guidelines/
-|-- workflows/
-|-- stages/
-|-- procedures/
-|-- references/
-|-- scripts/
-|-- tools/
-|-- skills/
-|-- setup/
-|   |-- owner-defaults-template.md
-|   `-- artifact-templates/
-`-- workspace/
-    |-- documentation/
-    |-- artwork/
-    |-- dependencies/
-    |-- project/
-    |-- project.properties
-    `-- template/
+Read AGENTS.md, check the project status and help me plan the next change.
 ```
 
-- `AGENTS.md` is the agent entry point.
-- `guidelines/` contains core and specialized rules.
-- `workflows/` defines scenario-specific routing.
-- `stages/` defines setup and development stages.
-- `procedures/` contains callable operational checks that do not create another stage lifecycle.
-- `scripts/` contains lightweight process-document consistency checks.
-- `tools/` contains bundled standalone utilities used by the workflow when its task-specific guidance routes to them: `agent-session`, `devtool-inbox`, `evidence-pack`, `host-run`, `mod-jar`, `modelpreview`, `pixelart`, and `session-log`, each with its own README and tests.
-- `setup/` contains optional manual setup, owner-default templates, artifact templates, defaults, and initialization procedures.
-- `references/` contains curated technical links.
-- `skills/` contains optional agent skills. Nothing in the workflow requires them; see [Working With Skills](#working-with-skills).
-- `workspace/` contains ignored project-specific configuration, setup owner defaults, documents, artwork, dependency references, templates, and the active mod.
+</details>
 
-Each mod under `workspace/project/` is an independent Git repository with its own commits and remote.
+The agent checks your environment and asks about your goals. You can explore a new idea before creating the empty GitHub repository for the mod’s source code. The bundled isolated testing tools need Windows x64, Python 3.11 or later, suitable Java versions and local Minecraft files. You can sort those out during setup.
 
-Rare API-provider/API-consumer questions between actively developed mods can use the optional [Cross-Project Agent Consultation](procedures/cross-project-agent-consultation.md). It can use Agent Relay for direct replies after one pasted invitation per invited chat, or the bundled mailbox. The procedure covers on-demand installation and participant closeout.
+> [!TIP]
+> **We highly recommend the [Agent Test Toolkit](https://github.com/mahghuuuls/agent-test-toolkit) for automated in-game testing.** It’s optional for the workflow. The [isolated test setup](guides/how-testing-works.md#before-an-isolated-test) requires permission for Toolkit actions and local test-server EULA acceptance, even for client-only checks. Players don’t need the Toolkit to use your mod.
 
-## Working With Skills
+> [!CAUTION]
+> Your agent can run commands and change files. Review the access you grant, particularly for downloads, game launches and GitHub operations.
 
-`skills/` holds optional agent skills. **They are not part of the workflow**: no stage references them, and the process behaves identically without them. They serve two uses. A remedy is invoked by name when an agent keeps failing to follow the workflow as written, instead of typing the same correction out every time. A moment trigger is a thin skill that says "read this procedure, then do it" at a point where the right procedure is often skipped: the start of a validation session, the close of a campaign, the release build. An agent may invoke a moment trigger itself when the moment comes.
+## Built With This Workflow
 
-Examples from real projects. Claude Opus 5 is known for the wall-of-text problem and the jargon problem; `plain-language` and `bottom-line` are the fix. Gemini 3.1 Pro and Gemini 3.7 Flash had trouble following `guidelines/coding-standards.md`; `standards-review` is the remedy. When in-game tests of a feature keep arriving badly prepared, without a starting state or a defined expected result, `validation-session` is the remedy.
+| [Just Some Bars](guides/showcase/README.md#just-some-bars) | [Hitra](guides/showcase/README.md#hitra) | [Material Enchanting](guides/showcase/README.md#material-enchanting) |
+| :---: | :---: | :---: |
+| [![In-game HUD editor](guides/showcase/hud-editor.png)](guides/showcase/hud-editor.png) | [![Damage numbers in combat](guides/showcase/hitra.png)](guides/showcase/hitra.png) | [![An emerald price for Power III](guides/showcase/material-enchanting.png)](guides/showcase/material-enchanting.png) |
+| Arrange your HUD | Read a hit at a glance | Set your own recipes |
 
-Ten skills are included. See [skills/README.md](skills/README.md) for which one fits which problem, how to install them, and which models needed them in practice.
+[Explore the full showcase](guides/showcase/README.md) for screenshots, design decisions, downloads and source code, including how Statusworks and Just Some Bars work together.
 
-## Updating Your Copy
+## One-time setup for multiple mods
 
-The workflow changes regularly as new projects expose gaps in it, so pulling before starting a new mod is worthwhile. Normal users are not expected to edit or commit changes to this workflow repository. Update a clone with:
+Give each mod its own workspace. [Managing Multiple Mods](guides/managing-multiple-mods.md) shows how to run two projects in parallel, reuse common files and coordinate an integration.
+
+[Making the Workflow Yours](guides/making-the-workflow-yours.md) helps you choose when to review progress, which preferences to save and what your agent may do without asking again.
+
+| What you can share | Why it helps |
+| --- | --- |
+| A local [owner-defaults.md](setup/owner-defaults-template.md) file | Answer recurring questions once, including your preferred license and when you want to review decisions. Give each agent the same file path. |
+| A private GitHub repository for documentation | Keep a history of plans, decisions and progress across projects, with a separate folder for each mod. |
+| A [dependency cache](tools/dependency-manager/README.md) | Reuse verified public files across projects while keeping mod versions, test worlds and private builds independent. |
+
+### Documentation backups
+
+Your working notes live in `workspace/documentation/`. **Pushing the mod’s code does not back up those notes.** When you return months later, those notes explain why you made key decisions, what you tested and where to pick up.
+
+You can start locally and opt in later. Create or choose one **private** GitHub repository separate from the workflow and mod repositories. Here’s how two projects could share it.
+
+```text
+my-mod-docs/
+├── firstmod/
+│   └── project-status.md
+└── secondmod/
+    └── project-status.md
+```
+
+To get help setting this up, add this to your first message.
+
+```text
+Help me create reusable owner defaults and set up one private GitHub
+repository for documentation backups across my mods. Show me what
+will be uploaded and ask for my approval before enabling backups.
+```
+
+With your approval saved, the agent attempts to back up eligible documents at checkpoints and handoffs. Artwork requires separate approval. You keep working from the local files.
+
+**Confirm the first backup.** The [backup tool](procedures/documentation-backup.md#run-a-backup) needs PowerShell 7.4 or later, authenticated GitHub access and Git over SSH. A missing prerequisite can leave a backup pending while development continues. Ask the agent to confirm the first successful push and show you the project’s folder on GitHub.
+
+## Compatibility and modpack awareness
+
+A modpack can help you spot conflicts early. You can designate one as a read-only reference or start without a pack. [Compatibility and Modpack Awareness](guides/compatibility-and-modpack-awareness.md) walks through a conflict between two damage displays.
+
+Suppose you’re replacing the hunger bar. Another mod in your pack already hides hunger. How should the two interact?
+
+| Check | What you learn |
+| --- | --- |
+| Run the packaged Forge mod on Cleanroom with its required dependencies. | Does the bar appear and update normally? |
+| Add the optional food mod in a separate test instance. | Does the bar stay hidden without leaving a gap? |
+| Try the result in combat. | Can you still read the rest of the HUD at a glance? |
+
+A Forge development run alone can’t establish Cleanroom compatibility. A focused test covers the versions and interactions you checked. Testing the whole pack takes a separate pass.
+
+The agent checks [relevant releases](procedures/mod-catalog.md) as you plan and test. You can ask for a full catalog audit. A new release won’t silently replace a version you approved.
+
+## From idea to release
+
+**[Explore → Design → Build → Playtest → Release](guides/from-idea-to-release.md)**
+
+You can revisit a decision when playtesting changes your mind. The agent keeps track of affected work, arranges independent review and prepares the release files and mod-page materials. You decide when to publish. By default, the mod page discloses AI assistance and links here.
+
+[How implementation works](references/implementation-guide.md) · [Manual setup](setup/manual-workspace-setup.md) · [Optional agent skills](skills/README.md)
+
+<details>
+<summary>Where your work lives and how to update the workflow</summary>
+
+Each mod has its own Git repository under `workspace/project/`. To pick up a project after a break, ask the agent to read `workspace/documentation/project-status.md`.
+
+To update the workflow, run this from the outer checkout.
 
 ```bash
 git pull --ff-only
 ```
 
-Project-specific mod work remains in the ignored `workspace/` paths and the independent mod repository.
+Project files stay in the ignored `workspace/` directory. To suggest improvements, share relevant entries from `workspace/documentation/workflow-feedback.md` after reviewing them for private information. Maintainers can use [Process Maintenance](workflows/process-maintenance.md).
 
-The workflow records project experiences in `workspace/documentation/workflow-feedback.md`. This feedback can be shared with the repository maintainer when it suggests a reusable improvement.
+</details>
 
-Process Maintenance is intended for the repository maintainer or for someone deliberately customizing their own clone or fork. Start it with:
-
-```text
-Read AGENTS.md and use Process Maintenance mode to apply the workflow feedback.
-```
-
-Process Maintenance changes the outer workflow repository only and keeps nested mod repositories out of scope. Feedback is reviewed, not applied automatically.
-
-Recorded source and template revisions keep active mod work traceable when the reusable process changes.
-
-## Manual Setup
-
-Manual configuration is optional. The agent can guide you through it.
-
-For manual instructions, see [Manual Workspace Setup](setup/manual-workspace-setup.md).
-
-## Acknowledgements
+<details>
+<summary>Acknowledgements</summary>
 
 ### Books
 
@@ -189,4 +179,6 @@ Several ideas were adapted from the agent skills published at [AI Hero](https://
 - **Reported defect confirmation**, from `/triage`. Establishing that a reported bug is real, and where its cause actually lies, before planning a fix.
 - **Investigate before asking**, from the interview skills. Reading available code, artifacts, and dependency sources to answer what the agent can answer itself, instead of asking the owner.
 
-Each was adapted to this workflow's stage, approval, and evidence model rather than adopted directly. The workflow's own instructions are plain Markdown so they work with any agent that can read files; the skills under `skills/` are optional and separate from them.
+The workflow adapts these ideas to its own stages, approvals and evidence checks. The instructions are plain Markdown. The skills under `skills/` are optional.
+
+</details>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="260" viewBox="0 0 960 260" role="img" aria-labelledby="title desc">
+<title id="title">From an idea to a release</title>
+<desc id="desc">Stages 0 to 2 explore the idea. Stages 3 and 4 define the design. Stages 5 to 7 build and test it. Feedback can take you back to design before stage 8, release presentation.</desc>
+<defs>
+  <pattern id="grid" width="48" height="24" patternUnits="userSpaceOnUse">
+    <path d="M0 0L48 24M0 24L48 0" stroke="#243B55" fill="none"/>
+  </pattern>
+  <path id="arrow" d="M0 0h22l-7-7m7 7-7 7" stroke="#D6E5F5" stroke-width="3" fill="none"/>
+</defs>
+<rect width="960" height="260" rx="16" fill="#101F32"/>
+<rect width="960" height="260" rx="16" fill="url(#grid)"/>
+<use href="#arrow" x="236" y="82"/><use href="#arrow" x="468" y="82"/><use href="#arrow" x="700" y="82"/>
+<path d="M596 132v42H364v-33l-9 9m9-9 9 9" stroke="#FFBD60" stroke-width="3" fill="none"/>
+<g text-anchor="middle" font-family="Segoe UI, Arial, sans-serif">
+  <g transform="translate(132 82)">
+    <rect x="-98" y="-49" width="196" height="98" rx="10" stroke="#A4CAF8" stroke-width="2" fill="#152B43"/>
+    <text fill="#A4CAF8" y="-10" font-size="19" font-weight="600">Stages 0 – 2</text>
+    <text fill="#F4F9FF" y="24" font-size="24" font-weight="bold">Explore</text>
+  </g>
+  <g transform="translate(364 82)">
+    <rect x="-98" y="-49" width="196" height="98" rx="10" stroke="#FFDD91" stroke-width="2" fill="#152B43"/>
+    <text fill="#FFDD91" y="-10" font-size="19" font-weight="600">Stages 3 – 4</text>
+    <text fill="#F4F9FF" y="24" font-size="24" font-weight="bold">Design</text>
+  </g>
+  <g transform="translate(596 82)">
+    <rect x="-98" y="-49" width="196" height="98" rx="10" stroke="#93F3CF" stroke-width="2" fill="#152B43"/>
+    <text fill="#93F3CF" y="-10" font-size="19" font-weight="600">Stages 5 – 7</text>
+    <text fill="#F4F9FF" y="24" font-size="24" font-weight="bold">Build and test</text>
+  </g>
+  <g transform="translate(828 82)">
+    <rect x="-98" y="-49" width="196" height="98" rx="10" stroke="#A4CAF8" stroke-width="2" fill="#152B43"/>
+    <text fill="#A4CAF8" y="-10" font-size="19" font-weight="600">Stage 8</text>
+    <text fill="#F4F9FF" y="24" font-size="24" font-weight="bold">Release</text>
+  </g>
+  <text x="480" y="220" fill="#FFDD91" font-size="23" font-weight="600">Playtest feedback can change the design</text>
+</g>
+</svg>

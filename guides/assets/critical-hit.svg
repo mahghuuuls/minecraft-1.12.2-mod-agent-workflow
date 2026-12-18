@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="292" viewBox="0 0 960 292" role="img" aria-labelledby="title desc">
+  <title id="title">A critical hit pulses once</title>
+  <desc id="desc">A normal hit displays a small eight. A critical hit starts with a larger eight and settles back to the original size. The crosshair stays clear.</desc>
+  <defs>
+    <pattern id="grid" width="48" height="24" patternUnits="userSpaceOnUse">
+      <path d="M0 0L48 24M0 24L48 0" fill="none" stroke="#253D57"/>
+    </pattern>
+    <path id="digit" fill-rule="evenodd" d="M1 0H4V1H5V3H4V4H5V6H4V7H1V6H0V4H1V3H0V1H1ZM1 1V3H4V1ZM1 4V6H4V4Z"/>
+    <path id="aim" d="M-12 0H-4M4 0H12M0-12V-4M0 4V12" stroke="#D1E1F2" stroke-width="3"/>
+  </defs>
+  <rect width="960" height="292" fill="#101F32" rx="16"/>
+  <rect y="66" width="960" height="200" fill="url(#grid)"/>
+  <path d="M320 26V266" stroke="#57718C" stroke-dasharray="5 6"/>
+  <g font-family="Segoe UI, Arial, sans-serif" font-weight="bold" text-anchor="middle" font-size="24">
+    <text x="160" y="46" fill="#A4CAF8">Normal hit</text>
+    <text x="640" y="46" fill="#93F3CF">Critical hit</text>
+  </g>
+  <g fill="#FFDD91">
+    <use href="#digit" transform="translate(145 111) scale(6)"/>
+    <use href="#digit" transform="translate(455 97) scale(10)"/>
+    <use href="#digit" transform="translate(785 111) scale(6)"/>
+  </g>
+  <g fill="none" stroke="#FFBD60" stroke-width="4">
+    <path d="M432 132H416M528 132H544M438 100L426 88M522 100L534 88M438 164L426 176M522 164L534 176"/>
+  </g>
+  <path stroke="#93F3CF" stroke-width="4" fill="none" d="M586 132H692L680 120M692 132L680 144"/>
+  <use href="#aim" x="160" y="198"/><use href="#aim" x="480" y="198"/><use href="#aim" x="800" y="198"/>
+  <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle" font-size="22" fill="#EEF5FF">
+    <text x="160" y="257">Usual size</text>
+    <text x="480" y="257">At impact</text>
+    <text x="800" y="257">A moment later</text>
+  </g>
+</svg>

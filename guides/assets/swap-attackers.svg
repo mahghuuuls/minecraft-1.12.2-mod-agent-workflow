@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="340" viewBox="0 0 960 340" role="img" aria-labelledby="title desc">
+<title id="title">Swap attackers to check both screens</title>
+<desc id="desc">Alex hits for eight. Only Alex sees eight. Sam hits for four. Only Sam sees four.</desc>
+<defs>
+  <pattern id="grid" width="48" height="24" patternUnits="userSpaceOnUse"><path d="M0 0L48 24M0 24L48 0" fill="none" stroke="#233F58"/></pattern>
+  <path id="aim" d="M-11 0H-4M4 0H11M0-11V-4M0 4V11" stroke="#D1E1F2" stroke-width="3"/>
+  <path id="eight" fill-rule="evenodd" d="M1 0H4V1H5V3H4V4H5V6H4V7H1V6H0V4H1V3H0V1H1ZM1 1V3H4V1ZM1 4V6H4V4Z"/>
+  <path id="four" d="M3 0H4V4H5V5H4V7H3V5H0V3H1V4H3ZM1 2H2V3H1ZM2 1H3V2H2Z"/>
+</defs>
+<rect width="960" height="340" rx="16" fill="#101F32"/>
+<g font-family="Segoe UI, Arial, sans-serif">
+  <g font-size="26" font-weight="bold" fill="#F3F7FC">
+    <text x="42" y="142">Alex hits for 8</text>
+    <text x="42" y="264">Sam hits for 4</text>
+  </g>
+  <g font-size="19" font-weight="bold" fill="#FFDD91" letter-spacing="2">
+    <text x="43" y="109">HIT 01</text>
+    <text x="43" y="231">HIT 02</text>
+  </g>
+  <g text-anchor="middle">
+    <text x="478" y="47" fill="#A4CAF8" font-size="26" font-weight="bold">Alex’s screen</text>
+    <text x="781" y="47" fill="#93F3CF" font-size="26" font-weight="bold">Sam’s screen</text>
+  <g transform="translate(339 73)">
+    <rect width="278" height="100" rx="10" fill="#152E46" stroke="#60C7AC"/>
+    <rect width="278" height="100" rx="10" fill="url(#grid)"/>
+    <use href="#eight" transform="translate(129 17) scale(4)" fill="#FFDD91"/>
+    <use href="#aim" x="139" y="73"/>
+  </g>
+  <g transform="translate(642 73)">
+    <rect width="278" height="100" rx="10" fill="#152E46" stroke="#456281"/>
+    <rect width="278" height="100" rx="10" fill="url(#grid)"/>
+    <text x="139" y="39" fill="#C1D4E8" font-size="22">No number</text>
+    <use href="#aim" x="139" y="73"/>
+  </g>
+  <g transform="translate(339 195)">
+    <rect width="278" height="100" rx="10" fill="#152E46" stroke="#456281"/>
+    <rect width="278" height="100" rx="10" fill="url(#grid)"/>
+    <text x="139" y="39" fill="#C1D4E8" font-size="22">No number</text>
+    <use href="#aim" x="139" y="73"/>
+  </g>
+  <g transform="translate(642 195)">
+    <rect width="278" height="100" rx="10" fill="#152E46" stroke="#60C7AC"/>
+    <rect width="278" height="100" rx="10" fill="url(#grid)"/>
+    <use href="#four" transform="translate(129 17) scale(4)" fill="#FFDD91"/>
+    <use href="#aim" x="139" y="73"/>
+  </g>
+  </g>
+</g>
+</svg>

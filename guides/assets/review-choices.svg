@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="356" viewBox="0 0 960 356" role="img" aria-labelledby="title desc">
+  <title id="title">When would you like to review progress?</title>
+  <desc id="desc">Each issue pauses after each of four tasks. In this example selected checkpoints pause after tasks two and four. Blockers only pauses at the end of the group unless something needs the owner earlier.</desc>
+  <defs>
+    <pattern id="grid" width="48" height="24" patternUnits="userSpaceOnUse"><path d="M0 0L48 24M0 24L48 0" fill="none" stroke="#20374E"/></pattern>
+    <g id="pause"><rect x="-19" y="-19" width="38" height="38" fill="#FFBD60" rx="7"/><path d="M-5-9V9M5-9V9" stroke="#101F32" stroke-width="5"/></g>
+    <g id="step"><circle r="14" fill="#93F3CF"/><path d="M-6 0L-2 5L7-5" fill="none" stroke="#101F32" stroke-width="3"/></g>
+  </defs>
+  <rect width="960" height="356" fill="#101F32" rx="16"/>
+  <rect x="258" y="75" width="654" height="215" fill="url(#grid)"/>
+  <g text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="21" fill="#A4CAF8">
+    <g font-weight="700">
+      <text x="29" y="49" text-anchor="start">Review choice</text>
+      <text x="337" y="49">Numbers</text>
+      <text x="502" y="49">Pulse</text>
+      <text x="667" y="49">Spacing</text>
+      <text x="832" y="49">Multiplayer</text>
+    </g>
+    <path d="M28 72H932M28 291H932" stroke="#41607A"/>
+    <g transform="translate(0 115)">
+      <text x="29" y="7" font-size="21" text-anchor="start" fill="#EFF5FF">Each issue</text>
+      <path d="M271 0H889" stroke="#6385A5" stroke-width="3"/>
+      <use href="#pause" x="337"/>
+      <use href="#pause" x="502"/>
+      <use href="#pause" x="667"/>
+      <use href="#pause" x="832"/>
+    </g>
+    <g transform="translate(0 185)">
+      <text x="29" y="7" font-size="21" text-anchor="start" fill="#EFF5FF">Selected checkpoints</text>
+      <path d="M271 0H889" stroke="#6385A5" stroke-width="3"/>
+      <use href="#step" x="337"/>
+      <use href="#pause" x="502"/>
+      <use href="#step" x="667"/>
+      <use href="#pause" x="832"/>
+    </g>
+    <g transform="translate(0 255)">
+      <text x="29" y="7" font-size="21" text-anchor="start" fill="#EFF5FF">Blockers only</text>
+      <path d="M271 0H889" stroke="#6385A5" stroke-width="3"/>
+      <use href="#step" x="337"/>
+      <use href="#step" x="502"/>
+      <use href="#step" x="667"/>
+      <use href="#pause" x="832"/>
+    </g>
+    <g transform="translate(283 323) scale(.74)"><use href="#step"/></g>
+    <text x="313" y="330" text-anchor="start" fill="#93F3CF">Continue</text>
+    <g transform="translate(488 323) scale(.74)"><use href="#pause"/></g>
+    <text x="518" y="330" text-anchor="start" fill="#FFBD60">Pause for review</text>
+  </g>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="356" viewBox="0 0 960 356" role="img" aria-labelledby="title desc">
+<title id="title">Two independent workspaces</title>
+<desc id="desc">The damage display and spell mod agents can share preferences and cached public files. Each keeps separate code, test worlds and releases.</desc>
+<defs>
+  <pattern id="grid" width="48" height="24" patternUnits="userSpaceOnUse"><path d="M0 0L48 24M0 24L48 0" fill="none" stroke="#243B55"/></pattern>
+  <g id="code" fill="none" stroke="#93F3CF" stroke-width="4"><path d="M-10-10L-21 0L-10 10M10-10L21 0L10 10M4-15L-4 15"/></g>
+  <g id="world"><path d="M0-19L21-9L0 1L-21-9Z" fill="#93F3CF"/><path d="M-21-9L0 1V20L-21 10Z" fill="#46C9A5"/><path d="M21-9L0 1V20L21 10Z" fill="#238C82"/></g>
+  <g id="release" fill="none" stroke="#93F3CF" stroke-width="4"><path d="M-18 6V16H18V6M0 9V-16M-11-5L0-16L11-5"/></g>
+</defs>
+<rect width="960" height="356" rx="16" fill="#101F32"/>
+<rect width="960" height="356" rx="16" fill="url(#grid)"/>
+<g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle" fill="#F3F7FC">
+  <rect x="126" y="26" width="708" height="66" rx="10" fill="#152B43" stroke="#FFBD60"/>
+  <text x="480" y="67" font-size="24" fill="#FFDD91" font-weight="bold">Shared preferences and verified public files</text>
+  <path d="M245 93V132l-8-8m8 8 8-8M715 93V132l-8-8m8 8 8-8" fill="none" stroke="#FFBD60" stroke-width="3"/>
+  <g transform="translate(32 142)">
+    <rect width="426" height="182" rx="12" fill="#152B43" stroke="#456281"/>
+    <text x="213" y="38" fill="#A4CAF8" font-size="24" font-weight="bold">Damage display agent</text>
+    <path d="M24 57H402" stroke="#456281"/>
+    <g transform="translate(75 99)">
+      <use href="#code"/>
+      <text y="48" font-size="21">Code</text>
+    </g>
+    <g transform="translate(213 99)">
+      <use href="#world"/>
+      <text y="48" font-size="21">Test world</text>
+    </g>
+    <g transform="translate(351 99)">
+      <use href="#release"/>
+      <text y="48" font-size="21">Release</text>
+    </g>
+  </g>
+  <g transform="translate(502 142)">
+    <rect width="426" height="182" rx="12" fill="#152B43" stroke="#456281"/>
+    <text x="213" y="38" fill="#A4CAF8" font-size="24" font-weight="bold">Spell mod agent</text>
+    <path d="M24 57H402" stroke="#456281"/>
+    <g transform="translate(75 99)">
+      <use href="#code"/>
+      <text y="48" font-size="21">Code</text>
+    </g>
+    <g transform="translate(213 99)">
+      <use href="#world"/>
+      <text y="48" font-size="21">Test world</text>
+    </g>
+    <g transform="translate(351 99)">
+      <use href="#release"/>
+      <text y="48" font-size="21">Release</text>
+    </g>
+  </g>
+</g>
+</svg>

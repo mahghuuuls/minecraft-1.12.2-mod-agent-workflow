@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="112" viewBox="0 0 240 112" role="img" aria-labelledby="title">
+  <title id="title">Testing and compatibility</title>
+  <defs><pattern id="grid" width="40" height="20" patternUnits="userSpaceOnUse"><path d="M0 0L40 20M0 20L40 0" fill="none" stroke="#223952"/></pattern></defs>
+  <rect width="240" height="112" rx="10" fill="#101F32"/>
+  <rect width="240" height="112" rx="10" fill="url(#grid)"/>
+  <g transform="translate(53 56) scale(.87)"><path d="M0-35L38-16V15L0 35L-38 15V-16Z" fill="#195257" stroke="#46C9A5" stroke-width="3"/><path d="M-18 0L-5 13L20-14" stroke="#93F3CF" stroke-width="7" fill="none"/></g>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="106" y="42" font-size="13" letter-spacing="2" font-weight="bold" fill="#93F3CF">GUIDES 4–5</text>
+    <text x="105" y="76" font-size="27" font-weight="bold" fill="#F3F7FC">Test</text>
+  </g>
+</svg>

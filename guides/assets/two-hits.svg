@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="320" viewBox="0 0 960 320" role="img" aria-labelledby="title desc">
+<title id="title">Two ways to show the same hits</title>
+<desc id="desc">Separate numbers show 8 and 4. A running total shows 12. Both appear above the crosshair.</desc>
+<defs>
+  <pattern id="grid" width="48" height="24" patternUnits="userSpaceOnUse"><path d="M0 0L48 24M0 24L48 0" fill="none" stroke="#253D57"/></pattern>
+  <path id="aim" d="M-12 0H-4M4 0H12M0-12V-4M0 4V12" stroke="#D1E1F2" stroke-width="3"/>
+</defs>
+<rect width="960" height="320" fill="#101F32" rx="16"/>
+<rect y="70" width="960" height="178" fill="url(#grid)"/>
+<path d="M480 28V292" stroke="#57718C" stroke-dasharray="5 6"/>
+<g font-family="Segoe UI, Arial, sans-serif" font-weight="bold" text-anchor="middle" font-size="26">
+  <text x="240" y="48" fill="#A4CAF8">Separate hits</text>
+  <text x="720" y="48" fill="#93F3CF">Running total</text>
+</g>
+<path fill="#FFDD91" transform="translate(225 85) scale(6)" d="M1 0h3v1h-3ZM0 1h1v1h-1ZM4 1h1v1h-1ZM0 2h1v1h-1ZM4 2h1v1h-1ZM1 3h3v1h-3ZM0 4h1v1h-1ZM4 4h1v1h-1ZM0 5h1v1h-1ZM4 5h1v1h-1ZM1 6h3v1h-3Z"/>
+<path fill="#FFDD91" transform="translate(225 145) scale(6)" d="M3 0h1v1h-1ZM2 1h2v1h-2ZM1 2h1v1h-1ZM3 2h1v1h-1ZM0 3h1v1h-1ZM3 3h1v1h-1ZM0 4h5v1h-5ZM3 5h1v1h-1ZM3 6h1v1h-1Z"/>
+<path fill="#FFDD91" transform="translate(687 145) scale(6)" d="M2 0h1v1h-1ZM1 1h2v1h-2ZM2 2h1v1h-1ZM2 3h1v1h-1ZM2 4h1v1h-1ZM2 5h1v1h-1ZM1 6h3v1h-3Z"/>
+<path fill="#FFDD91" transform="translate(723 145) scale(6)" d="M1 0h3v1h-3ZM0 1h1v1h-1ZM4 1h1v1h-1ZM4 2h1v1h-1ZM3 3h1v1h-1ZM2 4h1v1h-1ZM1 5h1v1h-1ZM0 6h5v1h-5Z"/>
+<path d="M186 155V110l-9 9m9-9 9 9" fill="none" stroke="#A4CAF8" stroke-width="3"/>
+<use href="#aim" x="240" y="222"/><use href="#aim" x="720" y="222"/>
+<g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle" font-size="23" fill="#EEF5FF">
+  <text x="240" y="286">Compare each attack</text>
+  <text x="720" y="286">See combined damage</text>
+</g>
+</svg>

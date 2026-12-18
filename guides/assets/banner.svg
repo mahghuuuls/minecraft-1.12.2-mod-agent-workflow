@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 336" width="1120" height="336" role="img" aria-labelledby="title">
+<title id="title">Minecraft 1.12.2 Mod Agent Workflow. Built for Cleanroom compatibility.</title>
+<defs><pattern id="grid" width="72" height="36" patternUnits="userSpaceOnUse"><path d="M0 0L72 36M0 36L72 0" stroke="#28405B" fill="none"/></pattern><linearGradient id="fade"><stop offset=".32" stop-color="#101F32"/><stop offset=".82" stop-color="#101F32" stop-opacity="0"/></linearGradient></defs>
+<rect width="1120" height="336" rx="16" fill="#101F32"/><rect width="1120" height="336" rx="16" fill="url(#grid)"/><rect width="1120" height="336" rx="16" fill="url(#fade)"/>
+<g transform="translate(736 30) scale(4)"><g transform="translate(4 45)"><path fill="#A4CAF8" d="M0 0l28 -14 28 14 -28 14Z"/><path fill="#649EDF" d="M0 0l28 14v7l-28 -14Z"/><path fill="#3665A3" d="M28 14l28 -14v7l-28 14Z"/></g><g transform="translate(4 31)"><path fill="#93F3CF" d="M0 0l28 -14 28 14 -28 14Z"/><path fill="#46C9A5" d="M0 0l28 14v7l-28 -14Z"/><path fill="#238C82" d="M28 14l28 -14v7l-28 14Z"/></g><g transform="translate(4 17)"><path fill="#FFDD91" d="M0 0l28 -14 28 14 -28 14Z"/><path fill="#FFB952" d="M0 0l28 14v7l-28 -14Z"/><path fill="#C87C30" d="M28 14l28 -14v7l-28 14Z"/></g></g>
+<g font-family="Segoe UI,Arial,sans-serif"><text x="50" y="62" font-weight="700" font-size="20" letter-spacing="3" fill="#93F3CF">MINECRAFT 1.12.2</text>
+<text x="46" y="156" font-size="61" font-weight="700" fill="#FAFCFF" letter-spacing="-2">Mod Agent Workflow</text>
+<text x="50" y="211" font-size="29" fill="#D6E5F5">Built for Cleanroom compatibility</text></g>
+<path d="M51 270h72m7 0h38m7 0h18" stroke="#FFBD60" stroke-width="7"/>
+</svg>
