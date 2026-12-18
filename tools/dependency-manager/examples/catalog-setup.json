@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "minecraft": "1.12.2",
+  "decision": "offline-comparison",
+  "actor": "fixture",
+  "stage": "setup",
+  "loader": "cleanroom",
+  "includeAlpha": true,
+  "simulation": true,
+  "roots": [
+    {
+      "key": "toolkit",
+      "reason": "tool"
+    }
+  ],
+  "state": {
+    "cleanroom": {
+      "releases": [
+        {
+          "source": "github",
+          "release": "demo-0.7.22-alpha",
+          "version": "0.7.22-alpha",
+          "published": "2026-12-12T10:00:00Z",
+          "channel": "stable",
+          "minecraft": "1.12.2",
+          "loader": "cleanroom",
+          "side": "both",
+          "files": [
+            {
+              "file": "example-universal",
+              "role": "universal",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            {
+              "file": "example-installer",
+              "role": "installer",
+              "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            {
+              "file": "example-metadata",
+              "role": "metadata",
+              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            }
+          ]
+        }
+      ]
+    },
+    "toolkit": {
+      "pin": {
+        "file": "example-toolkit-1.11.0",
+        "version": "1.11.0",
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "releases": [
+        {
+          "source": "github",
+          "release": "demo-1.13.0",
+          "version": "1.13.0",
+          "published": "2026-12-12T10:00:00Z",
+          "channel": "stable",
+          "minecraft": "1.12.2",
+          "loader": "cleanroom",
+          "side": "both",
+          "files": [
+            {
+              "file": "example-primary",
+              "role": "primary",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ]
+        }
+      ]
+    },
+    "fugue": {
+      "releases": [
+        {
+          "source": "modrinth",
+          "release": "demo-0.25.5",
+          "version": "0.25.5",
+          "published": "2026-12-12T10:00:00Z",
+          "channel": "stable",
+          "minecraft": "1.12.2",
+          "loader": "cleanroom",
+          "side": "both",
+          "files": [
+            {
+              "file": "+Fugue-0.25.5.jar",
+              "role": "primary",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            {
+              "file": "example-dev",
+              "role": "dev",
+              "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            {
+              "file": "example-sources",
+              "role": "sources",
+              "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            }
+          ]
+        }
+      ]
+    },
+    "scalar": {
+      "observed": "1.0.0",
+      "releases": [
+        {
+          "source": "curseforge",
+          "release": "demo-1.0.1",
+          "version": "1.0.1",
+          "published": "2026-12-12T10:00:00Z",
+          "channel": "stable",
+          "minecraft": "1.12.2",
+          "loader": "cleanroom",
+          "side": "both",
+          "files": [
+            {
+              "file": "example-primary",
+              "role": "primary",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

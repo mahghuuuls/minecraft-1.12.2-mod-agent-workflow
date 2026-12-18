@@ -139,6 +139,8 @@ Keep this proportionate. It is a targeted check of the obvious places, not a sur
 
 ## Library Evaluation
 
+Run the [mod catalog research check](../procedures/mod-catalog.md#choose-the-scope) for gameplay dependencies and link the dated findings in the feasibility report.
+
 For each relevant library, investigate:
 
 - Purpose and relevant capabilities

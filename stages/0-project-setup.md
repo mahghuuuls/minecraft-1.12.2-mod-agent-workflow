@@ -285,6 +285,8 @@ Before choosing the development template, resolve [Test Instance](../guidelines/
 
 For fresh setup recommend `test_runtime_route=isolated`. Leave the shared instance fields empty. Use the [read-only settings check](../setup/manual-workspace-setup.md#packaged-test-settings) to check proposed properties. It cannot approve access or infer decisions from a document. Record the runtime, baseline, launch owner, controls and evidence location in the setup artifact. Save reusable decisions only at the authorized scope.
 
+Apply the [mod catalog setup check](../procedures/mod-catalog.md#choose-the-scope) to the proposed route and include its findings in the same setup decision.
+
 For an isolated runtime choose how to prepare dependencies. Offer these options together with the runtime decision. The properties describe the selection. The agent translates the approved choice into procedure and CLI inputs.
 
 | dependency_manager | Preparation | dependency_cache_root |

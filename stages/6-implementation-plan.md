@@ -462,6 +462,8 @@ Any other implementation issue is Done only when:
 
 ## Verification Environment Plan
 
+Apply the [mod catalog planning check](../procedures/mod-catalog.md#choose-the-scope) before relying on the selected test inputs. Link the relevant findings to the checks they affect.
+
 Use these evidence tiers consistently:
 
 1. **Automated or static:** compilation, unit tests, static inspection, or artifact inspection.

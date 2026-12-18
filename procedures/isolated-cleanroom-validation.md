@@ -20,6 +20,8 @@ The same tool prepares an isolated standard Forge profile (`"loader": "forge"`, 
 
 The direct importer needs complete local inputs. It does not install Java or download a runtime. Check availability at setup and each pin change. Report gaps, sources, file sizes when known and installation steps in that same decision. Arrange authorized provisioning or an approved fallback. Establish the route with a bounded world join, even when version and help commands work.
 
+Apply the [packaged catalog check](mod-catalog.md#packaged-checks) before preparing or reusing either isolated profile. Include the provider comparison in the session evidence.
+
 ## Managed Inputs
 
 Use this section for a selected local or shared manager. With the manager off, continue to [Preparation](#preparation) with a complete explicit runtime profile. Never bypass a failed gate by running its directory directly.

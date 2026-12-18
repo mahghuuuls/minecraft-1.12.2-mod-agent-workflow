@@ -47,6 +47,8 @@ I have an owner-defaults.md and I am providing it here.
 
 For packaged checks the agent can prepare a private Cleanroom installation in each project. No test modpack is required. Keep using your own runtime inputs or opt into the [dependency manager](tools/dependency-manager/README.md) to reuse verified public files across projects. You can still choose a [shared launcher instance](guidelines/project-defaults.md#test-instance) or test a specific pack.
 
+The agent checks relevant releases as you plan and test your mod. Ask for a [full catalog audit](procedures/mod-catalog.md) to see all reviewed projects, including any that still need an official page check. The report leaves your selected versions in place.
+
 The optional Agent Diagnostics Toolkit helps automate runtime tests. Once the approved client or server is running, the agent can open a test world or join the development server, run repeatable scenarios, and collect structured evidence from the game log. It can also handle respawns, reconnects, and shutdown. Save your Toolkit preference in `owner-defaults.md` for future projects. [Agent Diagnostics Toolkit](https://github.com/mahghuuuls/agent-test-toolkit)
 
 ### Option 2: Existing Mod New to This Workflow

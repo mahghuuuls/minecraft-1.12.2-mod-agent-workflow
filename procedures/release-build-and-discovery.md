@@ -27,6 +27,8 @@ Use this procedure at step 21 of `stages/8-release-presentation.md`, after the r
 
 ## Discovery Evidence From Packaged Gameplay
 
+Apply the [packaged catalog check](mod-catalog.md#packaged-checks) to the release target before deciding whether earlier discovery evidence qualifies for reuse.
+
 When the expected release identity and in-mod logo or approved deferral are known, use the last planned packaged gameplay launch in the agent-managed test instance to capture discovery evidence when practical. Use that same launch for the Mods list card and gameplay. Record:
 
 - The SHA-256 of the staged JAR that actually ran and the launch log that ties the JAR to the discovered mod ID and version.

@@ -97,6 +97,7 @@ CleanroomTestBench may serve as an input source, a named compatibility profile, 
 
 When Project Setup selects a shared launcher instance, apply the following baseline, borrowing and reset rules.
 
+- Apply the [packaged catalog check](../procedures/mod-catalog.md#packaged-checks) to the shared baseline before borrowing the instance.
 - Use the owner's designated test instance. If the owner explicitly chooses a new shared installation, agree on its baseline together. [CleanroomTestBench](https://www.curseforge.com/minecraft/modpacks/cleanroomtestbench) is one optional pack.
 - Project Setup records the launcher, the instance name and path, the template and its version, and the template mod list (the `mods` folder as created, file names and sizes). That list is the reset baseline. It also records the version the instance's runtime reports for `mixinbooter` when a log that entered a world exists (Mixins below). One instance serves every mod the owner develops; `owner-defaults.md` carries it to the next project.
 - The agent may add and remove mods, change configuration, and create, reset, or delete worlds there. It records every change in the campaign results, and it resets the instance to the baseline at the end of every campaign and before a release check: the `mods` folder matches the recorded list, configuration files it changed are restored, and configuration files added mods generated are removed. The lock-note rules under Shared Machine apply, because another project may be using the same instance.

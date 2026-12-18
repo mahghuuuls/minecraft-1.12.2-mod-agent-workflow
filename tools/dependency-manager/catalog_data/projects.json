@@ -1,0 +1,439 @@
+{
+  "schema": 1,
+  "minecraft": "1.12.2",
+  "entries": [
+    {
+      "key": "toolkit",
+      "name": "Agent Test Toolkit",
+      "role": "recipe",
+      "sources": {
+        "curseforge": 1643535,
+        "slug": "agent-diagnostics-toolkit",
+        "github": "mahghuuuls/agent-test-toolkit"
+      },
+      "provides": [
+        "agenttesttoolkit"
+      ],
+      "aliases": [
+        "agent-diagnostics-toolkit"
+      ],
+      "side": "both",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "both"
+    },
+    {
+      "key": "alfheim-lighting-engine",
+      "name": "Alfheim Lighting Engine",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 910715,
+        "slug": "alfheim-lighting-engine"
+      },
+      "provides": [
+        "alfheim"
+      ],
+      "plugin": "dev.redstudio.alfheim.asm.AlfheimPlugin",
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "chibi",
+      "name": "Chibi",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 460609,
+        "slug": "chibi"
+      },
+      "provides": [
+        "loliasm"
+      ],
+      "plugin": "zone.rong.loliasm.core.LoliLoadingPlugin",
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "cleanroom-relauncher",
+      "name": "Cleanroom Relauncher",
+      "role": "launcher",
+      "sources": {
+        "curseforge": 1214490,
+        "slug": "cleanroom-relauncher"
+      },
+      "provides": [
+        "cleanroom-relauncher"
+      ],
+      "plugin": "com.cleanroommc.relauncher.RelauncherEntryPoint",
+      "side": "client",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "configanytime",
+      "name": "ConfigAnytime",
+      "role": "provider",
+      "sources": {
+        "curseforge": 870276,
+        "slug": "configanytime"
+      },
+      "provides": [
+        "configanytime"
+      ],
+      "plugin": "com.cleanroommc.configanytime.ConfigAnytimePlugin",
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "crash-assistant",
+      "name": "Crash Assistant",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 1154099,
+        "slug": "crash-assistant"
+      },
+      "provides": [
+        "crash_assistant"
+      ],
+      "plugin": "dev.kostromdan.mods.crash_assistant.forge_coremod.CrashAssistantEntrypoint",
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "default-options",
+      "name": "Default Options",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 232131,
+        "slug": "default-options"
+      },
+      "provides": [
+        "defaultoptions"
+      ],
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "fixeroo",
+      "name": "Fixeroo",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 633806,
+        "slug": "xp-orb-clump"
+      },
+      "provides": [
+        "xporbclump"
+      ],
+      "plugin": "surreal.fixeroo.core.FixerooPlugin",
+      "aliases": [
+        "xp-orb-clump"
+      ],
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "flare",
+      "name": "Flare (Spark for 1.12.2)",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 692142,
+        "slug": "flare"
+      },
+      "provides": [],
+      "plugin": "com.cleanroommc.flare.core.FlarePlugin",
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "fugue",
+      "name": "Fugue",
+      "role": "recipe",
+      "sources": {
+        "curseforge": 1005815,
+        "slug": "fugue",
+        "modrinth": "vylTACsh"
+      },
+      "provides": [
+        "fugue"
+      ],
+      "plugin": "com.cleanroommc.fugue.common.FugueLoadingPlugin",
+      "side": "both",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "cleanroom"
+    },
+    {
+      "key": "gnetum",
+      "name": "Gnetum",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 1220460,
+        "slug": "gnetum"
+      },
+      "provides": [
+        "gnetum"
+      ],
+      "plugin": "me.decce.gnetum.GnetumPlugin",
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "had-enough-items",
+      "name": "Had Enough Items",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 557549,
+        "slug": "had-enough-items"
+      },
+      "provides": [
+        "jei"
+      ],
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "hwyla",
+      "name": "Hwyla",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 253449,
+        "slug": "hwyla"
+      },
+      "provides": [
+        "waila"
+      ],
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "jei-area-fixer",
+      "name": "JEI Area Fixer",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 1085598,
+        "slug": "jei-area-fixer"
+      },
+      "provides": [
+        "jei_area_fixer"
+      ],
+      "plugin": "zzzank.mod.jei_area_fixer.mixin.JEIAreaFixerEarlyMixin",
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "keyboard-wizard",
+      "name": "Keyboard Wizard",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 262366,
+        "slug": "keyboard-wizard"
+      },
+      "provides": [
+        "keywizard"
+      ],
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "mixinbooter",
+      "name": "MixinBooter",
+      "role": "provider",
+      "sources": {
+        "curseforge": 419286,
+        "slug": "mixin-booter"
+      },
+      "provides": [
+        "mixinbooter"
+      ],
+      "plugin": "zone.rong.mixinbooter.MixinBooterPlugin",
+      "aliases": [
+        "mixin-booter"
+      ],
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "mouse-tweaks-unofficial",
+      "name": "Mouse Tweaks Unofficial",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 461660,
+        "slug": "mouse-tweaks-unofficial"
+      },
+      "provides": [
+        "mousetweaks"
+      ],
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "optinotfine",
+      "name": "OptiNotFine",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 1409147,
+        "slug": "optinotfine"
+      },
+      "provides": [
+        "optinotfine"
+      ],
+      "plugin": "dev.redstudio.optinotfine.asm.OptiNotFinePlugin",
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "reach-fix",
+      "name": "Reach Fix",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 556777,
+        "slug": "reach-fix"
+      },
+      "provides": [
+        "reachfix"
+      ],
+      "plugin": "meldexun.reachfix.asm.ReachFixPlugin",
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "redcore",
+      "name": "Red Core",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 873867,
+        "slug": "red-core"
+      },
+      "provides": [
+        "redcore"
+      ],
+      "plugin": "dev.redstudio.redcore.asm.RedCorePlugin",
+      "aliases": [
+        "red-core"
+      ],
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "scalar",
+      "name": "Scalar Legacy",
+      "role": "recipe",
+      "sources": {
+        "curseforge": 1235372,
+        "slug": "scalar-legacy"
+      },
+      "provides": [
+        "scalar"
+      ],
+      "plugin": "com.cleanroommc.scalar.ScalarLoadingPlugin",
+      "aliases": [
+        "scalar-legacy"
+      ],
+      "side": "both",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "cleanroom"
+    },
+    {
+      "key": "stellarcore",
+      "name": "StellarCore",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 1064321,
+        "slug": "stellarcore"
+      },
+      "provides": [
+        "stellar_core"
+      ],
+      "plugin": "github.kasuminova.stellarcore.mixin.StellarCoreEarlyMixinLoader",
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "tellme",
+      "name": "TellMe",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 225781,
+        "slug": "tellme"
+      },
+      "provides": [
+        "tellme"
+      ],
+      "side": "unknown",
+      "artifact": "review",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "universal-tweaks",
+      "name": "Universal Tweaks",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 705000,
+        "slug": "universal-tweaks"
+      },
+      "provides": [
+        "universaltweaks"
+      ],
+      "plugin": "mod.acgaming.universaltweaks.core.UTLoadingPlugin",
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    },
+    {
+      "key": "vintagefix",
+      "name": "VintageFix",
+      "role": "fixture",
+      "sources": {
+        "curseforge": 871198,
+        "slug": "vintagefix"
+      },
+      "provides": [
+        "vintagefix"
+      ],
+      "plugin": "org.embeddedt.vintagefix.core.VintageFixCore",
+      "side": "unknown",
+      "artifact": "primary",
+      "channel": "stable",
+      "loader": "unknown"
+    }
+  ]
+}

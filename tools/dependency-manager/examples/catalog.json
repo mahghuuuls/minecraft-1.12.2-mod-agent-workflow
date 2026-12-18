@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "minecraft": "1.12.2",
+  "decision": "demo",
+  "actor": "fixture",
+  "stage": "planning",
+  "roots": [
+    {
+      "key": "toolkit",
+      "reason": "tool"
+    },
+    {
+      "key": "gnetum",
+      "reason": "fixture"
+    }
+  ],
+  "state": {
+    "toolkit": {
+      "pin": {
+        "version": "1.11.0",
+        "file": "example-toolkit",
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "installed": "1.10.0",
+      "installedAt": "2026-11-05T00:00:00Z",
+      "observedAt": "2026-11-07T00:00:00Z",
+      "observed": "1.10",
+      "previous": {
+        "source": "github",
+        "published": "2026-11-30T00:00:00Z",
+        "version": "1.13.0",
+        "release": "example-release",
+        "file": "example-asset",
+        "checked": "2026-12-01T12:00:00Z"
+      }
+    },
+    "gnetum": {
+      "previous": {
+        "source": "curseforge",
+        "version": "1.4.3",
+        "release": "example-release",
+        "file": "example-file",
+        "checked": "2026-12-01T12:00:00Z"
+      },
+      "failedAt": "2026-12-02T00:00:00Z",
+      "failure": "unavailable"
+    }
+  }
+}

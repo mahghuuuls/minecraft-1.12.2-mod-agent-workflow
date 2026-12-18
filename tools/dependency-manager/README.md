@@ -1,5 +1,7 @@
 # Dependency manager for Minecraft 1.12.2
 
+For release discovery or a requested inventory audit, follow the [mod catalog procedure](../../procedures/mod-catalog.md) and [command guide](CATALOG.md).
+
 Use the manager for [opt-in preparation](../../stages/0-project-setup.md#test-instance) on Windows x64 with CPython 3.11 or later. It checks local inventories, stores verified inputs and prepares isolated profiles. A real `run` can start Java. Use the [managed procedure](../../procedures/isolated-cleanroom-validation.md#managed-inputs) for authorized sessions.
 
 The workflow agent supplies reviewed requests, controller policies and local paths. The CLI does not read owner defaults or properties, search launcher instances or assemble an installation from a mod name. Start with the offline example below. The second command runs synthetic tests in disposable directories.
