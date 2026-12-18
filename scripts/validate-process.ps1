@@ -85,6 +85,10 @@ $requiredPaths = @(
     'tools/evidence-pack/evidence-pack.ps1',
     'tools/evidence-pack/README.md',
     'tools/evidence-pack/tests/run-tests.ps1',
+    'tools/publication-preview/build.py',
+    'tools/publication-preview/preview.html',
+    'tools/publication-preview/test_preview.py',
+    'tools/publication-preview/README.md',
     'tools/host-run/host-run.cmd',
     'tools/host-run/host-run.ps1',
     'tools/host-run/README.md',
@@ -118,6 +122,7 @@ $templateOwners = [ordered]@{
     'setup/artifact-templates/project-initialization.md' = 'setup/initialize-project.md'
     'setup/artifact-templates/implementation-plan.md' = 'stages/6-implementation-plan.md'
     'setup/artifact-templates/release-presentation.md' = 'stages/8-release-presentation.md'
+    'setup/artifact-templates/screenshot-scenario.md' = 'stages/8-release-presentation.md'
     'setup/artifact-templates/release-handoff.md' = 'stages/8-release-presentation.md'
     'setup/artifact-templates/project-baseline.md' = 'workflows/initial-development.md'
     'setup/artifact-templates/change-intake.md' = 'workflows/change-cycle.md'
@@ -155,7 +160,8 @@ $requiredTemplateHeadings = [ordered]@{
     'setup/artifact-templates/project-initialization.md' = @('Project Identity Freeze', 'Template Source', 'Final Repository', 'Owner-Side Git Access Check', 'Development Diagnostic Tooling')
     'setup/artifact-templates/implementation-plan.md' = @('Implementation Strategy', 'Vertical Slice Overview', 'Issue Summary', 'Verification Strategy', 'Agent Diagnostics Toolkit Plan', 'Verification Environment Plan', 'Manual Validation Decisions', 'Owner-Assisted Validation Campaigns', 'Definition Of Done', 'Manual Observability', 'Complexity Management', 'Existing-Code Design Fit', 'Defect Regression Protection')
     'setup/artifact-templates/release-handoff.md' = @('Release Identity', 'Source Revision And Repository State', 'Artifact', 'Checks Performed', 'Owner-Managed Publication Steps', 'Owner Approvals')
-    'setup/artifact-templates/release-presentation.md' = @('Public Copy Preferences', 'README', 'Mod Page Or Distribution-Page Copy', 'Repository CHANGELOG.md', 'Distribution-Platform Release Changelog', 'Release Handoff', 'Development Diagnostics Feedback', 'Owner Approvals')
+    'setup/artifact-templates/release-presentation.md' = @('Public Copy Preferences', 'README', 'Mod Page Or Distribution-Page Copy', 'Interactive Publication Preview', 'Repository CHANGELOG.md', 'Distribution-Platform Release Changelog', 'Screenshot Path', 'Release Handoff', 'Development Diagnostics Feedback', 'Owner Approvals')
+    'setup/artifact-templates/screenshot-scenario.md' = @('Scene Identity', 'Inputs', 'Recreate the Scene', 'Capture and Check', 'Reset and Replay')
     'setup/artifact-templates/project-baseline.md' = @('Baseline Identity', 'Supported Environment', 'Canonical Documents', 'Build And Verification', 'Known Limitations', 'Approval')
 }
 

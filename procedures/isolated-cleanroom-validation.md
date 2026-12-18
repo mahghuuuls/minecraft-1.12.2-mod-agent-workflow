@@ -32,6 +32,8 @@ Use this section for a selected local or shared manager. With the manager off, c
 4. Use [offline provisioning](../tools/dependency-manager/README.md#offline-provisioning) for the loader base or replay its inventory with local bindings. Review the binding and final plan including project JAR, bundles and fixtures. Approve the exact profile lock diff under the applicable project authority. Keep the previous revision. Follow [managed preparation](../tools/dependency-manager/README.md#offline-preparation) for a fresh name, then check the installed files and effective controls below.
 5. Use the manager's [verify, refresh and run commands](../tools/dependency-manager/README.md#managed-verification-sessions-and-refresh) for all managed operations. The existing supervisor owns children, locks and shutdown. A change in authority, stale receipt or drift requires investigation and an eligible preparation. Keep failed runs separate. If the manager cannot support a check, return to setup for an approved alternative using separate verified inputs.
 
+For a managed test of an intentionally rejected command, plan an [expected command refusal](../tools/dependency-manager/README.md#expected-command-refusals) and identify any separate observation needed to establish its gameplay effect.
+
 For review, retain the private request, source decisions, lock digest, provision inventory, preparation receipt, active controls, build and tool hashes, elapsed time, transfer and staging counts, manager run record and supervisor evidence. Compare actual providers, join, assertions, images and shutdown independently. Record unverified criteria and any fallback in the issue. Follow [dependency cleanup](cleanup-validation-workspace.md#dependency-records).
 
 ### Private staging
@@ -77,3 +79,5 @@ Require graceful quits/stops for ordinary completion. The supervisor's Windows j
 Read the recorded shutdown outcomes and inspect any missing final result. A stale ownership lock is evidence of an interrupted session, not permission to start another over it. Confirm the recorded runtime processes have ended using identity rather than PID alone, retain the evidence, then remove only that runtime's stale lock if recovery is authorized. Never blanket-delete a shared or reference directory.
 
 Record the runtime profile and evidence in the issue/campaign result. Preserve worlds and logs until evidence retention is settled. The shared CleanroomTestBench reset procedure does not apply to an isolated directory that never borrowed that instance. Report a failed or incomplete automated check as such; do not convert it into a passing check or a waiver.
+
+Route stopped installations through [Retiring completed runtimes](cleanup-validation-workspace.md#retiring-completed-runtimes) at the owning evidence checkpoint, including release discovery and screenshot sessions.

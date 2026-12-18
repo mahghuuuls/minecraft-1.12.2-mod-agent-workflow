@@ -334,6 +334,7 @@ Before capture:
 
 - Run the issue's required build, tests, runtime checks, and artifact generation. The packager does not run or interpret them.
 - Inspect the specification's exact source repository, output directory, JUnit groups, retained files, destinations, and source-cleanliness policy.
+- For isolated sessions, follow the [capture and retirement procedure](../procedures/cleanup-validation-workspace.md#retiring-completed-runtimes) when writing the first specification and after verification.
 - Keep the output outside the mod repository and use a new checkpoint directory. Never overwrite an earlier pack.
 - Capture a campaign pack directly into `workspace/validation/campaigns/<campaign>/` (the folder that holds `manifest.json`), and a pack that supersedes it into a sibling such as `workspace/validation/campaigns/<campaign>-2/`. `scripts/validate-workspace.ps1` resolves the folder an issue names one level under `campaigns/`; a nested checkpoint folder like the per-issue example in the tool's README is not found there and reports every issue of the campaign as missing its pack.
 - Use `requireClean: false` only when the approved checkpoint intentionally captures dirty pre-commit state; the manifest must remain truthful about that state.
@@ -462,7 +463,7 @@ The pre-campaign validation checkpoint described above is a separate reproducibi
 Before creating a commit, or requesting permission when the owner chose an ask policy:
 
 - Inspect the active mod repository status, and confirm with `git status --ignored` or `git check-ignore` that no file the change created is ignored.
-- Before the issue's runtimes are retired, copy every session of the issue that its evidence pack does not hold, failed setup runs included, to the issue's staging folder. Then retire its stopped runtimes under `procedures/cleanup-validation-workspace.md#retiring-completed-runtimes`.
+- Account for each stopped installation under [Retiring completed runtimes](../procedures/cleanup-validation-workspace.md#retiring-completed-runtimes), including any group retained for later checks.
 - Summarize the completed code change in repository terms.
 - Summarize verification evidence and remaining limitations.
 - Confirm that no unrelated files are included.

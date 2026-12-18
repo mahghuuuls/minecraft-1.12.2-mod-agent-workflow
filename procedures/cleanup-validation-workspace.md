@@ -22,6 +22,10 @@ In the current workflow or cycle ledger entry, use a bullet such as `- Validatio
 
 ### Retiring completed runtimes
 
+At the first evidence capture for a stopped installation with sessions, list it in [`runtimeInstallations`](../tools/evidence-pack/README.md#capture-stopped-installations). Check the last run against the plan and session records, including failed starts. Keep the selected gameplay evidence and replay inputs outside the installation as well. A supervisor record alone cannot restore a world, prove a visual observation or preserve an external dependency. For a previously retired group, reference its verified pack and retirement log instead of trying to capture the missing directory again.
+
+After verification, check whether the group can be retired now. Apply the same review between groups and after release or artwork sessions. If a later session adds evidence, preserve the original pack and capture the updated set before retirement. A capture or verification error leaves the installation in place.
+
 Retiring a stopped disposable installation under `workspace/runtime/` is the agent's own housekeeping, not an owner decision. Do not ask the owner to approve it, and do not offer a standing authorization for it.
 
 Retire a stopped installation the agent prepared for this project once its evidence and replay inputs are copied and the owning evidence pack verifies, or earlier when no later step needs it. Log each removal under `workspace/validation/cleanup/` with the path, the reason and where its evidence is kept, and verify the owning pack again afterwards. Keep disk use low during a campaign: retire each group before preparing the next incompatible one when possible, and reuse a compatible project-owned installation while the campaign still depends on it.

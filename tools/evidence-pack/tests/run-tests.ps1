@@ -110,7 +110,7 @@ try {
     $manifestPath = Join-Path $outputDirectory 'manifest.json'
     $manifest = [IO.File]::ReadAllText($manifestPath) | ConvertFrom-Json
     Assert-Equal $manifest.checkpoint 'fixture-final' 'Checkpoint identity is wrong.'
-    Assert-Equal $manifest.toolVersion '1.2.0' 'Tool version is wrong.'
+    Assert-Equal $manifest.toolVersion '1.3.0' 'Tool version is wrong.'
     Assert-Equal (@($manifest.runtimeSources)).Count 0 'A specification without runtimeSources recorded phantom runtime sources.'
     Assert-Equal $manifest.source.worktreeClean $true 'Clean fixture was recorded as dirty.'
     Assert-Equal $manifest.source.commit.Length 40 'Captured commit is not a complete SHA-1 object ID.'
@@ -198,6 +198,54 @@ try {
     try { & $Tool capture -Spec $insideSpecPath 2>$null | Out-Null }
     catch { $insideRejected = $_.Exception.Message -like '*must be outside the source repository*' }
     Assert-Equal $insideRejected $true 'Output inside the source repository was not rejected.'
+
+    $installSpec = ($specification | ConvertTo-Json -Depth 8) | ConvertFrom-Json
+    $installSpec.outputDirectory = 'evidence/auto'
+    $installSpec | Add-Member -NotePropertyName runtimeInstallations -NotePropertyValue @('run-a', 'run-b')
+    $autoSpec = Join-Path $TestDirectory 'auto.json'
+    foreach ($name in @('run-a', 'run-b')) {
+        $root = Join-Path $TestDirectory "workspace/runtime/$name"
+        Write-Utf8 (Join-Path $root 'runtime.json') (@{schema=1; minecraft='1.12.2'; root=$root} | ConvertTo-Json)
+        Write-Utf8 (Join-Path $root 'profile.json') '{}'
+        Write-Utf8 (Join-Path $root 'evidence/failed/result.json') '{"status":"failed"}'
+        Write-Utf8 (Join-Path $root 'evidence/retry/client/console.log') $name
+        Write-Utf8 (Join-Path $root 'client/saves/test/level.dat') 'private'
+    }
+    Write-Utf8 $autoSpec ($installSpec | ConvertTo-Json -Depth 8)
+    & $Tool capture -Spec $autoSpec | Out-Null
+    $autoPack = Join-Path $TestDirectory 'evidence/auto'
+    & $Tool verify -Manifest (Join-Path $autoPack 'manifest.json') | Out-Null
+    foreach ($name in @('run-a', 'run-b')) {
+        $prefix = Join-Path $autoPack "runtime/$name"
+        Assert-Equal @(Get-ChildItem $prefix -Recurse -File).Count 4 'Unexpected runtime capture scope.'
+        Assert-Equal ([IO.File]::ReadAllText((Join-Path $prefix 'evidence/retry/client/console.log'))) $name 'Mixed installations.'
+        Assert-Equal (Test-Path (Join-Path $prefix 'evidence/failed/result.json')) $true 'Missing failed attempt.'
+    }
+    $installSpec.outputDirectory = 'evidence/rejected'
+    function Assert-InstallRejected {
+        param([string]$Reason)
+        Write-Utf8 $autoSpec ($installSpec | ConvertTo-Json -Depth 8)
+        $refused = $false
+        try { & $Tool capture -Spec $autoSpec | Out-Null }
+        catch { $refused = $_.Exception.Message -like "*$Reason*" }
+        Assert-Equal $refused $true "Expected refusal containing $Reason."
+        Assert-Equal (Test-Path (Join-Path $TestDirectory 'evidence/rejected')) $false 'Published incomplete pack.'
+    }
+    foreach ($marker in @('active.lock', 'preparing.json')) {
+        $markerPath = Join-Path $root $marker
+        Write-Utf8 $markerPath '{}'
+        Assert-InstallRejected $marker
+        [IO.File]::Delete($markerPath)
+    }
+    $installSpec.runtimeInstallations = @('../run-b')
+    Assert-InstallRejected 'Invalid or repeated'
+    $installSpec.runtimeInstallations = @('run-b','run-b')
+    Assert-InstallRejected 'Invalid or repeated'
+    $installSpec.runtimeInstallations = @('run-b')
+    $installSpec.files[1].destination = 'runtime/run-b/runtime.json'
+    Assert-InstallRejected 'More than one retained file'
+    Write-Utf8 (Join-Path $root 'runtime.json') (@{schema=1; minecraft='1.12.2'; root=$repository} | ConvertTo-Json)
+    Assert-InstallRejected 'Runtime identity mismatch'
 
     $runtimeSpecification = ($specification | ConvertTo-Json -Depth 8) | ConvertFrom-Json
     $runtimeSpecification.checkpoint = 'fixture-runtime'

@@ -126,6 +126,30 @@ class Managed(Fixture):
         self.assertTrue(summary['joined'])
         self.assertFalse(summary['verifiedCriteria'])
 
+    def test_refusal_then_positive_check_and_shutdown(self):
+        self.setup()
+        steps = [dict(action='start',side='client',timeout=6),
+                 dict(action='request',side='client',channel='client-inbox',text='open Trial',timeout=5),
+                 dict(action='request',side='client',text='run denied',expect='failed',reason='bundleFailed',timeout=5),
+                 dict(action='request',side='client',text='run smoke',timeout=5)]
+        denial = dict(step=2,refusal=dict(command='example award',detail='Action disabled.'))
+        smoke = dict(step=3,assertion=0,predicate='player.health',expected='20.00')
+        plan = dict(schema=1,timeoutSeconds=30,stopSeconds=4,steps=steps)
+        for mode,code in [('deny',0),('unknown',4),('ok',4)]:
+            with self.subTest(mode=mode):
+                Children.mode = mode
+                result = self.action('run',code,runId=uuid.uuid4().hex,plan=plan,
+                                     criteria=dict(denial=denial,smoke=smoke))
+                summary = result['outcome']
+                self.assertFalse(summary['verifiedCriteria'])
+                if mode=='deny':
+                    self.assertTrue(summary['shutdown'])
+                    self.assertFalse(summary['assertionFailed'])
+                    self.assertEqual({'denial':'passed','smoke':'passed'},summary['criteria'])
+                else:
+                    self.assertNotEqual('passed',summary['criteria']['denial'])
+                self.action(code=code,runId=result['runId'],runDigest=result['runDigest'])
+
     def test_denied_launch_and_unmanaged_result(self):
         self.setup(authorize=False)
         self.launch(code=4)

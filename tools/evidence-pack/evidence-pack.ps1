@@ -134,7 +134,7 @@ function Get-GitObjectId {
 function Get-FileIdentity {
     param([string]$Path)
 
-    $item = Get-Item -LiteralPath $Path
+    $item = Get-Item -LiteralPath $Path -Force
     return [ordered]@{
         bytes = [int64]$item.Length
         sha256 = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToUpperInvariant()
@@ -373,6 +373,56 @@ function Remove-TemporaryPack {
     [IO.Directory]::Delete($resolvedTemporary, $true)
 }
 
+function Get-RuntimeRecords {
+    param([string]$BaseDirectory, [string]$Name)
+
+    # Check every directory before descending. A junction must never expand the selection.
+    $root = $BaseDirectory
+    foreach ($part in @('workspace', 'runtime', $Name)) {
+        $root = Join-Path $root $part
+        $item = Get-Item -LiteralPath $root -Force
+        if (-not $item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Expected a plain runtime directory: $root"
+        }
+    }
+    foreach ($marker in @('active.lock', 'preparing.json')) {
+        if (Test-Path -LiteralPath (Join-Path $root $marker)) { throw "Runtime '$Name' has $marker." }
+    }
+    foreach ($record in @('runtime.json', 'profile.json', 'evidence')) {
+        $item = Get-Item -LiteralPath (Join-Path $root $record) -Force
+        if ($item.PSIsContainer -ne ($record -eq 'evidence') -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Invalid or linked runtime record: $($item.FullName)"
+        }
+    }
+    $metadata = [IO.File]::ReadAllText((Join-Path $root 'runtime.json')) | ConvertFrom-Json
+    if ($metadata.schema -ne 1 -or $metadata.minecraft -ne '1.12.2' -or
+        -not [IO.Path]::IsPathRooted($metadata.root) -or [IO.Path]::GetFullPath($metadata.root) -ne $root) {
+        throw "Runtime identity mismatch for '$Name'."
+    }
+    $paths = [System.Collections.Generic.List[string]]::new()
+    $paths.Add('runtime.json')
+    $paths.Add('profile.json')
+    $pending = [System.Collections.Generic.Stack[string]]::new()
+    $pending.Push((Join-Path $root 'evidence'))
+    while ($pending.Count) {
+        foreach ($entry in Get-ChildItem -LiteralPath ($pending.Pop()) -Force) {
+            if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                throw "Linked runtime evidence: $($entry.FullName)"
+            }
+            if ($entry.PSIsContainer) { $pending.Push($entry.FullName) }
+            else { $paths.Add((Convert-ToPortablePath $entry.FullName.Substring($root.Length + 1))) }
+        }
+    }
+    if ($paths.Count -eq 2) { throw "No session evidence for '$Name'." }
+    foreach ($relative in ($paths | Sort-Object)) {
+        [pscustomobject]@{
+            path = "workspace/runtime/$Name/$relative"
+            destination = "runtime/$Name/$relative"
+            role = 'runtime-record'
+        }
+    }
+}
+
 function Invoke-Capture {
     param([string]$SpecPath)
 
@@ -430,6 +480,24 @@ function Invoke-Capture {
         })
     }
 
+    $installations = $specification.PSObject.Properties['runtimeInstallations']
+    $records = @()
+    if ($null -ne $installations) {
+        if ($installations.Value -isnot [array] -or $installations.Value.Count -eq 0) {
+            throw 'runtimeInstallations must be a nonempty array of installation names.'
+        }
+        if (Test-PathInside $outputDirectory (Join-Path $baseDirectory 'workspace/runtime')) {
+            throw 'Keep the pack outside workspace/runtime.'
+        }
+        $selected = [System.Collections.Generic.HashSet[string]]::new()
+        $records = @(foreach ($name in $installations.Value) {
+            if ($name -isnot [string] -or $name -cnotmatch '\A[a-z0-9][a-z0-9-]{0,47}\z' -or -not $selected.Add($name)) {
+                throw "Invalid or repeated runtime installation name: '$name'."
+            }
+            Get-RuntimeRecords $baseDirectory $name
+        })
+    }
+
     $outputParent = [IO.Path]::GetDirectoryName($outputDirectory)
     if (-not [IO.Directory]::Exists($outputParent)) { [IO.Directory]::CreateDirectory($outputParent) | Out-Null }
     $temporaryDirectory = "$outputDirectory.tmp-$([Guid]::NewGuid().ToString('N'))"
@@ -482,7 +550,7 @@ function Invoke-Capture {
             })
         }
 
-        foreach ($file in @(Get-OptionalProperty $specification 'files' @())) {
+        foreach ($file in ($records + @(Get-OptionalProperty $specification 'files' @()))) {
             $sourceValue = [string](Get-OptionalProperty $file 'path' '')
             $destination = [string](Get-OptionalProperty $file 'destination' '')
             $role = [string](Get-OptionalProperty $file 'role' 'retained-file')
@@ -528,7 +596,7 @@ function Invoke-Capture {
 
         $manifestObject = [ordered]@{
             schemaVersion = 1
-            toolVersion = '1.2.0'
+            toolVersion = '1.3.0'
             checkpoint = $checkpoint
             capturedAtUtc = $capturedAt
             source = $source
@@ -541,6 +609,22 @@ function Invoke-Capture {
         Write-Utf8File $manifestPath (($manifestObject | ConvertTo-Json -Depth 12) + "`r`n")
         $manifestHash = (Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash.ToUpperInvariant()
         Write-Utf8File (Join-Path $temporaryDirectory 'manifest.sha256') "$manifestHash  manifest.json`r`n"
+
+        if ($records.Count) {
+            # Recheck the live inventory against the verified copy before publishing the pack.
+            Invoke-Verify $manifestPath | Out-Null
+            $expected = @{}
+            foreach ($entry in $manifestFiles) { $expected[$entry.retainedPath] = $entry.sha256 }
+            $current = @(foreach ($name in $installations.Value) { Get-RuntimeRecords $baseDirectory $name })
+            if ($current.Count -ne $records.Count) { throw 'Runtime evidence changed during capture.' }
+            for ($i = 0; $i -lt $records.Count; $i++) {
+                $record = $current[$i]
+                if ($record.path -cne $records[$i].path -or
+                    (Get-FileIdentity (Join-Path $baseDirectory $record.path)).sha256 -ne $expected[$record.destination]) {
+                    throw "Runtime evidence changed during capture: $($record.path)"
+                }
+            }
+        }
 
         # The move into place has failed once on the first attempt with an access-denied exception (another
         # process still had a handle on a just-written file); retry briefly before giving up.
@@ -617,7 +701,7 @@ function Invoke-Verify {
         if (-not $expectedPaths.Add((Convert-ToPortablePath $retainedPath))) { throw "Manifest repeats retained path '$retainedPath'." }
     }
 
-    $actualPaths = @(Get-ChildItem -LiteralPath $loaded.Root -Recurse -File | ForEach-Object {
+    $actualPaths = @(Get-ChildItem -LiteralPath $loaded.Root -Recurse -File -Force | ForEach-Object {
         $prefix = $loaded.Root.TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
         Convert-ToPortablePath $_.FullName.Substring($prefix.Length)
     })

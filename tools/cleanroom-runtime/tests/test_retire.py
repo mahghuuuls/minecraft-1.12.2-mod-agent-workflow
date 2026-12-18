@@ -112,6 +112,46 @@ class RetireTests(unittest.TestCase):
         self.assertFalse(self.log.exists())
         return str(caught.exception)
 
+    def capture_installation(self, success=True):
+        """Exercise the real pack producer and the retirement consumer together."""
+        repo = self.workspace / 'project'
+        repo.mkdir()
+        subprocess.run(['git', 'init', '-q', str(repo)], check=True)
+        subprocess.run(['git', '-C', str(repo), '-c', 'user.name=Fixture',
+                        '-c', 'user.email=test@example.invalid', 'commit', '--allow-empty', '-qm', 'fixture'], check=True)
+        self.pack = self.workspace / 'validation' / 'automatic'
+        spec = self.workspace / 'capture.json'
+        write_json(spec, dict(schemaVersion=1, checkpoint='fixture', baseDirectory='..',
+                              sourceRepository='workspace/project', outputDirectory='workspace/validation/automatic',
+                              runtimeInstallations=[self.root.name]))
+        run = subprocess.run(['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+                              str(retire.VERIFIER), 'capture', '-Spec', str(spec)], capture_output=True)
+        self.assertEqual(success, run.returncode == 0, run.stdout + run.stderr)
+        return run.stderr
+
+    def test_automatic_pack_survives_retirement(self):
+        self.capture_installation()
+        self.assertEqual('verified', self.retire('plan')['packVerification'])
+        self.assertEqual({'before': 'verified', 'after': 'verified'}, self.retire()['packVerification'])
+        for path, data in self.evidence.items():
+            self.assertEqual(data, (self.pack / 'runtime' / self.root.name / path).read_bytes())
+
+    def test_new_session_invalidates_automatic_pack_for_retirement(self):
+        self.capture_installation()
+        (self.root / 'evidence/another.log').write_bytes(b'new session')
+        self.assertRefused('lacks or differs')
+
+    def test_automatic_pack_refuses_junction_in_evidence(self):
+        outside = self.shared_instance()
+        link = self.root / 'evidence/linked'
+        self.junction(link, outside)
+        try:
+            self.assertIn(b'Linked runtime evidence', self.capture_installation(success=False))
+            self.assertFalse(self.pack.exists())
+            self.assertUntouched(outside)
+        finally:
+            link.rmdir()
+
     def test_plan_then_apply_retires_and_logs(self):
         files, size = len(self.files()), sum(p.stat().st_size for p in self.root.rglob('*') if p.is_file())
         record = (self.root / 'runtime.json').read_bytes()

@@ -3,7 +3,7 @@ from copy import deepcopy
 from types import SimpleNamespace
 
 from test_store import Fixture
-from managed_session import outcome, discovery
+from managed_session import outcome, discovery, validate
 
 
 class Verdict(Fixture):
@@ -24,6 +24,61 @@ class Verdict(Fixture):
 
     def verdict(self,events=None,*,simulated=False,status='passed',observed='matched'):
         return outcome(events or self.events,self.control,dict(status=status),simulated,observed)
+
+    def refusal_case(self):
+        step = dict(action='request',side='client',text='run check',expect='failed',reason='bundleFailed')
+        self.control['plan']['steps'] = [dict(action='start',side='client',channel='client-inbox'),step]
+        self.control['criteria'] = dict(denial=dict(step=1,refusal=dict(command='example award',detail='Disabled.')))
+        validate(self.control)
+        counts = dict(bundle='check',hash='a'*64,executed=1,failed=1,total=1,
+                      tolerated=0,toleratedBuiltIn=0,toleratedDeclared=0,stoppedEarly=True)
+        self.events[4]['answer'].update(counts,request='run check',verb='run',outcome='failed',
+                                        reason='bundleFailed',firstFailure='Disabled.')
+        failure = dict(side='SERVER',index='0',command='example award',detail='Disabled.',
+                       message='Bundle command failed',bundle='check',hash='a'*64)
+        self.data.update({k:str(v).lower() for k,v in counts.items()})
+        self.data.update(assertions=[],failures=[failure],toleratedSteps=[])
+
+    def test_exact_refusal_only(self):
+        self.refusal_case()
+        self.assertEqual(['denial'],self.verdict()['verifiedCriteria'])
+        for location,changes in (
+            ('answer',dict(outcome='done',reason='other',request='run other',firstFailure='Disabled!',
+                           id='wrong',hash='b'*64,total=2,failed=True,tolerated=1)),
+            ('result',dict(requestId='stale',channel='console',hash='b'*64,bundle='other',total='2',failed='0',
+                           executed='2',stoppedEarly='false',toleratedDeclared='1',toleratedSteps=[{}],
+                           assertions=[self.proof],failures=self.data['failures']*2)),
+            ('failure',dict(side='CLIENT',message='Assertion failed',index='1',detail='Other',
+                            command='example revoke',hash='b'*64,bundle='other'))):
+            for key,value in changes.items():
+                with self.subTest(location=location,key=key):
+                    events = deepcopy(self.events)
+                    row = {'answer':events[4]['answer'],'result':events[5]['result'],
+                           'failure':events[5]['result']['failures'][0]}[location]
+                    row[key] = value
+                    summary = self.verdict(events)
+                    self.assertTrue(summary['assertionFailed'])
+                    self.assertFalse(summary['verifiedCriteria'])
+        for changes in (dict(simulated=True),dict(observed='unknown'),dict(status='failed')):
+            self.assertFalse(self.verdict(**changes)['verifiedCriteria'])
+        for events in (self.events[:4]+self.events[5:],self.events[:5]+self.events[6:],
+                       self.events[:6]+self.events[5:],self.events[:2]+self.events[3:]):
+            self.assertFalse(self.verdict(events)['verifiedCriteria'])
+        self.control['criteria'] = {}
+        self.assertTrue(self.verdict()['assertionFailed'])
+
+    def test_refusal_control_requires_dedicated_step(self):
+        self.refusal_case()
+        for change in (dict(expect='done'),dict(reason='busy'),dict(channel='client-inbox'),dict(text='status')):
+            ctl = deepcopy(self.control)
+            ctl['plan']['steps'][1].update(change)
+            with self.assertRaises(ValueError):
+                validate(ctl)
+        for change in (dict(assertion=0),dict(refusal={}),dict(refusal=dict(command='x',detail=' '))):
+            ctl = deepcopy(self.control)
+            ctl['criteria']['denial'].update(change)
+            with self.assertRaises(ValueError):
+                validate(ctl)
 
     def test_specific_assertion(self):
         self.assertEqual(['health'],self.verdict()['verifiedCriteria'])

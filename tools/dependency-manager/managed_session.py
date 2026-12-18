@@ -61,16 +61,28 @@ def validate(control):
     indexes = set()
     for name,spec in criteria.items():
         identifier(name)
-        fields(spec,['step','assertion','predicate','expected'],['attribute','targetUuid','player'])
+        require(isinstance(spec,dict), "expected criterion object")
+        if 'refusal' in spec:
+            fields(spec,['step','refusal'])
+            fields(spec['refusal'],['command','detail'])
+            require(all(isinstance(value,str) and value.strip() and '\n' not in value and '\r' not in value
+                        for value in spec['refusal'].values()), "expected exact refusal command and detail")
+        else:
+            fields(spec,['step','assertion','predicate','expected'],['attribute','targetUuid','player'])
+            require(type(spec['assertion']) is int and spec['assertion']>=0 and
+                    all(isinstance(v,str) and v for k,v in spec.items() if k not in ('step','assertion')),
+                    "expected assertion index and exact result fields")
         index = spec['step']
-        require(type(spec['assertion']) is int and spec['assertion']>=0 and
-                all(isinstance(v,str) and v for k,v in spec.items() if k not in ('step','assertion')),
-                "expected assertion index and exact result fields")
         require(type(index) is int and 0<=index<len(steps), "invalid criterion step")
         step = steps[index]
         require(step['action']=='request' and step.get('channel','inbox')=='inbox'
-                and step.get('expect','done')=='done' and re.fullmatch(r'run [A-Za-z0-9_-]+',step['text']),
+                and re.fullmatch(r'run [A-Za-z0-9_-]+',step['text']),
                 "criterion needs a named world bundle")
+        if 'refusal' in spec:
+            require(step.get('expect')=='failed' and step.get('reason')=='bundleFailed',
+                    "refusal needs an expected bundleFailed result")
+        else:
+            require(step.get('expect','done')=='done', "assertion needs a successful bundle")
         require(index not in indexes, "use separate evidence for each criterion")
         indexes.add(index)
 
@@ -165,6 +177,36 @@ def assertion(data,spec):
     return 'failed' if row.get('outcome')=='fail' else 'unresolved'
 
 
+def refusal_matches(request,event,step,expected):
+    """Toolkit 1.13 reports command failures as text. Only accept a dedicated one-command bundle."""
+    if (not request or event['event']!='bundle-result' or request['text']!=step['text']
+            or request['side']!=step['side'] or event['side']!=step['side']):
+        return False
+    answer = request['answer']
+    data = event['result']
+    bundle = step['text'][4:]
+    failures = data.get('failures')
+    if not isinstance(failures,list) or len(failures)!=1 or not isinstance(failures[0],dict):
+        return False
+    failure = failures[0]
+    identity = answer.get('hash')
+    if (not isinstance(identity,str) or not re.fullmatch('[0-9a-f]{64}',identity)
+            or not all(row.get('hash')==identity and row.get('bundle')==bundle for row in (data,failure,answer))):
+        return False
+    for row in (answer,data):
+        if (any(type(row.get(k)) not in (int,str) or str(row[k])!='1' for k in ('executed','failed','total'))
+                or any(not zero(row.get(k)) for k in ('tolerated','toleratedBuiltIn','toleratedDeclared'))
+                or str(row.get('stoppedEarly')).lower()!='true'):
+            return False
+    return (answer.get('outcome')=='failed' and answer.get('reason')=='bundleFailed'
+            and answer.get('request')==step['text'] and answer.get('verb')=='run'
+            and isinstance(answer.get('id'),str) and bool(answer['id']) and answer['id']==data.get('requestId')
+            and data.get('channel')=='inbox' and data.get('assertions')==[] and data.get('toleratedSteps')==[]
+            and failure.get('side')=='SERVER' and failure.get('message')=='Bundle command failed'
+            and zero(failure.get('index')) and failure.get('command')==expected['command']
+            and failure.get('detail')==answer.get('firstFailure')==expected['detail'])
+
+
 def outcome(events,control,result,simulated,discovered):
     criteria = {v['step']:k for k,v in control['criteria'].items()}
     checks = {name:'unresolved' for name in criteria.values()}
@@ -201,9 +243,19 @@ def outcome(events,control,result,simulated,discovered):
                     joined = in_world = True
                 elif text.startswith(('disconnect','quit','leave')):
                     in_world = False
-            pending = (event['answer']['id'],text,event['side']) if success else None
+            pending = event
         elif kind in ('bundle-result','console-bundle'):
             data = event['result']
+            name = criteria.get(index)
+            spec = control['criteria'].get(name,{})
+            if 'refusal' in spec:
+                step = control['plan']['steps'][index]
+                ok = (in_world and checks[name]=='unresolved'
+                      and refusal_matches(pending,event,step,spec['refusal']))
+                checks[name] = 'passed' if ok else 'failed'
+                failed |= not ok
+                pending = None
+                continue
             ok = zero(data.get('failed')) and not data.get('failures') and all(
                 row.get('outcome')=='pass' for row in data.get('assertions',[]))
             failed |= not ok
@@ -212,7 +264,9 @@ def outcome(events,control,result,simulated,discovered):
                 proof = (data.get('requestId'),step['text'],event['side'])
                 if not ok:
                     checks[criteria[index]] = 'failed'
-                elif (in_world and pending==proof and data.get('bundle')==step['text'][4:]
+                elif (in_world and pending and pending['answer'].get('outcome')=='done'
+                      and (pending['answer']['id'],pending['text'],pending['side'])==proof
+                      and data.get('bundle')==step['text'][4:]
                       and data.get('channel')=='inbox'):
                     name = criteria[index]
                     checks[name] = assertion(data,control['criteria'][name])

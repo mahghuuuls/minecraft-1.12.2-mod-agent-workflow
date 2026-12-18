@@ -44,6 +44,13 @@
 - Owner preview checklist supplied:
 - Reported rendering discrepancies and resolution:
 
+## Interactive Publication Preview
+
+- Private review snapshot and source revision:
+- Final handoff snapshot and artifact check or owner packaging note:
+- Image, navigation, copy and platform checks performed:
+- Limitations, omitted sections or owner deferral:
+
 ## Repository CHANGELOG.md
 
 - Status:
@@ -93,6 +100,15 @@
 ## Screenshot Path
 
 - Screenshot ownership or deferral:
+- [Existing image review](../../stages/8-release-presentation.md#review-existing-screenshots), release compared, sources checked and gaps:
+
+| Image and placements | Decision and reason | Replacement or caption change | Final check |
+| --- | --- | --- | --- |
+| | | | |
+
+- [Scenario references](../../stages/8-release-presentation.md#reusable-screenshot-scenarios) by shot, revision, build, replay result and deviations:
+- Staged settings, restoration and retained input checks:
+- Gallery scope (full replacement, partial update or unchanged), featured choice and live edits for the owner:
 - Gallery upload folder and final contents check:
 - Upload order, numbered filenames, featured choice, exact titles and descriptions:
 - Inline illustrations and their separate paths:

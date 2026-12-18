@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-SCRIPT_HASH'; base-uri 'none'; form-action 'none'">
+<title>Publication preview</title>
+<style>
+:root{--ink:#122337;--soft:#51667a;--line:#d8e0e6;--teal:#08695f;--mint:#8cf0ce;--paper:#f2f5f6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 'Segoe UI',system-ui,sans-serif}
+[hidden]{display:none!important}
+main,header>div,nav,footer{width:min(1180px,92vw);margin:auto}
+header{background:#102032;color:white;border-top:4px solid var(--mint)}
+.top,.row,nav,.switch,.controls{display:flex;align-items:center;gap:12px}
+.top,.row{justify-content:space-between}
+.top{padding:18px 0;color:var(--mint);font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+#badge,.tag{border-radius:4px;font-size:12px;padding:4px 10px;font-weight:650;letter-spacing:.45px}
+#badge{background:#24394c;color:#ffda91}
+.identity{display:flex;align-items:center;gap:18px;padding:10px 0 28px}
+#icon{width:76px;height:76px;object-fit:contain}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(25px,4vw,38px);letter-spacing:-.8px;line-height:1.17}
+#version{color:#adbed1;font-size:15px;margin-top:6px}
+.bar{background:#fff;border-bottom:1px solid var(--line)}
+nav{gap:26px;overflow:auto}
+button{cursor:pointer;font:inherit;font-weight:600;font-size:14px;color:var(--teal);background:white;border:1px solid #c3d6d7;padding:7px 13px;border-radius:6px;white-space:nowrap}
+button:hover{background:#e5f6f1}
+button:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #2789cb;outline-offset:2px}
+nav button{color:var(--soft);border:0;border-radius:0;border-bottom:3px solid transparent;padding:16px 2px 13px;font-size:15px}
+nav button[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+main{padding:28px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(305px,1fr);gap:22px;align-items:start}
+.stack{display:grid;gap:18px;min-width:0}
+.card{background:white;border:1px solid var(--line);border-radius:11px;min-width:0;padding:22px;box-shadow:0 2px 3px #142e4405}
+h2{font-size:20px;letter-spacing:-.25px}h3{font-size:17px}
+small,.muted,footer{color:var(--soft);font-size:14px}
+p,article,.value,h1,h2,h3,small,li{overflow-wrap:anywhere}
+.row{flex-wrap:wrap}
+.field+.field{border-top:1px solid #e6ecef;margin-top:14px;padding-top:14px}
+.field button{padding:4px 10px;font-size:13px}
+.label,.tag{color:var(--teal);font-weight:700}
+.label{font-size:12px;letter-spacing:.8px;text-transform:uppercase}
+.value{white-space:pre-wrap;margin:6px 0 0;font-size:16px}
+.mono,code,textarea{font:14px/1.55 Consolas,monospace}
+.mono{font-size:13px}
+.tag{background:#ddf6eb}
+.switch{background:var(--paper);padding:3px;border-radius:7px;gap:0}
+.switch button{border:0;color:var(--soft);background:transparent}
+.switch button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #142e4425;color:var(--ink)}
+.primary{color:white;background:var(--teal);border-color:var(--teal)}
+.primary:hover{background:#064c46}
+#rendered,#raw{margin-top:19px;border-top:1px solid var(--line);padding-top:16px}
+article h1,article h2,article h3{line-height:1.25;margin:1.1em 0 .5em}
+article h1{font-size:27px}article h2{font-size:22px}
+article p,article ul,article ol{margin:.75em 0}article>:first-child{margin-top:0}
+article li+li{margin-top:5px}article img{display:block;max-width:100%;border-radius:6px;margin:14px auto}
+a{color:var(--teal)}article code,pre{background:#eaf1f4;border-radius:4px;padding:2px 5px}
+pre{overflow:auto;padding:14px}article table{display:block;overflow:auto}td,th{padding:5px;border:1px solid var(--line)}
+.disclaimer{display:inline-block;background:#18273a;color:#ffda72;padding:12px;border-radius:5px}
+.disclaimer a{color:inherit}
+#raw{width:100%;resize:vertical;min-height:44vh;background:#f7fafb;border:1px solid var(--line);padding:14px}
+.notice{border-left:3px solid #dda028;background:#fff5d9;padding:12px;font-size:14px;margin-top:14px}
+#shot{width:100%;height:auto;max-height:62vh;object-fit:contain;display:block;background:#102032;border-radius:7px}
+#zoom{display:block;border:none;background:transparent;padding:0;width:100%;cursor:zoom-in}
+#large{width:fit-content;max-width:98vw;max-height:98vh;padding:10px}
+#large img{max-width:none;display:block;margin-top:8px}
+#large .row{position:sticky;top:0;left:0;background:white}
+#viewer{padding:14px}#viewer .row{margin:0 0 12px}
+#thumbs{display:flex;overflow-x:auto;gap:8px;margin-top:10px;padding:4px 2px 9px}
+#thumbs button{padding:3px;border:2px solid transparent;color:var(--soft);font-size:12px}
+#thumbs img{display:block;width:88px;height:50px;object-fit:cover;border-radius:3px}
+#thumbs button[aria-pressed=true]{border-color:var(--teal);color:var(--teal);background:#edfaf7}
+#fields .field:first-child .value{font-size:21px;font-weight:600}
+#captions .field:first-child .value{font-weight:650;font-size:18px}
+#checks{padding-left:19px;margin:8px 0 0}#checks li+li{margin-top:8px}
+#feedback{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#102032;color:white;padding:10px 18px;border-radius:8px;max-width:94vw;box-shadow:0 4px 20px #10203230}
+#feedback:empty{display:none}
+footer{padding:22px 0 32px}
+dialog{border:0;border-radius:12px;color:var(--ink);padding:20px;width:min(600px,94vw)}
+dialog::backdrop{background:#0c1a2abe}dialog textarea{margin-top:12px;width:100%;height:200px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.card{padding:16px}main{padding-top:17px}.identity{padding-bottom:20px}.top{letter-spacing:.8px}#icon{width:54px;height:54px}}
+@media(max-width:470px){nav{gap:16px}nav button{font-size:14px}.top,#badge{font-size:10px}.controls{gap:5px}.controls button{padding:6px 9px}#viewer{padding:9px}#version{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+<div class="top"><span>Mod Agent Workflow</span><span id="badge"></span></div>
+<div class="identity"><img id="icon" alt="Project icon" hidden><div><h1 id="title"></h1><p id="version"></p></div></div>
+</header>
+<div class="bar"><nav aria-label="Publication sections"></nav></div>
+<main>
+<section class="grid" id="listing">
+<div class="stack"><div class="card" id="fields"></div><div class="card" id="details" hidden></div></div>
+<div class="card"><h2>Review checklist</h2><ul id="checks"></ul></div>
+</section>
+<section id="page" class="card" hidden>
+<div class="row"><div class="switch"><button id="view">Preview</button><button id="source">Markdown</button></div>
+<button id="copy-page" class="primary">Copy Markdown</button></div>
+<div id="notes" class="notice" hidden></div>
+<article id="rendered"></article><textarea id="raw" readonly aria-label="Original Markdown" hidden></textarea>
+</section>
+<section id="gallery" hidden>
+<div class="grid">
+<div class="card" id="viewer">
+<div class="row"><h2 id="counter"></h2><div class="controls"><button id="previous">Previous</button><button id="next">Next</button></div></div>
+<button id="zoom" aria-label="Inspect screenshot at original size"><img id="shot" alt=""></button>
+<div id="thumbs" aria-label="Select screenshot"></div><small id="filename"></small>
+</div>
+<div class="stack"><div class="card" id="captions"></div><div class="card" id="folder"></div></div>
+</div>
+</section>
+<section id="release" class="grid" hidden>
+<div class="stack"><div id="changes" class="card" hidden></div><div id="artifact" class="card"></div></div>
+<div id="settings" class="card" hidden></div>
+</section>
+</main>
+<footer>Local snapshot · Check the platform’s own preview before publishing. Nothing is uploaded here.</footer>
+<div role="status" id="feedback"></div>
+<dialog id="large"><div class="row"><strong id="largeTitle"></strong><button id="dismiss">Close</button></div><img id="original" alt=""></dialog>
+<dialog id="fallback"><div class="row"><h2>Press Ctrl+C to copy</h2><button id="close">Close</button></div>
+<textarea readonly aria-label="Selected text for copying"></textarea></dialog>
+<script id="payload" type="application/json">/*RELEASE_DATA*/</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('payload').textContent);
+const buttons=[];
+function add(parent,tag,value,cls){
+  const node=document.createElement(tag);
+  if(cls)node.className=cls;
+  node.textContent=value;
+  parent.append(node);
+  return node;
+}
+let timer;
+async function copy(value,label){
+  try{
+    await navigator.clipboard.writeText(value);
+    $('feedback').textContent=label+' copied';
+    clearTimeout(timer);
+    timer=setTimeout(()=>$('feedback').textContent='',1800);
+  }catch{
+    const area=$('fallback').querySelector('textarea');
+    area.value=value;
+    $('fallback').showModal();
+    area.focus();
+    area.select();
+  }
+}
+$('close').onclick=()=>$('fallback').close();
+function field(parent,label,value,mono=false){
+  const card=add(parent,'div','','field');
+  const row=add(card,'div','','row');
+  add(row,'span',label,'label');
+  const button=add(row,'button','Copy');
+  button.setAttribute('aria-label','Copy '+label);
+  button.onclick=()=>copy(value,label);
+  add(card,'div',value,mono?'value mono':'value');
+}
+function group(id,items){
+  const box=$(id);
+  for(const [name,value] of Object.entries(items||{})){
+    field(box,name,value);
+    box.hidden=false;
+  }
+}
+function section(id,label){
+  const button=add(document.querySelector('nav'),'button',label);
+  button.setAttribute('aria-controls',id);
+  buttons.push([button,id]);
+  button.onclick=()=>{
+    for(const [b,key] of buttons){
+      $(key).hidden=key!==id;
+      b.setAttribute('aria-pressed',String(key===id));
+    }
+  };
+}
+document.title=data.title+' · '+data.version+' · Publication preview';
+$('title').textContent=data.title;
+$('version').textContent='Version '+data.version+'   /   Minecraft 1.12.2';
+$('badge').textContent={review:'Materials review',handoff:'Release handoff',demo:'Sample preview'}[data.stage];
+if(data.icon){$('icon').src=data.icon;$('icon').hidden=false}
+section('listing','Listing');
+field($('fields'),'Title',data.title);
+if(data.summary)field($('fields'),'Summary',data.summary);
+group('details',data.listing);
+for(const line of ['Confirm the title, version and listing fields.',...(data.checks||[])]){
+  add($('checks'),'li',line);
+}
+if(data.page){
+  section('page','Mod page');
+  $('raw').value=data.page;
+  $('rendered').innerHTML=data.rendered;
+  if(data.notes.length){
+    $('notes').textContent=data.notes.join(' ');
+    $('notes').hidden=false;
+  }
+  function mode(raw){
+    $('raw').hidden=!raw;
+    $('rendered').hidden=raw;
+    $('source').setAttribute('aria-pressed',String(raw));
+    $('view').setAttribute('aria-pressed',String(!raw));
+  }
+  $('source').onclick=()=>mode(true);
+  $('view').onclick=()=>mode(false);
+  mode(false);
+  $('copy-page').onclick=()=>copy(data.page,'Markdown');
+}
+if(data.gallery){
+  const g=data.gallery, items=g.items;
+  section('gallery','Gallery · '+items.length);
+  let pos=0;
+  const thumbs=items.map((item,i)=>{
+    const b=add($('thumbs'),'button','');
+    const img=add(b,'img','');
+    img.src=item.src; img.alt=item.title;
+    b.append(item.file.split('-')[0]);
+    b.onclick=()=>show(i);
+    return b;
+  });
+  function show(i){
+    pos=(i+items.length)%items.length;
+    const item=items[pos];
+    $('counter').textContent=(pos+1)+' / '+items.length+(item.featured?' · Featured':'');
+    $('filename').textContent=item.file;
+    $('shot').src=item.src;
+    $('shot').alt=item.description;
+    $('captions').replaceChildren();
+    field($('captions'),'Title',item.title);
+    field($('captions'),'Description',item.description);
+    thumbs.forEach((b,j)=>b.setAttribute('aria-pressed',String(pos===j)));
+    const rail=$('thumbs'), current=thumbs[pos];
+    rail.scrollLeft+=current.getBoundingClientRect().left-rail.getBoundingClientRect().left-(rail.clientWidth-current.offsetWidth)/2;
+  }
+  $('previous').onclick=()=>show(pos-1);
+  $('next').onclick=()=>show(pos+1);
+  $('zoom').onclick=()=>{
+    $('original').src=items[pos].src;
+    $('original').alt=items[pos].description;
+    $('largeTitle').textContent=items[pos].title;
+    $('large').showModal();
+    $('large').scrollTo(0,0);
+  };
+  $('dismiss').onclick=()=>$('large').close();
+  document.addEventListener('keydown',e=>{
+    if($('gallery').hidden||$('fallback').open||$('large').open||e.altKey||e.metaKey||e.ctrlKey)return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault(); show(pos+(e.key==='ArrowLeft'?-1:1));
+    }
+  });
+  show(0);
+  if(items.length===1)document.querySelector('.controls').hidden=true;
+  add($('folder'),'h3',{replace:'Full gallery replacement',partial:'Partial gallery update',new:'New gallery'}[g.scope]);
+  if(g.instructions)add($('folder'),'p',g.instructions);
+  field($('folder'),'Gallery folder',g.folder,true);
+}
+section('release','Release');
+if(data.changelog){
+  $('changes').hidden=false;
+  field($('changes'),'Release changelog',data.changelog);
+}
+group('settings',data.settings);
+const file=data.artifact;
+if(file){
+  add($('artifact'),'span','Checksum matched at generation','tag');
+  field($('artifact'),'Player file',file.name);
+  add($('artifact'),'small',file.size.toLocaleString()+' bytes');
+  field($('artifact'),'File path',file.path,true);
+  field($('artifact'),'SHA-256',file.sha256,true);
+}else{
+  add($('artifact'),'h3','Player file');
+  add($('artifact'),'p',data.fileNote||'Pending packaging and verification.','muted');
+}
+buttons[0][0].click();
+</script>
+</body>
+</html>

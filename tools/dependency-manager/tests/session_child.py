@@ -4,6 +4,17 @@ from pathlib import Path
 import sys
 import time
 
+
+def refusal(answer, bundle):
+    counts = dict(bundle=bundle,hash='a'*64,executed=1,failed=1,total=1,
+                  tolerated=0,toleratedBuiltIn=0,toleratedDeclared=0,stoppedEarly=True)
+    detail = 'Action disabled.' if mode=='deny' else 'Unknown command.'
+    answer.update(counts,verb='run',outcome='failed',reason='bundleFailed',firstFailure=detail)
+    failure = dict(side='SERVER',message='Bundle command failed',bundle=bundle,hash=counts['hash'],
+                   index='0',command='example award',detail=detail)
+    return dict(counts,requestId=answer['id'],channel='inbox',assertions=[],failures=[failure],toleratedSteps=[])
+
+
 side,mode = sys.argv[1:]
 if side=='server':
     print('Done (0.1s)!',flush=True)
@@ -30,9 +41,12 @@ else:
                     proof = dict(predicate='player.health',expected='20.00',observed='20.00',outcome='pass')
                     if mode=='fail':
                         proof.update(outcome='fail',observed='18.00')
-                    report.write_text(json.dumps(dict(bundle=text[4:],requestId=req.stem,channel='inbox',
-                                                       stoppedEarly='false',tolerated='0',assertions=[proof],
-                                                       failures=[],failed=str(int(mode=='fail')))))
+                    data = dict(bundle=text[4:],requestId=req.stem,channel='inbox',
+                                stoppedEarly='false',tolerated='0',assertions=[proof],
+                                failures=[],failed=str(int(mode=='fail')))
+                    if text=='run denied' and mode in ('deny','unknown'):
+                        data = refusal(answer,text[4:])
+                    report.write_text(json.dumps(data))
                     answer['resultFile'] = report.name
                 req.unlink()
                 req.with_suffix('.tmp').write_text(json.dumps(answer))

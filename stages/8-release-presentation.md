@@ -128,7 +128,7 @@ Act as a release documentation editor.
 Start from the approved cycle intake, released version and handoff, current public wording and approved evidence for the claim. Scope the presentation record to the text under review.
 
 1. Check the actual diff and build inputs. A correction that explains an existing rule, such as which addons already qualify, can use this route. A broader compatibility promise, behavior change, packaged README, metadata edit or in-mod asset returns to Change Cycle impact analysis before proceeding.
-2. Edit only the affected public copy. Check its claims against the released behavior, verify affected links and apply the destination's formatting checks. Apply [Independent Mod Page Review](#independent-mod-page-review) with its existing materiality and audience criteria. Record the evidence and review result in the cycle's `release-presentation.md`.
+2. Edit only the affected public copy. Check its claims against the released behavior, [review affected screenshots](#review-existing-screenshots), verify affected links and apply the destination's formatting checks. Apply [Independent Mod Page Review](#independent-mod-page-review) with its existing materiality and audience criteria. Record the evidence and review result in the cycle's `release-presentation.md`.
 3. Show the exact wording or diff to the owner and obtain materials approval. Recheck the final file scope and commit the approved documentation under the recorded Git policy. Deliver the copy and its documentation revision. The owner handles any edit on the live listing.
 4. Complete this stage when the scoped copy review and materials approval are recorded and the documentation commit is identified. Link the existing release handoff. Keep its release version, source revision, JAR, checksum and publication state. This route requires no new release build, discovery launch, changelog for a new version, or upload packet. Return to the invoking cycle for closure.
 
@@ -339,6 +339,26 @@ Use the assignment approved in [Project Setup](0-project-setup.md#release-owners
 
 Screenshots must show actual implemented behavior under every path, and must never block README, changelog, release artifact validation, or handoff approval.
 
+### Review existing screenshots
+
+Before planning shots for an update, compare the previous release with the approved changes, fixed defects, regression examples and current defaults. Inventory the featured image, gallery, inline page illustrations and README screenshots, including images outside the proposed diff. Use the public listing where available and the last approved files and captions. Distinguish what is live from what was staged. For a first release start with any existing assets. For a [copy-only correction](#copy-only-corrections) check just the images affected by the changed claim. Respect [screenshot ownership and deferral](#screenshot-paths).
+
+Open each available image at full size and check it at listing size. Inspect the whole frame, including background HUD elements, old controls, cropped edges and small text. Compare the actual pixels and caption with the current behavior and any known reproduction. A screenshot of a style can still show the bug fixed in an unrelated level indicator. Check each variant in a series. A prior approval or an unchanged filename alone cannot establish accuracy.
+
+Record one short decision per image in `release-presentation.md`. Identical copies can share a decision if every placement and caption is accounted for.
+
+| Decision | Use when |
+| --- | --- |
+| Keep | The view remains accurate and useful. Correct a stale caption separately if the image still works. |
+| Replace | The picture shows a fixed defect, misleading default, obsolete controls or an unreadable detail that still matters. Identify the replacement shot. |
+| Remove | The feature is gone, the picture is redundant or no accurate replacement is available for a misleading image. |
+| Add | A new or previously missing view would explain a player-visible change. Name what the reader should see. |
+| Unverified | The image or its live placement could not be checked. Identify the missing check and any local evidence. |
+
+Review the proposed set together. Retain accurate shots unless a coherent comparison needs the same setup throughout. Recheck every affected placement after a replacement, including the featured choice, image links, captions and preview. When a live page still points to a mutable repository URL, avoid putting a new image under an old, incompatible caption during the push.
+
+Show changes and unresolved checks at the existing materials review. When [independent review](#independent-mod-page-review) applies, include the proposed set in the reader-visible materials and identify the defects to check during verification after the first read. For a later gallery refresh, update the same presentation record and [gallery handoff](#publication-packet) without changing the release identity for a gallery-only edit.
+
 ### Screenshot Suggestions
 
 For **Owner Provides Screenshots** and **Agent Helps Prepare Screenshots**, the owner supplies the captures. Stage a suggested scene only within the permissions for that instance.
@@ -366,7 +386,16 @@ It is not licence to misrepresent the mod:
 - When a shot needs values a normal user would not choose, say so in the suggested caption rather than implying it is typical.
 - Never stage a scenario showing behavior the mod does not have.
 
-Record the suggested shots, any staged configuration, and its reversion in `release-presentation.md`.
+Record the suggested shots, any staged configuration, its reversion and the applicable [scenario references](#reusable-screenshot-scenarios) in `release-presentation.md`.
+
+#### Reusable screenshot scenarios
+
+For each staged scene worth repeating, keep a project-local recipe using `setup/artifact-templates/screenshot-scenario.md`. Store it under `workspace/artwork/scenarios/<scene-id>/<revision>/` outside the upload folder. Give the scene a stable descriptive ID independent of image numbers. One recipe can cover a comparison series. For a simple menu view, a short navigation path in the presentation record is enough. Record only known details for owner-supplied images.
+
+1. Look up the last approved scene through the previous presentation record. Reuse its setup where still accurate. Preserve the old revision and write a new one when the setup changes. Link each use to the actual build, capture and any deviations in the current presentation record.
+2. Save enough to reconstruct the scene from a fresh disposable world. Keep the actual ordered setup commands or reviewed Toolkit bundle, any scene-specific settings and a capture checklist. Use relative references to retained inputs, exact versions and existing verified identities for dependencies. Preserve unique inputs before [retiring an installation](../procedures/cleanup-validation-workspace.md#retiring-completed-runtimes). Avoid relying on a disposable path, a prior world's state or a developer's personal instance. Keep private files, credentials and third-party binaries out of the recipe and public repository.
+3. Before replay, check the current setup, permissions, [runtime preparation](../procedures/isolated-cleanroom-validation.md#preparation), dependencies and Toolkit capabilities. A saved recipe grants no permission to access a source, download, launch or edit an instance. Use the current target build. Review commands, item IDs, configuration keys and GUI targets before executing them. Prefer observable readiness conditions to guessed delays. If an input is unavailable, record the gap and use an accurate alternative or defer the shot.
+4. Follow the applicable [capture path](#screenshot-paths). Compare the result to the intended visible details and current behavior. For comparisons keep the camera, scale, time, equipment and values fixed except for the stated variable. Record what actually changed. Verify the saved references still resolve outside the disposable installation. Record whether the recipe was replayed successfully, used once or remains untested. A second launch solely to prove repeatability is unnecessary.
 
 #### Agent-Captured Screenshots
 
@@ -387,6 +416,17 @@ Screenshots stay optional: a failed or skipped capture never blocks release appr
 For **Agent Captures Screenshots** and **Agent Helps Prepare Screenshots**, copy only the images selected for gallery upload into one dedicated release folder under `workspace/artwork/screenshots/`. Preserve the originals and sealed evidence. Keep inline-only illustrations, icons, alternate takes, previews and caption files outside the upload folder.
 
 Number the files consecutively in upload order, starting at `01`. Use a consistent width and descriptive names such as `01-featured-bridge.png` and `02-underwater-air.png`. The owner may replace or drop any image. After changes, update numbering, captions and preview links. Before handoff, verify that selecting everything in the folder uploads exactly the intended gallery and that the sorted filenames match the [publication packet](#publication-packet) in order.
+
+### Interactive publication preview
+
+For a release with agent-prepared public materials, build a private [interactive preview](../tools/publication-preview/README.md) under `workspace/artwork/reviews/<version>/`. The agent prepares the inputs from the actual listing fields, page source, local image mappings, gallery and platform changelog. Use the agreed labels and text verbatim. Respect owner-managed and deferred sections. Keep category reasoning, internal findings and other non-publishable context outside copyable fields.
+
+- **Materials review.** Use `review` before showing the draft. Link the HTML alongside the materials at step 18 after the applicable independent review. Include the checks for the platform editor. Keep the player file pending. Regenerate from the current files when copy, screenshots, captions or order change.
+- **Verified handoff.** Generate a fresh `handoff` snapshot from the approved materials and the authoritative handoff at step 24. For an agent-validated file, supply its canonical path and recorded digest. A mismatch requires resolving the artifact discrepancy under [release revalidation](../procedures/revalidate-release.md) before presenting that file. Respect the recorded packaging boundary for an owner-managed build.
+- **Check the result.** Verify that the sections match the assignment, local images resolve, the title, summary, Markdown, gallery fields and changelog match their sources, and the file status is appropriate. Check navigation and copying where browser access is available. Record any gaps. Local rendering cannot establish how the platform will format the page.
+- **Delivery.** Link the current snapshot in the [publication packet](#publication-packet) alongside the required chat fields and files. Refresh the link and snapshot after a later gallery change. Keep the HTML and its input files out of the upload folder, JAR and public repository.
+
+Use the existing approval checkpoints. If the owner declines a preview or local rendering is unavailable, record the limitation and provide the materials directly with the platform checklist. A missing renderer cannot waive review of the copy, screenshots or release file.
 
 ## Internal Presentation Record
 
@@ -422,12 +462,12 @@ After stage entry, a routine release has two planned owner prompts: final materi
 9. Prepare a CurseForge-style summary or description only as reusable public copy, not as platform-field research.
 10. Add high-level configuration and player-facing multiplayer/client/server notes when applicable.
 11. Prepare the [icon preview](#icon-decision) for materials review or record the owner's existing decision.
-12. Record the applicable [screenshot path](#screenshot-paths) and any existing approved images.
+12. Record the applicable [screenshot path](#screenshot-paths) and [review existing screenshots](#review-existing-screenshots) before proposing changes.
 13. Offer a screenshot shot list unless screenshots are deferred, stage any scenario the owner accepts, and revert staged state after capture. When screenshots are agent-captured, capture and select them under [Agent-Captured Screenshots](#agent-captured-screenshots) before the publication packet.
 14. When CurseForge is selected, perform the CurseForge Markdown compatibility review and prepare the rendered-preview checklist for delivery with the reviewed page.
 15. Check every public claim against approved implementation evidence and approved glossary terminology; inspect the release artifact's processed dependency metadata for exact-only or upper-bounded relations. Before the materials approval in step 18, read the last campaign's criteria table and its "not shown" list: every other mod the public copy names is either shown by evidence at the claimed strength, or the owner decides first (show it now, soften the claim, or drop the name).
 16. Update `workspace/documentation/glossary.md` when release copy approves, refines, or deprecates public-facing project terminology.
-17. Keep technical evidence and internal limitations in `release-presentation.md` rather than public README or mod-page copy.
+17. Keep technical evidence and internal limitations in `release-presentation.md` rather than public README or mod-page copy. Prepare the [interactive publication preview](#interactive-publication-preview) for review.
 18. Apply [Independent Mod Page Review](#independent-mod-page-review) and record its outcome before showing the owner the first draft. Inspect the mod repository, then present the complete public materials, release version, intended release-file scope, and proposed commit message before final artifact validation. Include the proposed icon or its recorded disposition. Ask once whether to approve the final materials for packaging. If the owner requests edits, keep that review open, make the edits, and show the updated preview. Invite a decision when the owner indicates the draft is ready, or accept explicit approval with their reply. Copy edits and internal re-review do not require a new packaging question after each revision. The routine Git policy is owned by `guidelines/collaboration-guidelines.md`.
 19. Check that Git policy and any owner restrictions. Materials approval remains a required content decision; do not add a separate commit permission gate unless the applicable policy requires it.
 20. Once the materials are approved and the applicable Git conditions are met, commit only the approved release/version/public-material changes and verify the repository is clean at the resulting revision.
@@ -468,7 +508,11 @@ When a release artifact is built, inspected, identified, or handed off, also pro
 
 ### Publication Packet
 
+Include the [interactive publication preview](#interactive-publication-preview) with the handoff.
+
 Give the owner one concise message in submission order. Include the platform listing packet, the approved icon and page copy when applicable, the [prepared gallery](#preparing-the-gallery), the canonical upload-ready JAR path from the handoff, file settings (release type, game version, loader, relations), the exact paste-ready distribution-platform release changelog and the remaining owner-managed steps, including any message to relay to another project. Keep technical verification details in the handoff. Use plain headings without decorative icons or emoji.
+
+For an existing gallery, translate the [image decisions](#review-existing-screenshots) into a short instruction for the publication owner. State whether to keep the gallery, replace it in full or update specific images. For a partial update, match old titles or thumbnails to numbered replacements, identify removals and caption-only edits, and say what stays featured. Include only new uploads in the folder. Flag any unverified live placement without assuming the owner changed it.
 
 When there are gallery uploads, link the folder once. For every image in upload order, use a plain numbered heading matching the filename prefix, mark the featured choice in words when applicable, and link the staged file. Give the player-facing title and description directly in chat in **two separate fenced text blocks**. Keep labels, numbering, links and featured status outside the blocks so copying either field gives only its exact value. On CurseForge, limit titles to 128 characters and descriptions to 256. A link to a caption sheet alone is insufficient.
 
@@ -512,7 +556,7 @@ This stage is complete when:
 - Shipped dependency metadata uses inclusive verified minimums with no upper bounds, while public copy does not overclaim untested future compatibility.
 - Public wording uses approved glossary terms consistently when the glossary applies.
 - Public-facing glossary updates introduced by release copy are recorded.
-- The presentation record documents the applicable [icon decision](#icon-decision), including the new mod's visible preview and owner response or explicit override, and the screenshot paths.
+- The presentation record documents the applicable [icon decision](#icon-decision), including the new mod's visible preview and owner response or explicit override, the screenshot paths, [image decisions](#review-existing-screenshots) and any [reusable scenarios](#reusable-screenshot-scenarios).
 - A screenshot shot list was offered unless screenshots are deferred, and any configuration or world state staged for a shot has been reverted and recorded.
 - Owner-managed or deferred icon and screenshot work does not block README, changelog, or packaging.
 - Agent-managed icon or screenshot work, if any, is approved or explicitly deferred by the owner.

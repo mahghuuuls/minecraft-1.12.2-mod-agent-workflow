@@ -1,6 +1,6 @@
 # Evidence Pack Tool
 
-This dependency-free PowerShell tool captures a mechanically consistent evidence checkpoint for a Minecraft 1.12.2 mod project. It ties explicitly selected files, JUnit totals, JAR inventory, and SHA-256 identities to one Git commit and tree.
+This dependency-free PowerShell tool captures a mechanically consistent evidence checkpoint for a Minecraft 1.12.2 mod project. It ties files, selected runtime installations, JUnit totals, JAR inventory and SHA-256 identities to one Git commit and tree.
 
 The tool does not decide whether an acceptance criterion passed, assign `observed` / `inspected` / `inferred` labels, interpret logs, update issue status, or replace independent review. Those responsibilities remain in `stages/7-implementation.md`.
 
@@ -75,7 +75,34 @@ The `IMP-014/final-abc123` layout above is for a per-issue pack. A campaign pack
 
 Each entry needs a safe `label` and a complete commit id; `worktreeClean` defaults to `true`; a dirty entry must carry a `note` saying what differed. The tool copies the declarations into the manifest with a `sameAsCapture` flag, lists them in `summary.md`, and prints them on `inspect`. A specification without `runtimeSources` declares that every retained runtime output came from the capture commit and tree. The declarations are recorded, not verified: the tool cannot know which tree a log came from.
 
-JUnit groups copy every matching report and aggregate suites, tests, failures, errors, and skipped counts. Files are copied only when explicitly listed. Every retained `.jar` is inspected automatically; `forbiddenPrefixes` records matching archive entries without interpreting whether a match is acceptable.
+JUnit groups copy every matching report and aggregate suites, tests, failures, errors, and skipped counts. Every retained `.jar` is inspected automatically. `forbiddenPrefixes` records matching archive entries without interpreting whether a match is acceptable.
+
+### Capture stopped installations
+
+For a disposable runtime prepared by the Cleanroom runtime tool, set `baseDirectory` to the workflow checkout and add the installation names to the specification. For example, in a spec under `workspace/validation/specs/`:
+
+```json
+{
+  "schemaVersion": 1,
+  "checkpoint": "overlay-final",
+  "baseDirectory": "../../..",
+  "sourceRepository": "workspace/project/examplemod",
+  "outputDirectory": "workspace/validation/campaigns/overlay-final",
+  "runtimeInstallations": ["overlay-control", "overlay-candidate"],
+  "files": [
+    {
+      "path": "workspace/runtime/overlay-candidate/client/screenshots/level.png",
+      "destination": "runtime/overlay-candidate/screenshots/level.png"
+    }
+  ]
+}
+```
+
+Each name selects exactly `workspace/runtime/<name>/`. Capture includes `runtime.json`, `profile.json` and every file below `evidence/`, including failed attempts, under `runtime/<name>/` in the pack. Omit those destinations from `files` to avoid collisions. Use `files` for any additional screenshots, logs, assertions, settings or fixtures outside the supervisor evidence. Keep the pack private. Supervisor records may contain local paths and session data.
+
+Names are independent of `runtimeSources`, which still describes the actual build for each run. The tool never searches neighboring installations. Omit `runtimeInstallations` for a legacy specification, a never-launched profile or a checkpoint without these records.
+
+Capture rejects locked, preparing, moved or linked inputs, missing records and empty session trees. Before publishing the pack it verifies the temporary copy and compares the selected paths and hashes with the source again. Capture never removes an installation. For the separate dependency review and retirement steps see [Retiring completed runtimes](../../procedures/cleanup-validation-workspace.md#retiring-completed-runtimes).
 
 ## Output
 
@@ -127,3 +154,5 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\evidence-pack\test
 
 The tests cover clean capture, Git provenance, declared runtime sources (recorded, summarized, printed on inspect; a dirty entry without a note and a truncated commit rejected), JUnit aggregation, JAR inventory, manifest integrity, retained-file verification, tamper detection, unexpected-file detection, immutable destinations, and the clean-worktree gate.
 They also require complete Git commit/tree object IDs, reject truncated identities during verification, and exercise the batch launcher with PowerShell module autoload disabled.
+
+The installation tests cover grouped capture, failed attempts, lock and path checks, and destination conflicts. The [runtime retirement tests](../cleanroom-runtime/tests/test_retire.py) also run the real packager against disposable fixtures and check that retirement refuses evidence added after capture.

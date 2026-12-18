@@ -139,18 +139,44 @@ Use the same managed options as preparation, including the same root aliases, pr
 Every operation requires a separate trusted `--control FILE`. Use schema 1 with action matching the command, the exact checkout, the authorization source in source, the current lock revision in revision, the earlier operationId in preparation and its receiptDigest. A controller must review both the decision and its cited evidence independently. A lock or runtime directory cannot supply approval.
 
 - **verify** compares the current lock, policy, grants, profile, Java, inputs and runtime against the eligible preparation. Its ready status covers local inputs only. Add runId and runDigest together to recheck a managed session and its retained evidence. A standalone supervisor result cannot qualify.
-- **run** additionally requires an unused 32-character lowercase hexadecimal runId, the exact supervisor plan and a criteria map. Each key names one criterion. Its value contains step and assertion (zero-based indexes), predicate and expected (exact strings), plus any required attribute, player or targetUuid fields. Use a distinct world inbox `run BUNDLE` step per criterion. Use an empty map to check transport only. Run controls are single-use. Startup flags on the prepared profile still apply. Use a bounded plan and follow the existing announcement and host-run rules. Use fresh preparation for changed config or resource pack inputs.
+- **run** additionally requires an unused 32-character lowercase hexadecimal runId, the exact supervisor plan and a criteria map. Each key names one criterion. For a positive assertion supply step and assertion (zero-based indexes), predicate and expected (exact strings), plus any required attribute, player or targetUuid fields. For a rejected command use an [expected command refusal](#expected-command-refusals). Use a distinct world inbox `run BUNDLE` step per criterion. Use an empty map to check transport only. Run controls are single-use. Startup flags on the prepared profile still apply. Use a bounded plan and follow the existing announcement and host-run rules. Use fresh preparation for changed config or resource pack inputs.
 - **refresh** requires projectJar naming the same local private artifact designated in `prepare.projectJar` before preparation. First use [a separate approved copy](#import-a-build-from-this-checkout) to import the new primary JAR with a distinct immutable source ID. Review and activate the updated project lock and update the preparation revision in the controller policy. Keep the old preparation reference in the refresh authorization. Only the designated JAR bytes, source and checksums may change. Keep the filename, sides, declared version, settings and closure stable. Named packs require fresh preparation. A successful replacement returns a new operationId and receiptDigest. Use those for subsequent operations.
 
 The manager checks readiness immediately before each process start. The existing supervisor owns runtime locks, job control, local ports and shutdown. A session may leave logs, saves, evidence, pinned generated dependencies and Toolkit responses. If an input or configuration changes, the manager refuses reuse. Investigate unexpected changes and preserve the previous attempt. If refresh stops after invalidation, prepare a fresh runtime under a new name. Never promote an older receipt or clear a supervisor lock to force reuse.
 
 Session records live under the local manager's runs/RUN_ID directory. Inspect run.json alongside the supervisor evidence. Launch, join, shutdown, client discovery and criterion outcomes are separate observations. For example, a controller can request `{"health":{"step":2,"assertion":0,"predicate":"player.health","expected":"20.00"}}`. Confirm the exact result fields against the pinned Toolkit before use.
 
-Only named criteria with a matching assertion, an observed value and an explicit pass can appear in verifiedCriteria. This initial adapter requires no tolerated commands in proof bundles. Keep setup and teardown separate. Missing or mismatched client discovery, failed checks, interrupted processes, a missing world join or any simulated run prevent verification. Review screenshots, manual assertions and server discovery separately. A live run remains subject to independent evidence review.
+Only named criteria with a matching positive assertion (observed value and explicit pass) or an exact expected command refusal can appear in verifiedCriteria. Keep tolerated commands, setup and teardown out of proof bundles. Missing or mismatched client discovery, failed checks, interrupted processes, a missing world join or any simulated run prevent verification. Review screenshots, manual assertions and server discovery separately. A live run remains subject to independent evidence review.
 
 Set `"result": true` in each Toolkit proof bundle. The manager needs the structured assertion file. For an integrated world it reads the client handshake in the client console. For a dedicated server it can attribute the handshake in the server console to one paired loopback client only. The endpoint, successful connect, login and Toolkit identity must agree. Multiple clients, ambiguous joins and missing records leave dedicated discovery unverified.
 
 During that paired launch the server can already have written Forge, Cleanroom and Fugue defaults. The client launch check allows six specific generated server paths and the expected Toolkit 1.13.0 expansion of the server settings. Explicitly staged configs and bundles still have to match. This exception applies only while the owned server runs. After play, changed settings or new files can make a preparation ineligible for reuse, refresh or a fresh readiness check with `verify`. Keep the run record and supervisor evidence for inspection and prepare a fresh name for another session if the check fails.
+
+### Expected command refusals
+
+For a Toolkit 1.13.0 command that should fail, declare the exact command and error detail in the trusted run control before launching. Use the response for the tested version and language. Confirm the expected behavior independently. Never derive the expectation from the run being judged.
+
+For example, a Minecraft 1.12.2 test of disabled XP can use a dedicated world bundle:
+
+```json
+{"xp_refuse":{"result":true,"stopOnFailure":true,"commands":["xp 14L @s"]}}
+```
+
+If this is the fifth step of the session, put the following object at `plan.steps[4]` after the world join:
+
+```json
+{"action":"request","side":"client","channel":"inbox","text":"run xp_refuse","expect":"failed","reason":"bundleFailed"}
+```
+
+Use this entry in the control's `criteria` map:
+
+```json
+{"disabled":{"step":4,"refusal":{"command":"xp 14L @s","detail":"Vanilla XP is disabled."}}}
+```
+
+The supervisor checks the request outcome and reason. The manager also matches the request ID, side, bundle name and hash across the response and structured result. The only command must fail at index zero with exactly the declared text. A different error, success, missing report, extra failure, assertion or tolerated step cannot satisfy the criterion. No wildcard or substring matching is supported. An ordinary failed bundle still fails the run.
+
+This proves the refusal only. Use a separate follow-up step for unchanged state, a visible HUD or continued play. For an action that returns success but declines to spend a resource, check the gameplay result directly. A transport refusal such as a busy inbox cannot establish a gameplay refusal.
 
 ### Qualification pins
 
