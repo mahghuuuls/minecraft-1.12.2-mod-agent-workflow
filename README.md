@@ -1,6 +1,6 @@
 ![Minecraft 1.12.2 Mod Agent Workflow · Built for Cleanroom compatibility](guides/assets/banner.svg)
 
-# Design the mod. Delegate the engineering.
+# Design the mod. Build it with your agent.
 
 This workflow helps you build and maintain mods for the **Minecraft 1.12.2 community**, with a focus on **Cleanroom compatibility**. You decide how each mod should play, which integrations matter and when it’s ready to release.
 

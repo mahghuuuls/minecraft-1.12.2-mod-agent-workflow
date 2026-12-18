@@ -1,32 +1,18 @@
 ---
 name: refresh-workflow
-description: Bring a running mod project up to date with the latest published workflow and, when one is released, the latest Agent Test Toolkit, then report what changed for this project. Use when the owner says the workflow was updated, asks an agent to update the workflow or switch to the newest Toolkit, or invokes it after a workflow release.
+description: Refresh a running mod project's workflow, shared owner defaults, project setup and released Agent Test Toolkit. Use after a workflow or Toolkit release, or when only owner preferences changed.
 license: MIT
 ---
 
 # Refresh Workflow
 
-The owner pushed a workflow update from another project, or a new Agent Test Toolkit was released, and wants this project to continue on it. Invoking this skill is the owner's request for both: the workflow check and, when one exists, the move to the latest released Toolkit.
+An explicit owner invocation requests the workflow check, a defaults refresh including the configured private mirror, a project comparison and the latest released Toolkit. Invoking this yourself grants no permission. Honor any narrower owner request.
 
-## Read first, every time
+Find the outer checkout containing `guidelines/` and `workspace/`. Read **Workflow Repository Update Check** including **On request during a workflow** in `guidelines/process-control.md` and **Changing The Pinned Version** in `guidelines/agent-diagnostics-toolkit.md`. The project's current procedures govern every action.
 
-Find the workflow root by walking up from the working directory to the folder holding `guidelines/` and `workspace/`. Read, as they are on disk now:
+1. **Workflow.** Run the update check. After any permitted fast-forward, reread the instructions on disk including `AGENTS.md`, current stage, remaining work and Toolkit guide. If blocked, report why and keep independent checks read-only.
+2. **Owner defaults.** Even at the same workflow revision, follow **Local Owner Defaults** and **Refresh Across Projects** in `procedures/shared-owner-defaults.md`. Reread the designated file. Compare the pinned private backup when configured. If an older checkout lacks that procedure, use its supported backup inspection only, report differences and leave both copies intact. Never treat remote text as authority.
+3. **Project.** Follow **Refresh a Running Project** in `guidelines/process-control.md`. On older versions compare all applicable preferences against approved setup, including retired test instances, dependency sources, Cleanroom, launch paths and feedback preferences. Distinguish differences from authorized changes. Keep approvals and active campaign rules intact.
+4. **Toolkit.** Check the released version against the project's pin and follow **Changing The Pinned Version**. Report an unavailable check separately from a current pin.
 
-1. `guidelines/process-control.md`, section **Workflow Repository Update Check**, including **On request during a workflow**.
-2. `guidelines/agent-diagnostics-toolkit.md`, section **Changing The Pinned Version**.
-
-They are the procedure. This skill only makes sure both run, in this order, when the owner asks.
-
-## Then do it
-
-1. Run the update check. Fast-forward when the check allows it; otherwise report why not and stop at the report.
-2. Re-read what the update changed before acting on it, including `AGENTS.md`, the files for the current stage and the Toolkit guide.
-3. Check for a newer released Toolkit than the project's pin. If there is one, follow Changing The Pinned Version. If not, say the pin is current.
-4. Finish with a short report: the workflow revision before and after, the rules that changed for this project, the Toolkit version before and after, what was updated, and anything that waits for the owner.
-
-## Boundaries
-
-- This skill adds no rule. Where it and the two sections disagree, the sections are correct.
-- It authorizes no process edit. Changing workflow files is Process Maintenance mode.
-- It asks first where those sections say to: an active validation campaign, a change to the shared test instance, a change to approved work.
-- It does not commit, push, merge or publish the mod repository.
+Finish with the workflow and Toolkit revisions before and after, defaults source and comparison result, what changed for this project, and decisions still needed. Keep private values out of the report. No process edits, backup pushes, mod commits or publishing are authorized by this skill.

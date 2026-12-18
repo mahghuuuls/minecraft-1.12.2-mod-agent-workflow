@@ -76,11 +76,20 @@ For a mod-development workflow, record the result with the workflow selection in
 
 - Read the changed files that govern the current stage or checkpoint and the work still ahead, not only the first stage. Apply the new rules from the next step onward. Work already approved keeps its approval; a new rule that would change approved work is a backward transition under this file's rules, raised with the owner.
 - During an active validation campaign, finish or close the campaign on the rules it started with, unless the owner chooses otherwise. Changing its rules mid-run mixes evidence gathered under two procedures.
-- Compare owner defaults, the workflow defaults and the approved setup as in step 3, and complete any required Project Setup amendment before the affected launch.
+- [Refresh the running project](#refresh-a-running-project) even if the workflow revision is unchanged. Complete any required Project Setup amendment before the affected launch.
 - When the request also asks for the latest Toolkit, follow [Changing The Pinned Version](agent-diagnostics-toolkit.md#changing-the-pinned-version).
 - Record the result in the current workflow entry of `project-status.md` with its date, and give the owner a short summary of what changed for this project.
 
 A fast-forward update is not a process edit. It brings the checkout to the published workflow and is allowed during mod development with the owner's authorization; changing process files remains Process Maintenance mode.
+
+#### Refresh a Running Project
+
+An explicit full workflow refresh includes reviewing the configured private backup. A request limited to a Git update or a Toolkit version does not grant permission to restore a file. On every full refresh:
+
+1. Resolve [local owner defaults](#local-owner-defaults) again and follow [Refresh Across Projects](../procedures/shared-owner-defaults.md#refresh-across-projects). Read the resulting local file even if Git and the Toolkit are current. If the backup cannot be checked, continue the local review and report that gap.
+2. Compare all applicable sections with the last project review, current workflow rules, approved setup and active stage. Check retired test instances and launch paths, shared cache and catalog policy, Cleanroom and modpack references, Toolkit pin, permissions, review cadence, communication, Git and release preferences. Look for removed preferences too. On first use or without prior evidence, review the full setup and label it a baseline. A matching backup says nothing about this project's adoption.
+3. Apply compatible preferences going forward. Surface conflicts, obsolete dependencies and decisions needing a setup amendment before affected work. Leave approved choices and active validation campaigns under the rules above. Do not launch, replace a tested dependency set or expand authority just because a preference changed.
+4. Keep the last reviewed local SHA-256 and section fingerprints in ignored `workspace/owner-defaults-review.json` outside project documentation. Record a verified common backup revision and blob separately as described in the backup procedure. Refresh fingerprints only after comparison, carrying unresolved items in the workflow ledger until resolved. Store no preference text or credentials in the review file. A failed remote check cannot advance the common backup revision.
 
 ## Process Maintenance Control
 

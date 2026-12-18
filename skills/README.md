@@ -31,7 +31,7 @@ Start from the symptom:
 - Green tests you do not trust: `prove-it-can-fail`.
 - Paperwork behind the work: `records-sync`.
 - Agent resuming in the wrong place or on stale rules: `read-before-resume`.
-- Workflow updated, or a new Toolkit released, while projects are running: `refresh-workflow`.
+- Workflow, shared preferences or Toolkit changed during a project: `refresh-workflow`.
 
 Install only what the observed problem calls for. The failure log, not the catalogue, is the shopping list. Full detail on each skill, including the documented failures behind it, is in **[SKILLS-GUIDE.md](SKILLS-GUIDE.md)**.
 
@@ -47,7 +47,7 @@ Install only what the observed problem calls for. The failure log, not the catal
 - **`close-campaign/`** closes an owner-assisted validation campaign in the order `procedures/close-campaign.md` specifies: staged evidence, pack specification, results file, follow-up review, commit, pack, records, instance reset last. Use it when the last card has a result, or when an agent reaches for the reset or the pack capture early.
   *A moment trigger; the order it protects was learned on Claude Fable 5.1.*
 
-- **`refresh-workflow/`** brings a running project up to the latest published workflow and, when one is released, the latest Agent Test Toolkit, through the update check in `guidelines/process-control.md` and Changing The Pinned Version in `guidelines/agent-diagnostics-toolkit.md`, then reports what changed for the project. Use it in each running project after a workflow update or a Toolkit release.
+- **`refresh-workflow/`** checks the workflow, compares shared owner defaults with the configured private backup, reviews project settings and checks the latest released Toolkit. Run it in each affected project even if only your preferences changed.
   *A moment trigger; it replaces the same instruction typed into every running agent.*
 
 - **`release-check/`** builds the release jar from the committed revision, inspects it from the inside, and sees it discovered once in the test instance, in the order `procedures/release-build-and-discovery.md` specifies. Use it after the release-preparation commit.
