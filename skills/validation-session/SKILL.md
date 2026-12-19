@@ -126,6 +126,11 @@ screen (`client await screen`) and for a step's picture, and a single inbox requ
 the game has focus ignores key steps in a window in the back: read `gameFocus`, and force the
 focus (`focus gained force=true`) or keep the card for the owner (same guideline, Player Input,
 Waiting For The Client, Client Request Channel).
+With toolkit 1.14.0 a step can be required to fail (`expectFailure`), a picture can be measured
+(`find=`, `region=`, `assert picture`), an animation can be pictured tick by tick from any side
+(`burst=`, `camera=`, `clip=sheet`), and the client records sounds, particles, the camera, frame
+times or the owner's input (`client record`) and reads a body pose (same guideline, Commands That
+Must Fail, Pictures And Recordings). Run nothing heavy beside a timed card.
 
 **Ask for one thing only: what the logs cannot hold.** Visual layout, animation, colour, sound,
 whether an input felt right, real multi-client behaviour, an environment whose files you cannot

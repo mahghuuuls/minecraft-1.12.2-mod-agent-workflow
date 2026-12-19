@@ -85,7 +85,7 @@ Before the first live look card, show the owner a strip of pinned stills and ite
 4. Show the strip in chat, in time order, with the time under each picture, and ask the owner what to change.
 5. Correct the clip, retake the changed stills, and show the strip again. Launch for a live card only after the owner accepts the stills.
 
-A still cannot show a vanilla swing: a picture taken together with an attack action comes before the swing is visible. Leave swing looks to a live card.
+A single still cannot show a vanilla swing: a picture taken together with an attack action comes before the swing is visible. With Toolkit `1.14.0` or later, take a burst and read its sheet for the swing's steps, and read the pose for its angles ([Pictures And Recordings](agent-diagnostics-toolkit.md#pictures-and-recordings)). How the swing looks in motion stays with a live card or the clip the owner watches.
 
 ## Who Judges The Look
 

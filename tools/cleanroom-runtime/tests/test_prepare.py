@@ -73,6 +73,34 @@ class PrepareTests(unittest.TestCase):
         self.assertIn(str(root).replace('\\', '/'), (root / 'client.args').read_text())
         self.assertNotIn('example.invalid', (root / 'client.args').read_text())
 
+    def test_warns_when_cleanroom_would_stop_for_its_patch_mods(self):
+        self.assertEqual([], self.invoke()['warnings'])  # no launch is authorized
+        shutil.rmtree(self.workspace / 'runtime')
+        self.cfg['authorization'].update(clientLaunch=True, serverLaunch=True)
+        fugue, scalar, early = self.source / '+Fugue-0.25.5.jar', self.source / 'Scalar Legacy-1.0.1.jar', self.source / 'early.cfg'
+        for path, entry in ((fugue, 'com/cleanroommc/fugue/common/FugueLoadingPlugin.class'),
+                            (scalar, 'com/cleanroommc/scalar/ScalarLoadingPlugin.class')):
+            with zipfile.ZipFile(path, 'w') as jar:
+                jar.writestr(entry, b'')
+        both = ['client', 'server']
+        for mods, config, expected in (
+                ([], None, ['client: Fugue and Scalar Legacy', 'server: Fugue and Scalar Legacy']),
+                ([(fugue, both), (scalar, ['server'])], None, ['client: Scalar Legacy']),
+                ([(fugue, both), (scalar, both)], None, []),
+                ([], 'general {\n    B:DISABLE_PATCH_MOD_CHECK=false\n}\n', ['client: Fugue', 'server: Fugue']),
+                ([], 'general {\n    B:DISABLE_PATCH_MOD_CHECK=true\n}\n', ['server: Fugue'])):
+            with self.subTest(expected=expected, config=config):
+                self.cfg['mods'] = [{**self.pin(path), 'sides': sides} for path, sides in mods]
+                self.cfg['files'] = []
+                if config:
+                    early.write_text(config)
+                    self.cfg['files'] = [{**self.pin(early), 'target': 'client/config/forge_early.cfg'}]
+                warnings = self.invoke()['warnings']
+                self.assertEqual(len(expected), len(warnings), warnings)
+                for start, warning in zip(expected, warnings):
+                    self.assertTrue(warning.startswith(start), warning)
+                shutil.rmtree(self.workspace / 'runtime')
+
     def test_second_prepare_refuses_existing_runtime(self):
         result = self.invoke()
         original = (Path(result['root']) / 'runtime.json').read_bytes()

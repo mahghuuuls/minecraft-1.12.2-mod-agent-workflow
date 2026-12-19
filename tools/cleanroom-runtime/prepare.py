@@ -124,6 +124,32 @@ def jvm_properties(values):
     return list(values)
 
 
+# Cleanroom looks for these classes at the start and stops when one is missing.
+PATCH_MODS = {'Fugue': 'com/cleanroommc/fugue/common/FugueLoadingPlugin.class',
+              'Scalar Legacy': 'com/cleanroommc/scalar/ScalarLoadingPlugin.class'}
+
+
+def patch_mod_warnings(root, sides):
+    """Name each side that Cleanroom would hold at its "These mods are missing" screen."""
+    warnings = []
+    for side in sides:
+        names = set()
+        for jar in (root / side / 'mods').rglob('*.jar'):
+            try:
+                with zipfile.ZipFile(jar) as z:
+                    names.update(z.namelist())
+            except zipfile.BadZipFile:
+                continue
+        missing = [mod for mod, entry in PATCH_MODS.items() if entry not in names]
+        early = root / side / 'config/forge_early.cfg'
+        text = early.read_text(encoding='utf-8', errors='replace') if early.is_file() else ''
+        if missing and not re.search(r'^\s*B:DISABLE_PATCH_MOD_CHECK=true\s*$', text, re.M):
+            warnings.append(f'{side}: {" and ".join(missing)} not in mods/. Cleanroom 0.7.19-alpha and later stop at a "These mods '
+                            f'are missing" question before the game is ready. Add the mod, or stage {side}/config/forge_early.cfg '
+                            'with B:DISABLE_PATCH_MOD_CHECK=true.')
+    return warnings
+
+
 def prepare(profile_path, workspace, name):
     require(platform.system() == 'Windows', 'This runtime importer currently supports Windows x64 only')
     require(platform.machine().lower() in ('amd64', 'x86_64'), 'Windows x64 is required')
@@ -375,4 +401,6 @@ def prepare(profile_path, workspace, name):
     write_json(root / 'profile.json', cfg)
     write_json(root / 'runtime.json', manifest)
     (root / 'preparing.json').unlink()
-    return {'status': 'prepared', 'root': str(root), 'inputs': len(entries), 'manifestSha256': sha256(root / 'runtime.json')}
+    launched = [side for side in ('client', 'server') if auth.get(side + 'Launch')]
+    warnings = patch_mod_warnings(root, launched) if loader == 'cleanroom' else []
+    return {'status': 'prepared', 'root': str(root), 'inputs': len(entries), 'manifestSha256': sha256(root / 'runtime.json'), 'warnings': warnings}

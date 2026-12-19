@@ -30,6 +30,7 @@ Implementation includes coding, testing, in-game verification, defect correction
 - `tools/devtool-inbox/README.md` when the agent starts toolkit bundles through the command inbox
 - `tools/mod-jar/README.md` when a session loads jars copied from another instance or an issue names another mod's item ids
 - `tools/modelpreview/README.md` when the issue creates or materially revises a block model JSON with its own elements
+- `tools/save-scan/README.md` when a check must find an entity in a stopped save, or prove it is gone
 - `tools/instance-reset/README.md` when a campaign borrows the shared test instance
 - `procedures/cross-project-agent-consultation.md` when implementation exposes an owner-authorized API-provider/API-consumer question that approved artifacts and source inspection cannot settle
 - `procedures/independent-review-brief.md` when an issue reaches **Review** or a campaign's evidence goes to its follow-up review
@@ -730,6 +731,7 @@ Every recorded evidence claim carries exactly one label, written in the line its
 Rules:
 
 - Label each claim, not each section. One section commonly mixes labels.
+- For an *observed* claim, also say in plain words what was watched when that is not clear: a prepared scene, normal play, a measurement, or what a person saw. They answer different questions. A prepared 4.6 damage hit shows that the number can be read, not that a real blocked hit shows none; measured frame times do not show what a player notices.
 - When a claim rests on several steps, use the weakest label among them. An observation that only becomes relevant through a reasoning step is *inferred*.
 - Plain arithmetic on labelled values is not a reasoning step: a sum, difference, or ratio of two observed values ("7.92 against 6.6 is 20 percent more", "a deadline of the request tick plus 216001") keeps the weaker label of the values it uses. Write both values and the operation in the claim, so a reader can redo it. A conclusion about why the values relate that way is still *inferred*.
 - An **inferred** claim never satisfies an acceptance criterion by itself. Either upgrade it to observed or inspected, or record a validation waiver and have the owner accept the limitation explicitly.
