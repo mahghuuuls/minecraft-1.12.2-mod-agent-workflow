@@ -110,7 +110,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_read_only_command(self):
         with tempfile.TemporaryDirectory() as folder:
-            base = Path(folder)
+            base = Path(folder).resolve()
             shutil.copytree(TOOL / "catalog_data", base / "catalog_data")
             for name in ("model", "local", "catalog_report", "catalog_identity", "catalog_cli",
                          "catalog_scope", "catalog_compare", "solver", "inspection"):

@@ -178,7 +178,7 @@ def assertion(data,spec):
 
 
 def refusal_matches(request,event,step,expected):
-    """Toolkit 1.13 reports command failures as text. Only accept a dedicated one-command bundle."""
+    """The Toolkit reports command failures as text. Only accept a dedicated one-command bundle."""
     if (not request or event['event']!='bundle-result' or request['text']!=step['text']
             or request['side']!=step['side'] or event['side']!=step['side']):
         return False
@@ -237,7 +237,7 @@ def outcome(events,control,result,simulated,discovered):
             text = event['text']
             success = event['answer'].get('outcome')=='done'
             step = control['plan']['steps'][index]
-            # The pinned 1.13.0 Toolkit completes these replies after join.
+            # Toolkit 1.13.0 and later complete these replies after join.
             if event['side']=='client' and step.get('channel')=='client-inbox' and success:
                 if text.startswith(('open ','create ','connect ')):
                     joined = in_world = True

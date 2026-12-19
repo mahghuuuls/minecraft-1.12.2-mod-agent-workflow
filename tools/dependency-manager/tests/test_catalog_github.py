@@ -205,7 +205,7 @@ class GithubTests(unittest.TestCase):
 
     def test_guarded_recorded_command(self):
         with tempfile.TemporaryDirectory() as temp:
-            base = Path(temp)
+            base = Path(temp).resolve()
             for source in [*TOOL.glob("catalog*.py"), *(TOOL/name for name in
                     ("local.py","model.py","inspection.py","solver.py","recipes.json"))]:
                 shutil.copyfile(source, base/source.name)

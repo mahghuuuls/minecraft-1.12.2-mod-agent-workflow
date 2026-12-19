@@ -22,7 +22,7 @@ def write(path,raw):
 
 
 class Provision(Fixture):
-    def setup_recipe(self,kind='cleanroom'):
+    def setup_recipe(self,kind='cleanroom',toolkit='1.13.0'):
         self.kind = kind
         self.clean = kind=='cleanroom'
         spec = self.spec = json.loads((TOOL/'recipes.json').read_bytes())[kind]
@@ -54,7 +54,7 @@ class Provision(Fixture):
                                                                            sha1=sha1(b'loader'))})
         self.loader_meta = dict(mainClass=spec['main'],libraries=[binary])
         self.mc = dict(assetIndex=index,libraries=[lib])
-        self.add_mod('toolkit','agenttesttoolkit-1.13.0.jar','1.13.0')
+        self.add_mod('toolkit','agenttesttoolkit-'+toolkit+'.jar',toolkit)
         if self.clean:
             self.add_mod('fugue','+Fugue-0.25.5.jar','0.25.5')
             self.add_mod('scalar','Scalar Legacy-1.0.1.jar','1.0.1')
@@ -193,6 +193,25 @@ class Provision(Fixture):
         self.provision(replay='0'*64,code=4)
         record.write_bytes(b'{}')
         self.provision(replay=result['inventoryDigest'],code=5)
+
+    def test_newer_toolkit_on_cleanroom(self):
+        self.setup_recipe(toolkit='1.14.0')
+        self.assertIn('server/mods/agenttesttoolkit-1.14.0.jar',self.evidence(self.a,self.provision())['paths'])
+
+    def test_newer_toolkit_on_forge(self):
+        self.setup_recipe('forge','1.14.0')
+        self.assertIn('server/mods/agenttesttoolkit-1.14.0.jar',self.evidence(self.a,self.provision())['paths'])
+
+    def test_unqualified_toolkit(self):
+        # A version that is only part of a qualified one is not qualified.
+        for version in ('1.12.0','1.14','1.14.1'):
+            with self.subTest(version=version):
+                self.setup_recipe('forge',version)
+                self.blocked('wrong support version')
+        self.setup_recipe('forge','1.14.0')
+        self.items['toolkit']['targets'] = [s+'/mods/agenttesttoolkit-1.13.0.jar' for s in ('client','server')]
+        self.save()
+        self.blocked('wrong support version')
 
     def test_official_forge_metadata_id(self):
         self.setup_recipe('forge')

@@ -17,8 +17,8 @@ def operation_id(value):
 
 
 def expanded_toolkit(path,hide_chat):
-    """Toolkit 1.13.0 rewrites its own file during server startup. Match every
-    effective line, including defaults and section order. Never update pins."""
+    """Toolkit 1.13.0 and 1.14.0 rewrite their own file during server startup. Match
+    every effective line, including defaults and section order. Never update pins."""
     expected = """arena {
 B:ceiling=true
 S:constructionBlock=minecraft:quartz_block
@@ -62,7 +62,9 @@ B:enabled=false
 }"""
     with path.open(encoding='utf-8') as stream:
         actual = [line.strip() for line in stream if line.strip() and not line.lstrip().startswith('#')]
-    return actual==expected.replace('HIDE','true' if hide_chat else 'false').splitlines()
+    expected = expected.replace('HIDE','true' if hide_chat else 'false')
+    newer = expected.replace('B:serverInbox=false','B:serverInbox=false\nB:serverInboxSinglePlayer=false')
+    return actual in (expected.splitlines(),newer.splitlines())
 
 
 def installed(root,files,generated,owned=False,live_server=False,hide_chat=False):

@@ -88,7 +88,7 @@ def build_candidate(build, item, reports, side, spec, recipe, inventory):
     require(file.get("classifier","primary") == "primary", "not a runtime artifact")
     require(build["channel"] in ("stable", "alpha", "beta"), "unknown channel")
     if entry["role"] == "recipe":
-        require(recipe["mods"].get(entry["key"]) == file["version"], "unsupported recipe input")
+        require(file["version"] in recipe["mods"].get(entry["key"], ()), "unsupported recipe input")
     check_selection(item, build)
     if "pack" in spec:
         require(all(p.startswith("pack/") for p in file["locations"]), "exact pack input required")

@@ -160,8 +160,8 @@ def for_profile(release, entry, loader, recipes):
     target = release["loader"]
     if loader == "cleanroom" and target == "forge":
         # Only the qualified recipe can bridge a Forge tag for these profiles.
-        pin = recipes["cleanroom"]["mods"].get(entry["key"])
-        target = "cleanroom" if release["version"] == pin else "unknown"
+        pins = recipes["cleanroom"]["mods"].get(entry["key"], ())
+        target = "cleanroom" if release["version"] in pins else "unknown"
     return dict(release, publisherLoader=release["loader"], loader=target, side=entry["side"])
 
 

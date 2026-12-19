@@ -64,10 +64,10 @@ def check_layout(spec,files,roles):
         if role in fixed:
             require(targets==[fixed[role]], "wrong target for "+role)
         elif role in spec['mods']:
-            version = spec['mods'][role]
+            version = item.get('version')
             names = {'fugue':'+Fugue-', 'scalar':'Scalar Legacy-', 'toolkit':'agenttesttoolkit-'}
-            name = names[role]+version+'.jar'
-            require(item.get('version')==version and item.get('classifier','primary')=='primary'
+            name = names[role]+str(version)+'.jar'
+            require(version in spec['mods'][role] and item.get('classifier','primary')=='primary'
                     and sorted(targets)==['client/mods/'+name,'server/mods/'+name],
                     "wrong support version, filename or side for "+role)
         elif role in ('library','native'):

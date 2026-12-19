@@ -182,6 +182,12 @@ class Providers(unittest.TestCase):
         self.spec.update(loader="forge",version="14.23.5.2864",javaMajor=8)
         self.client.update(section("toolkit",stage="packaged"))
         self.build("toolkit",version="1.13.0")
+        self.invoke()
+        for number,code in (("1.12.0",4),("1.14",4),("1.14.0",0)):
+            with self.subTest(toolkit=number):
+                self.client.update(section("toolkit",stage="packaged"))
+                self.build("toolkit",version=number)
+                self.invoke(code)
         self.build("cleanroom-relauncher")
         self.build("fugue")
         self.assertEqual(self.invoke()["decisions"]["client"]["order"],["client-toolkit"])

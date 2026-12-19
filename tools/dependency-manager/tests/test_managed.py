@@ -280,6 +280,15 @@ B:enabled=false
                 cfg.write_text(approved.replace(setting,changed))
                 with self.assertRaisesRegex(ValueError,'prepared input changed'):
                     installed(self.a,files,{},True,True,True)
+        # Toolkit 1.14.0 adds one key, and only its default is accepted.
+        newer = approved.replace('B:serverInbox=false\n','B:serverInbox=false\nB:serverInboxSinglePlayer=false\n')
+        cfg.write_text(newer)
+        installed(self.a,files,{},True,True,True)
+        for text in (newer.replace('SinglePlayer=false','SinglePlayer=true'),newer.replace('B:serverInbox=false','B:serverInbox=true'),
+                     newer.replace('SinglePlayer=false\n','SinglePlayer=false\nB:other=false\n')):
+            cfg.write_text(text)
+            with self.assertRaisesRegex(ValueError,'prepared input changed'):
+                installed(self.a,files,{},True,True,True)
 
     def test_second_spawn_allows_generated_server_defaults(self):
         self.setup()
