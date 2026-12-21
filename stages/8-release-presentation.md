@@ -132,6 +132,21 @@ Start from the approved cycle intake, released version and handoff, current publ
 3. Show the exact wording or diff to the owner and obtain materials approval. Recheck the final file scope and commit the approved documentation under the recorded Git policy. Deliver the copy and its documentation revision. The owner handles any edit on the live listing.
 4. Complete this stage when the scoped copy review and materials approval are recorded and the documentation commit is identified. Link the existing release handoff. Keep its release version, source revision, JAR, checksum and publication state. This route requires no new release build, discovery launch, changelog for a new version, or upload packet. Return to the invoking cycle for closure.
 
+## Pre-publication revisions
+
+Use this shortcut for presentation changes to an approved candidate that has **not been uploaded or distributed**. Check the owner's report, handoff, current revision and build inputs. If upload status is unclear, resolve it before replacing a file under the same version. A file awaiting platform review already counts as uploaded. For uploaded or distributed builds, use ordinary change impact analysis and the applicable version policy.
+
+While Release Presentation is open, revise the affected materials in place. After closure, use the [compact intake](../workflows/change-cycle.md#unpublished-release-candidates). Carry forward unchanged decisions and evidence. Show the changed materials in context for approval. Combine the applicable checks for a mixed request.
+
+| Changed material | Work to repeat |
+| --- | --- |
+| Description or guide outside the package | Check changed claims, instructions, links and rendering. Apply [Independent Mod Page Review](#independent-mod-page-review) at the scope the change warrants. |
+| Gallery or external avatar only | Inspect the changed images at full and listing sizes. Check captions, order, featured choice and affected links. Confirm the images are outside the package. |
+| Packaged icon only | Check the selected image and metadata path. After packaging approval, commit the approved change under the Git policy and run [Release Build And Discovery](../procedures/release-build-and-discovery.md). Compare every archive entry with the previous candidate, verify the packaged icon and inspect the Mods screen with the replacement JAR. Investigate any other differences before accepting the build. |
+| Gameplay, new support promises or other packaged changes | Return to ordinary impact analysis at the earliest affected stage. |
+
+For external-only changes, keep the verified JAR, release revision and checksum. Record any separate documentation commit. For an icon rebuild, preserve the earlier candidate as evidence, identify the superseded build and replace the upload path, revision and checksum in the handoff and proposed baseline. Refresh the preview and publication packet with the approved choices. Complete the applicable final review and closure before delivering the revised packet.
+
 ## Public Documentation Guidance
 
 The defaults for public documentation are owned by the Public Documentation section of `guidelines/project-defaults.md`, including which document is repository-facing, which is player-facing, the AI usage disclaimer, and what internal material must stay out of public copy. Read that section first. What follows is the stage-specific detail built on top of it, not a replacement for it.
@@ -236,6 +251,10 @@ If the owner explicitly selects a combined documentation style, keep repository-
 
 ### Introductory setup examples
 
+When configuration or a custom build is central to first use, walk through the draft as a newcomer. Starting with the shipped defaults, follow the published steps to the first visible result without relying on implementation knowledge. Identify what to change, where to change it, when it takes effect and how the reader can tell it worked. Check the example against the shipped format and approved evidence. Distinguish a documentation walkthrough from an in-game test.
+
+Keep a short, complete example on the mod page when practical. For a longer setup, link directly to the first actionable step and explain what the reader will achieve. Where readers need to identify a location, orientation, UI control or file layout, consider a labeled diagram, screenshot or worked example at that step. Use [Inline feature illustrations](#inline-feature-illustrations) for image placement and check that labels agree with the instructions. Record any gap and its resolution in the existing presentation review.
+
 When the mod page or a linked guide teaches setup, start with an example that demonstrates the main feature using only the mod and its required dependencies whenever possible. A compatibility test may use a larger pack than a newcomer needs. If integration with another mod is the main feature, name that mod up front and show the simplest setup that demonstrates the integration.
 
 When an optional integration adds substantial setup steps, put its walkthrough in a separate guide. Link to it from the relevant feature description or documentation and label the extra requirements as optional.
@@ -326,9 +345,11 @@ Use the approved release ownership matrix. Owner-managed or deferred artwork can
 
 ### Icon decision
 
-At the start of Release Presentation, check the active workflow and existing artwork.
+At entry, check artwork ownership, existing files and prior decisions. If a new icon choice is needed, finish independent review and obtain owner approval of the documentation and gallery plan first. Include any available gallery images or the recorded deferral. Carry forward unchanged approvals, including for an icon-only revision. Record this review in `release-presentation.md`.
 
-- **New mod in Initial Development.** Show at least one actual icon image and a thumbnail in chat. Include the proposed icon in the materials approval at step 18. Ask earlier if a design choice is needed to finish the artwork. Carry forward an explicit selection. The [mod icon guide](../guidelines/mod-icon-creation.md) gives the first choice to a representative asset the mod already creates. If the owner supplied a finished icon, preview that exact file. Follow an explicit request to skip proposals, handle all artwork personally, or defer. An owner who reserves final selection still gets the preview.
+Make icon selection the last creative decision before packaging. Once the owner selects the image, show it in the complete materials preview at step 18. Keep the earlier documentation approval unless the artwork changes a claim, illustration or instruction. In that case, recheck only the affected material.
+
+- **New mod in Initial Development.** Show at least one actual icon image and a thumbnail in chat. Carry forward an explicit selection. The [mod icon guide](../guidelines/mod-icon-creation.md) gives the first choice to a representative asset the mod already creates. If the owner supplied a finished icon, preview that exact file. Follow an explicit request to skip proposals, handle all artwork personally, or defer. An owner who reserves final selection still gets the preview.
 - **Existing mod or subsequent Change Cycle.** Carry forward the approved icon, or the recorded no-logo state, without a new preview or design question. Reopen artwork only when the owner requests it or the approved cycle includes it. If a referenced file is missing, flag the packaging discrepancy and recover the approved file when possible.
 - **When the owner wants a change.** Use the [review and revision loop](../guidelines/mod-icon-creation.md#show-the-image-and-revise-it). A rejected preview starts a conversation about concrete alternatives. Record a deferral only when the owner chooses it.
 
@@ -427,7 +448,7 @@ Number the files consecutively in upload order, starting at `01`. Use a consiste
 
 For a release with agent-prepared public materials, build a private [interactive preview](../tools/publication-preview/README.md) under `workspace/artwork/reviews/<version>/`. The agent prepares the inputs from the actual listing fields, page source, local image mappings, gallery and platform changelog. Use the agreed labels and text verbatim. Respect owner-managed and deferred sections. Keep category reasoning, internal findings and other non-publishable context outside copyable fields.
 
-- **Materials review.** Use `review` before showing the draft. Link the HTML alongside the materials at step 18 after the applicable independent review. Include the checks for the platform editor. Keep the player file pending. Regenerate from the current files when copy, screenshots, captions or order change.
+- **Materials review.** Use `review` before showing the draft. Omit the icon field while selection is pending. Link the HTML at each applicable materials review after independent review. Include the checks for the platform editor. Keep the player file pending. Regenerate from the current files when the icon, copy, screenshots, captions or order change.
 - **Verified handoff.** Generate a fresh `handoff` snapshot from the approved materials and the authoritative handoff at step 24. For an agent-validated file, supply its canonical path and recorded digest. A mismatch requires resolving the artifact discrepancy under [release revalidation](../procedures/revalidate-release.md) before presenting that file. Respect the recorded packaging boundary for an owner-managed build.
 - **Check the result.** Verify that the sections match the assignment, local images resolve, the title, summary, Markdown, gallery fields and changelog match their sources, and the file status is appropriate. Check navigation and copying where browser access is available. Record any gaps. Local rendering cannot establish how the platform will format the page.
 - **Delivery.** Link the current snapshot in the [publication packet](#publication-packet) alongside the required chat fields and files. Refresh the link and snapshot after a later gallery change. Keep the HTML and its input files out of the upload folder, JAR and public repository.
@@ -455,10 +476,10 @@ Do not use the internal record as public copy.
 
 ## Process
 
-After stage entry, a routine release has two planned owner prompts: final materials before packaging (step 18), then the verified release and workflow closure together (step 24). The [copy-only route](#copy-only-corrections) has its own sequence. Ask sooner when an unresolved choice blocks the work or a proposed change requires returning to an earlier stage.
+When the icon decision carries forward, keep two planned owner prompts after stage entry, one for packaging (step 18) and one for the verified release and workflow closure together (step 24). A new icon choice adds the [documentation and artwork review](#icon-decision) at step 17. Use the scoped instructions for [pre-publication revisions](#pre-publication-revisions) or [copy-only corrections](#copy-only-corrections) when applicable. Ask sooner when an unresolved choice blocks the work or a proposed change requires returning to an earlier stage.
 
 1. Confirm that Implementation is approved.
-2. Read the release ownership matrix and public documentation style from Project Setup. Apply the [icon decision](#icon-decision) for the active workflow.
+2. Read the release ownership matrix and public documentation style from Project Setup. Check whether the [icon decision](#icon-decision) carries forward.
 3. Read `workspace/documentation/glossary.md`, when present.
 4. Review completed issues, approved behavior, and known limitations.
 5. Identify which public materials are agent-managed.
@@ -467,14 +488,14 @@ After stage entry, a routine release has two planned owner prompts: final materi
 8. Draft or update repository `CHANGELOG.md` when agent-managed, then draft the separate distribution-platform release changelog for its narrower player audience. For a first public release, default the platform text to `Initial release`.
 9. Prepare a CurseForge-style summary or description only as reusable public copy, not as platform-field research.
 10. Add high-level configuration and player-facing multiplayer/client/server notes when applicable.
-11. Prepare the [icon preview](#icon-decision) for materials review or record the owner's existing decision.
+11. Check the route from the mod page to setup instructions and apply [Introductory setup examples](#introductory-setup-examples) where relevant.
 12. Record the applicable [screenshot path](#screenshot-paths) and [review existing screenshots](#review-existing-screenshots) before proposing changes.
 13. Offer a screenshot shot list unless screenshots are deferred, stage any scenario the owner accepts, and revert staged state after capture. When screenshots are agent-captured, capture and select them under [Agent-Captured Screenshots](#agent-captured-screenshots) before the publication packet.
 14. When CurseForge is selected, perform the CurseForge Markdown compatibility review and prepare the rendered-preview checklist for delivery with the reviewed page.
 15. Check every public claim against approved implementation evidence and approved glossary terminology; inspect the release artifact's processed dependency metadata for exact-only or upper-bounded relations. Before the materials approval in step 18, read the last campaign's criteria table and its "not shown" list: every other mod the public copy names is either shown by evidence at the claimed strength, or the owner decides first (show it now, soften the claim, or drop the name).
 16. Update `workspace/documentation/glossary.md` when release copy approves, refines, or deprecates public-facing project terminology.
-17. Keep technical evidence and internal limitations in `release-presentation.md` rather than public README or mod-page copy. Prepare the [interactive publication preview](#interactive-publication-preview) for review.
-18. Apply [Independent Mod Page Review](#independent-mod-page-review) and record its outcome before showing the owner the first draft. Inspect the mod repository, then present the complete public materials, release version, intended release-file scope, and proposed commit message before final artifact validation. Include the proposed icon or its recorded disposition. Ask once whether to approve the final materials for packaging. If the owner requests edits, keep that review open, make the edits, and show the updated preview. Invite a decision when the owner indicates the draft is ready, or accept explicit approval with their reply. Copy edits and internal re-review do not require a new packaging question after each revision. The routine Git policy is owned by `guidelines/collaboration-guidelines.md`.
+17. Keep technical evidence and internal limitations in `release-presentation.md` rather than public README or mod-page copy. Apply [Independent Mod Page Review](#independent-mod-page-review) and record its outcome before showing the owner the first draft. Prepare the [interactive publication preview](#interactive-publication-preview) and follow the [icon decision](#icon-decision) sequence.
+18. Inspect the mod repository, then present the complete public materials, release version, intended release-file scope, and proposed commit message before final artifact validation. Include the selected icon or its recorded disposition. Ask once whether to approve the final materials for packaging. If the owner requests edits, keep that review open, make the edits, and show the updated preview. Invite a decision when the owner indicates the draft is ready, or accept explicit approval with their reply. Copy edits and internal re-review do not require a new packaging question after each revision. The routine Git policy is owned by `guidelines/collaboration-guidelines.md`.
 19. Check that Git policy and any owner restrictions. Materials approval remains a required content decision; do not add a separate commit permission gate unless the applicable policy requires it.
 20. Once the materials are approved and the applicable Git conditions are met, commit only the approved release/version/public-material changes and verify the repository is clean at the resulting revision.
 21. If release validation is agent-managed, run the approved clean build from that clean committed revision, identify exactly one normal distributable JAR under `<mod-repository>/build/libs/`, inspect it, read its manifest and confirm every attribute resolves to content in the jar, confirm the in-mod logo the metadata names is in the jar (or that no logo is named and the record says the icon was deferred), calculate its checksum, leave it there as the canonical upload source, and record that path and identity in the handoff. Remove no auxiliary build output merely because it is not uploadable, but reject stale normal distributable JARs from older versions. Follow [Release Build And Discovery](../procedures/release-build-and-discovery.md) for the build sequence and the discovery evidence.

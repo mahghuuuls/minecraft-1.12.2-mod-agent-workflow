@@ -36,6 +36,10 @@ This file is the authoritative source for collaboration, file-editing discipline
 - Do not claim completion while required work or verification remains.
 - Follow the ask-versus-decide rule in `guidelines/process-control.md`; do not turn established defaults into repeated approval questions.
 
+### Cross-project handoffs
+
+When progress depends on another project's input, give the owner a concise, ready-to-forward message at that point. Update it when a contract changes, a build supersedes another, or consumer testing establishes a blocker or readiness. Use the [project handoff format](../procedures/cross-project-agent-consultation.md#project-handoff) for written and live exchanges.
+
 ## Explaining Environment Limitations
 
 When the agent cannot perform something the owner reasonably expects, such as running the build, launching the game, reading a file, or reaching a network resource, explain it at the moment it is discovered. "I cannot do that" without a cause reads as evasion or laziness, and an owner who has seen other tools do the same thing will rightly question the claim.

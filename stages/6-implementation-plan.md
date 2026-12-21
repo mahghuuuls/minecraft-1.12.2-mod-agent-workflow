@@ -475,6 +475,10 @@ Use these evidence tiers consistently:
 
 Higher numbers are not automatically better or mandatory. Select tiers from the behavior and risk. For every planned check, record the tier, the evidence it supplies, and important evidence it cannot supply.
 
+Ask during planning, "What reasonable configuration might a real player or pack author choose that could expose a weak default or hidden assumption?" Where configuration materially affects the outcome, include a representative demanding case in the relevant issue's Verification. For example, a player might restrict placement to one uncommon biome while leaving the search budget at its default.
+
+Record why the choice is plausible, the reproducible inputs, the expected result or allowed fallback, and what to observe. Where useful, compare against the defaults with other inputs held constant. Check practical costs such as wait time when they affect usability. Invalid inputs and maximum-value tests answer different questions. Reuse an existing scenario when it covers the risk. If the result calls an approved default into question, bring the evidence back to the owning stage before changing it.
+
 For every development-runtime dependency the plan names (a mod loaded only in tiers 2 and 3 so a check can run), list that mod's own required mods, followed transitively, and where each jar comes from (a pinned coordinate, the reference pack, an owner download). Do this before an issue's Verification promises the dependency: a mod that needs a further large mod may not be practical as a development-runtime dependency, and the first launch is the wrong place to find that out. At session time the jar set is confirmed by the `tools/mod-jar` check under [Before The Session](../guidelines/manual-validation.md#before-the-session); a jar taken from a pack also gets the coremod and bundled-Mixin check under Dependencies in `guidelines/coding-standards.md`.
 
 When a planned check needs OptiFine, apply [OptiFine Compatibility Checks](../guidelines/project-defaults.md#optifine-compatibility-checks).

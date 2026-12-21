@@ -143,6 +143,14 @@ Release Presentation owns release artifact validation and handoff. A later reque
 
 Present the complete intake and proposed route for explicit approval before revising canonical documents or code.
 
+### Unpublished release candidates
+
+For a closed workflow whose candidate is still awaiting its first upload or distribution, scope a presentation-only request to [Pre-publication revisions](../stages/8-release-presentation.md#pre-publication-revisions). Check eligibility before offering this route. If Release Presentation is still open, handle the revision there without opening a cycle.
+
+Use a compact intake for a closed candidate. Show the baseline, proposed cycle ID and branch, exact files or assets, proposed changes, build impact and checks to repeat. Revisit only Release Presentation, keep Project Initialization Not Applicable and carry forward unaffected approvals. Use one briefing for explicit workflow-start, intake and stage-entry decisions when the scope is settled. If the final materials are already available for inspection, include the materials decision with the exact preview, version, file scope and proposed commit message. Record each decision granted and ask only for any missing decision. Do not infer approval of the resulting artifact or closure.
+
+Keep the ordinary cycle ID, ledger and artifact paths. Use short records that link to unchanged evidence. For external-only changes, use the copy-only closure record with the revised materials and any applicable commit, even when the change is only a gallery or avatar. A packaged icon follows release closure at the approved candidate version. Escalate broader changes through ordinary impact analysis.
+
 ### Public-copy corrections
 
 For an existing release, use the [copy-only Release Presentation route](../stages/8-release-presentation.md#copy-only-corrections) when the requested wording follows from approved behavior and the changed files are outside all packaged outputs. Establish both from the proposed diff, release evidence and build inputs. A README included in the JAR is a packaged resource. A new compatibility promise needs requirements review even if only one sentence changes.
@@ -165,7 +173,7 @@ Record the evidence and file scope in the intake. Carry forward the approved imp
 12. Execute only the **Revisit** stages, in normal order, applying [Stage Transition Preferences](../guidelines/process-control.md#stage-transition-preferences).
 13. When the route revisits Implementation Plan, use the cycle artifact root and its approval and authorization packet.
 14. When the route revisits Implementation, execute its approved cycle issues.
-15. For a release, execute Release Presentation with the applicable artifact validation and handoff. For a [public-copy correction](#public-copy-corrections), use the scoped copy review and its completion criteria.
+15. For an [unpublished candidate revision](#unpublished-release-candidates), repeat only the applicable presentation work. For any other release, execute Release Presentation with the applicable artifact validation and handoff. For a [public-copy correction](#public-copy-corrections), use the scoped copy review and its completion criteria.
 16. Run [Workflow Closure](../procedures/workflow-closure.md) for the approved release or copy-only route.
 
 Do not enter a later selected stage until every selected prerequisite is approved. Discovery of additional impact follows the backward-transition rules in `guidelines/process-control.md`.
@@ -178,7 +186,7 @@ It records the delta and traceability; it must not duplicate complete canonical 
 
 ## Completion Criteria
 
-For a copy-only cycle, close with the owner's explicit approval after the intake route, applicable copy review, approved documentation commit and cycle summary are complete. The summary distinguishes that commit from the prior release handoff and records any owner-managed listing edit.
+For a copy-only cycle, close with the owner's explicit approval after the intake route, applicable copy review, approved documentation commit and cycle summary are complete. The summary distinguishes that commit from the prior release handoff and records any owner-managed listing edit. For an [external-only candidate revision](#unpublished-release-candidates), record the approved materials and applicable checks in place of a documentation commit when no tracked file changed.
 
 For a cycle producing a new release, the agent-managed work is ready for manual publication when:
 
