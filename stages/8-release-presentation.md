@@ -234,6 +234,12 @@ Avoid player-facing sections that are primarily internal or redundant, including
 
 If the owner explicitly selects a combined documentation style, keep repository-oriented and player-facing content clearly separated.
 
+### Introductory setup examples
+
+When the mod page or a linked guide teaches setup, start with an example that demonstrates the main feature using only the mod and its required dependencies whenever possible. A compatibility test may use a larger pack than a newcomer needs. If integration with another mod is the main feature, name that mod up front and show the simplest setup that demonstrates the integration.
+
+When an optional integration adds substantial setup steps, put its walkthrough in a separate guide. Link to it from the relevant feature description or documentation and label the extra requirements as optional.
+
 ### Inline feature illustrations
 
 When a visual explains a feature more clearly than prose alone, place an authentic gameplay capture or shipped icon beside the relevant passage. Give it descriptive alt text and a short caption or legend explaining what to notice. Center standalone pictures where the platform supports it and keep small symbols beside their definitions. Follow the project's screenshot ownership. Use stable public image URLs so the description can be pasted in one pass. Check the links after the assets are published and include image placement and legibility in the platform preview.
@@ -247,7 +253,7 @@ Review new or materially revised agent-managed player-facing copy, including the
 Complete this review, address its findings, and verify corrections before first sharing or linking the draft for owner feedback or platform preview. If a factual question or review limitation needs an owner decision, ask about that specific issue. Use the existing materials approval checkpoint to present the reviewed page. Once the internal draft, public-claim checks, and applicable source-format checks are ready, run one independent round under `guidelines/collaboration-guidelines.md#required-read-only-review-agents`. Use the mod-page handoff in [Independent Review Brief](../procedures/independent-review-brief.md#mod-page-review). Assign each applicable role to a separate read-only reviewer and use the same draft and reader-visible context for every role.
 
 - **Player.** Check what the mod does, why a player would use it, what happens after installation under the defaults, and whether mod-specific requirements and unusual setup are clear. Account for mods that provide a framework or require configuration before players see an effect.
-- **Modpack Author.** Check fit with an existing pack, defaults, configuration options and the route to their documentation, and documented compatibility, dependency, client, server, or multiplayer requirements.
+- **Modpack Author.** Check fit with an existing pack, defaults, configuration options and the route to their documentation, and documented compatibility, dependency, client, server, or multiplayer requirements. Trace the [introductory setup example](#introductory-setup-examples), when present, from installation to the first visible result. Flag any step that makes a newcomer install an unnecessary mod or leaves a prerequisite unstated.
 - **Mod Developer.** Use when the mod offers a public API or developer integration surface. Check what others can integrate, the boundaries of support, and how to find documentation and available examples. Distinguish developer APIs from configuration and scripting. Record why the role is skipped when it does not apply.
 - **Editorial Critic.** Check clarity, concision, specificity, and natural phrasing. Flag padding, repetition, vague claims, or structure that gets in the reader's way. Apply the approved terminology, disclosure, and public-copy preferences, and explain the reader impact of each suggestion. During re-review, consult the owner's wording and image-placement decisions before proposing that omitted material be restored. If an omission would make a claim misleading, identify that specific claim.
 

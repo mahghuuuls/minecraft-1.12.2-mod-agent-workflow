@@ -32,6 +32,7 @@ Do not use this mode merely because a feedback entry exists. During mod developm
 - `guidelines/process-control.md`
 - `guidelines/collaboration-guidelines.md`
 - `workspace/documentation/workflow-feedback.md`, when the task is feedback-driven and the file exists
+- For Workflow Changes after a mod workflow or cycle, the [Test Tooling Retrospective](../guidelines/process-control.md#test-tooling-retrospective) and `workspace/documentation/agent-diagnostics-toolkit-feedback.md`, when available
 - The process files affected by the requested change
 
 ## AI Behavior
@@ -45,10 +46,18 @@ Do not use this mode merely because a feedback entry exists. During mod developm
 - Do not modify nested mod repositories under `workspace/project/`.
 - Do not commit or push without explicit owner authorization.
 
+## Agent Test Toolkit feedback on entry
+
+When entering Workflow Changes after a mod workflow or cycle, check the project's retrospective and Toolkit log for feedback worth forwarding. Follow [Toolkit Feedback](../guidelines/agent-diagnostics-toolkit.md#toolkit-feedback) to interpret entry status. Include relevant Candidate and Confirmed entries and any actionable observations from the retrospective. Skip template examples, resolved or rejected entries, and previously reported items unless there is new evidence.
+
+If there is feedback, give the owner a separate, copy-ready message for the Agent Test Toolkit agent in the opening briefing. Introduce yourself and your role on the named mod project. Identify the Toolkit version and environment used for each observation. Describe what happened, how to reproduce it, the evidence and any workaround. Distinguish one-off observations from reproduced findings and suggested improvements. Explain what the proposed change would help verify. Omit private paths and identifying details that the recipient does not need.
+
+Leave delivery to the owner. Drafting a message does not mark an entry Reported. If there is nothing to forward, skip the message and continue maintenance.
+
 ## Sequence
 
 1. Bring the outer process repository up to date before anything else, with the [Workflow Repository Update Check](../guidelines/process-control.md#workflow-repository-update-check). The same workflow repository is used from several mod projects on the same machine, so another checkout may have pushed process changes since this one was pulled. The owner's request to enter this mode authorizes the fast-forward; ask only when the check cannot fast-forward (local process edits or local commits the remote lacks), and then report that state instead of updating. After an update, read the pulled changes to the files this task will edit before editing them, so the edits build on the current text and do not repeat or undo what another session already changed.
-2. Read the required inputs.
+2. Read the required inputs and apply [Agent Test Toolkit feedback on entry](#agent-test-toolkit-feedback-on-entry) before presenting workflow edits.
 3. When the task is feedback-driven, evaluate which entries still matter before proposing any edit. For each **Open** entry in `workflow-feedback.md`, read the process text its affected files name, as it is after step 1, and sort the entry into one of three groups: already covered by the current text, partly covered (name the gap that is left), or not covered. Mark an already covered entry **Applied** with the commit or file that covers it in its Resolution. Present the partly covered and not covered entries to the owner with a recommendation, and edit only those the owner selects.
 4. Identify the requested process changes and the files that own those responsibilities.
 5. Apply focused edits to versioned process files.
