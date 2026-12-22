@@ -204,6 +204,14 @@ Use the environment tiers approved in the implementation plan. Record the exact 
 
 When preparing the last planned packaged gameplay launch in the agent-managed test instance, check whether the expected release identity and logo decision are now known. If so, include the Mods list observation and retain the evidence under [Discovery Evidence From Packaged Gameplay](../procedures/release-build-and-discovery.md#discovery-evidence-from-packaged-gameplay).
 
+### Values Shown To Players
+
+When a mod shows a value that Minecraft or another mod decides, such as a stat, a distance or a cooldown, seeing the value on screen does not show that it is right. Compare it with an independent measurement of what happens in the game. Reading the same attribute or method that the mod reads repeats the mod's own assumption.
+
+For a compatibility claim, repeat the comparison with the mods in the approved scope that change that value. Another mod can keep the attribute and change its meaning. For example, vanilla Survival block reach is 0.5 less than the reach attribute, but with ReachFix the attribute total is the reach itself. A display that always subtracts 0.5 is right alone and wrong beside ReachFix. A block just inside and one just outside the shown distance reveal the error.
+
+Record the shown value, the measured result and the mod set of the run.
+
 ### Absence Requirements
 
 An acceptance criterion of the form *works without X*, *works when X is missing*, or *does not require X* cannot be verified in an environment that contains X. Such a check does not merely become harder there; it produces a passing result for the wrong reason. The development environment almost always contains X, because having X installed is what makes it a development environment.
