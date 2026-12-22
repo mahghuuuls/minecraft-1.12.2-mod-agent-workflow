@@ -248,6 +248,7 @@ D:friendlyVolume=-1.0
 B:hideChatHistory=true
 D:hostileVolume=-1.0
 B:hudHeights=false
+B:leaveMouseAlone=true
 D:masterVolume=-1.0
 D:musicVolume=0.0
 B:noPauseOnLostFocus=false
@@ -274,7 +275,8 @@ B:enabled=false
         files = {key:'0'*64}
         installed(self.a,files,{},True,True,True)
         for setting,changed in [('serverInbox=false','serverInbox=true'),
-                                ('hideChatHistory=true','hideChatHistory=false')]:
+                                ('hideChatHistory=true','hideChatHistory=false'),
+                                ('leaveMouseAlone=true','leaveMouseAlone=false'),('B:leaveMouseAlone=true\n','')]:
             with self.subTest(setting=setting):
                 self.assertEqual(1,approved.count(setting))
                 cfg.write_text(approved.replace(setting,changed))
@@ -289,6 +291,15 @@ B:enabled=false
             cfg.write_text(text)
             with self.assertRaisesRegex(ValueError,'prepared input changed'):
                 installed(self.a,files,{},True,True,True)
+        # With the mouse setting off nothing is staged, and only Toolkit 1.15.0 writes its default.
+        line = 'B:leaveMouseAlone=true\n'
+        for text in (approved.replace(line,''),newer.replace(line,''),newer.replace('MouseAlone=true','MouseAlone=false')):
+            cfg.write_text(text)
+            installed(self.a,files,{},True,True,True,False)
+        for text in (newer,approved.replace('MouseAlone=true','MouseAlone=false')):
+            cfg.write_text(text)
+            with self.assertRaisesRegex(ValueError,'prepared input changed'):
+                installed(self.a,files,{},True,True,True,False)
 
     def test_second_spawn_allows_generated_server_defaults(self):
         self.setup()

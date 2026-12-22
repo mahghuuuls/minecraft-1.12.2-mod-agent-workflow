@@ -92,7 +92,7 @@ Do not:
 - Publish a release
 - Keep the workflow open only to wait for manual publication
 
-Correct inaccurate wording in Release Presentation when approved evidence settles the claim. An implementation defect returns to Implementation. A conflict with an approved behavior or decision returns to the stage that owns it. A terminology conflict returns to the glossary-owning stage that introduced or approved the term.
+Correct inaccurate wording in Release Presentation when approved evidence settles the claim. An implementation defect returns to Implementation; one that does not block the release first gets the owner's choice under [Defects Found During The Work](7-implementation.md#defects-found-during-the-work). A conflict with an approved behavior or decision returns to the stage that owns it. A terminology conflict returns to the glossary-owning stage that introduced or approved the term.
 
 When Release Presentation returns to Implementation while release materials are drafted but not yet committed in the mod repository, copy each drafted file to `workspace/release-drafts/` and record its path. Then delete the new files and revert the edited tracked files to the last commit, before any build, launch, or commit for the returned work. Every campaign runtime, checkpoint, and evidence pack then comes from a clean tree that holds only implementation changes, and the release-preparation commit stays its own approved step. When Release Presentation resumes, compare each saved draft with the file now in the repository, merge them, update them for the new behavior, and present the changed materials again (process steps 18 to 20).
 

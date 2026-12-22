@@ -9,7 +9,7 @@ Use this procedure for approved packaged Minecraft 1.12.2 checks when Project Se
 Record in Project Setup:
 
 - The chosen isolated profile, exact Cleanroom/Java/Toolkit pins, support mods and source-cache locations.
-- Whether the agent may launch local servers, graphical clients, and perform Toolkit menu/player actions. Apply existing user restrictions, including separate desktop-control consent. An authorized graphical launch may show a window; announce it first.
+- Whether the agent may launch local servers, graphical clients, and perform Toolkit menu/player actions. Apply existing user restrictions, including separate desktop-control consent. An authorized graphical launch may show a window; announce it first and say whether it opens behind the owner's work or in front ([The Game Window](#the-game-window)).
 - The [EULA decision](../guidelines/project-defaults.md#local-test-server-eula), including its source and scope. Carry forward covered saved acceptance. Apply the [Stage 0 preflight](../stages/0-project-setup.md#test-instance) before preparing either side.
 - Maximum concurrency and resources. Default to one server and one client within a session, 2 GiB each, and finite session/shutdown deadlines. Coordinate other active projects before increasing the machine's total load.
 - Memory per process. Respect any lower owner limit for the check. Otherwise the agent may increase a client's or server's heap above 2 GiB up to and including 4 GiB (4096 MiB) without asking when that process needs it. Check available memory across all running games first and record the reason and actual limit for each increase. Keep the default for other processes. Above 4 GiB per process, obtain owner authorization for that check before launching. Heap changes do not authorize additional processes.
@@ -26,7 +26,7 @@ Apply the [packaged catalog check](mod-catalog.md#packaged-checks) before prepar
 
 Use this section for a selected local or shared manager. With the manager off, continue to [Preparation](#preparation) with a complete explicit runtime profile. Never bypass a failed gate by running its directory directly.
 
-The [recipes](../tools/dependency-manager/recipes.json) accept only the released Toolkit versions they name, now `1.13.0` and `1.14.0`. A project that pins another version, or that tests an unreleased build of the Toolkit itself, uses the direct importer for that profile and records the reason. Do not edit the recipe, rename a JAR or lower the pin to get past this: a new version can also change the configuration the manager compares, and enters the recipe only after its own qualification session on Cleanroom and on Forge.
+The [recipes](../tools/dependency-manager/recipes.json) accept only the released Toolkit versions they name, now `1.13.0`, `1.14.0` and `1.15.0`. A project that pins another version, or that tests an unreleased build of the Toolkit itself, uses the direct importer for that profile and records the reason. Do not edit the recipe, rename a JAR or lower the pin to get past this: a new version can also change the configuration the manager compares, and enters the recipe only after its own qualification session on Cleanroom and on Forge.
 
 1. Read [manager instructions](../tools/dependency-manager/AGENTS.md) and the [CLI guide](../tools/dependency-manager/README.md). Use a private controller in the ignored workspace. Request `minimal-cleanroom` for the baseline, `minimal-forge` for a standard Forge control, `integration` for a specific interaction or `pack` for an exact named pack. Keep fixtures, configuration, side and dependency closure explicit. A missing pack or required provider blocks that claim.
 2. Bind the outer checkout with `--project`, local approved source aliases with `--root` and each protected pack with `--protect`. Supply `--shared` only for the separately approved shared directory. Review the supported recipe, local JDK, authentic game inputs, asset index, release metadata and ordered server library pins. Include required support mods and authorized Toolkit. If the pin, Toolkit or permissions do not fit, report the incompatibility before staging.
@@ -73,6 +73,15 @@ Use the Toolkit for supported deterministic actions. The tool can pair its own i
 Read the final result, console captures, Toolkit answers and bundle results. Before reading any scene's results, check the logs for the test player's death: server-side commands keep succeeding on a dead player, so every scene after a death is not evidence. Inspect saved screenshots yourself. Verify gameplay claims against their specific expected state or behavior. A zero exit, a ready marker or a request acknowledgment alone does not establish a mod's criterion. Report expected failures separately from unexpected errors, and preserve failed attempts.
 
 Use [Manual Validation](../guidelines/manual-validation.md) for remaining owner-assisted observations, such as motion, sound, feel or unsupported interaction. Do not add owner launch steps to an already authorized automatic session. When owner cards run inside an isolated session, hold the session with the runtime's `ownerWait` step between cards and release each wait with a fresh marker only when the owner reports the card done; never release a wait on a timer, because a timer cannot tell an owner pause from the end of the work. Do not use desktop-control APIs merely because Toolkit actions are approved.
+
+### The Game Window
+
+The owner uses the same computer for other work, so a game that needs nothing from the owner opens behind that work and leaves the mouse alone.
+
+- A client started by `tools/cleanroom-runtime`, directly or through the manager, opens behind by default. A plan with an `ownerWait` step opens in front. Set `window` on the client `start` when neither is right ([The client window](../tools/cleanroom-runtime/README.md#the-client-window)).
+- For a development client the agent starts without the owner's part, start the tool's window helper beside it, before the launch (same section). A launch for an owner card opens in front, without the helper.
+- Ask for the front only when the check needs it: an owner's part, or what the game does when its window has the focus. Tell the owner before that launch that the window comes to the front, about how long, and whether the mouse can jump.
+- Standard Forge can still show for about a second before it goes back. A window that stays in front, or a mouse that jumps, is a finding for the workflow feedback, not something for the owner to live with.
 
 ## Shutdown And Handoff
 

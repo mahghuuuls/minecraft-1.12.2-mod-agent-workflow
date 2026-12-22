@@ -182,6 +182,9 @@ def prepare(profile_path, workspace, name):
     # Toolkit 1.10.0 and later hide the chat history in play and in the chat screen with this client option.
     hide_chat = cfg.get('hideChatHistory', False)
     require(type(hide_chat) is bool, 'hideChatHistory must be true or false')
+    # Toolkit 1.15.0 and later leave the user's mouse alone with this client option; only a mod that reads the real mouse needs it off.
+    free_mouse = cfg.get('leaveMouseAlone', True)
+    require(type(free_mouse) is bool, 'leaveMouseAlone must be true or false')
     extra_jvm = jvm_properties(cfg.get('jvmArgs', []))
     # The server applies these only when it creates the world; an existing level.dat keeps its own seed and type.
     world = world_settings(cfg.get('world'))
@@ -382,7 +385,7 @@ def prepare(profile_path, workspace, name):
     for side in ('client', 'server'):
         game = root / side
         (game / 'config/devtool').mkdir(parents=True, exist_ok=True)
-        (game / 'config/devtool/devtool.cfg').write_text('client {\n B:allowActions=true\n B:requestChannel=true\n B:applyOnJoin=false\n B:dismissTutorial=true\n' + (' B:hideChatHistory=true\n' if hide_chat else '') + '}\ninbox {\n B:enabled=true\n B:openOnLocalJoin=true\n B:localJoinOperator=false\n}\njoin {\n B:enabled=false\n}\n', encoding='utf-8')
+        (game / 'config/devtool/devtool.cfg').write_text('client {\n B:allowActions=true\n B:requestChannel=true\n B:applyOnJoin=false\n B:dismissTutorial=true\n' + (' B:hideChatHistory=true\n' if hide_chat else '') + (' B:leaveMouseAlone=true\n' if free_mouse else '') + '}\ninbox {\n B:enabled=true\n B:openOnLocalJoin=true\n B:localJoinOperator=false\n}\njoin {\n B:enabled=false\n}\n', encoding='utf-8')
     (root / 'client/options.txt').write_text('pauseOnLostFocus:false\nfullscreen:false\nrenderDistance:6\nmaxFps:60\nsoundCategory_master:0.0\nmipmapLevels:0\n', encoding='utf-8')
     (root / 'server/eula.txt').write_text('# Recorded owner acceptance: see runtime.json authorization.\neula=true\n', encoding='utf-8')
     player_uuid = str(uuid.UUID(bytes=hashlib.md5(('OfflinePlayer:' + player).encode()).digest(), version=3))

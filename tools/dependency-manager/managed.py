@@ -16,8 +16,8 @@ def operation_id(value):
     return value
 
 
-def expanded_toolkit(path,hide_chat):
-    """Toolkit 1.13.0 and 1.14.0 rewrite their own file during server startup. Match
+def expanded_toolkit(path,hide_chat,free_mouse):
+    """Toolkit 1.13.0 to 1.15.0 rewrite their own file during server startup. Match
     every effective line, including defaults and section order. Never update pins."""
     expected = """arena {
 B:ceiling=true
@@ -64,10 +64,15 @@ B:enabled=false
         actual = [line.strip() for line in stream if line.strip() and not line.lstrip().startswith('#')]
     expected = expected.replace('HIDE','true' if hide_chat else 'false')
     newer = expected.replace('B:serverInbox=false','B:serverInbox=false\nB:serverInboxSinglePlayer=false')
-    return actual in (expected.splitlines(),newer.splitlines())
+    def mouse(text,value):
+        return text.replace('B:hudHeights=false','B:hudHeights=false\nB:leaveMouseAlone='+value)
+    # An older Toolkit keeps the staged key without reading it. Only 1.15.0 writes its own default.
+    forms = ([mouse(expected,'true'),mouse(newer,'true')] if free_mouse else
+             [expected,newer,mouse(newer,'false')])
+    return actual in [f.splitlines() for f in forms]
 
 
-def installed(root,files,generated,owned=False,live_server=False,hide_chat=False):
+def installed(root,files,generated,owned=False,live_server=False,hide_chat=False,free_mouse=True):
     """Ignore only runtime outputs. Never learn a new input hash from a running game."""
     outputs = ('evidence/','client/saves/','server/runtime-test/')
     outputs += tuple(side+'/'+suffix+'/' for side in ('client','server')
@@ -96,7 +101,7 @@ def installed(root,files,generated,owned=False,live_server=False,hide_chat=False
     require(files.keys()==seen.keys(), "missing prepared input")
     for name,value in files.items():
         if (owned and live_server and name=='server/config/devtool/devtool.cfg'
-                and seen[name]!=value and expanded_toolkit(root/name,hide_chat)):
+                and seen[name]!=value and expanded_toolkit(root/name,hide_chat,free_mouse)):
             continue
         require(seen[name]==value, "prepared input changed "+name)
     return seen
@@ -191,7 +196,7 @@ class Gate:
         for entry in self.manifest['inputs']:
             require(sha(Path(entry['source']))==entry['sha256'], "profile source changed "+entry['path'])
         installed(self.root,r['files'],self.manifest['allowedGenerated'],owned,
-                  live_server,store.controls['hideChatHistory'])
+                  live_server,store.controls['hideChatHistory'],store.controls.get('leaveMouseAlone',True))
         self.live()
 
 

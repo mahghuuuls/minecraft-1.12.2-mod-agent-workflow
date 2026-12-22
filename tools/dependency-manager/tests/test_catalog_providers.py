@@ -183,7 +183,7 @@ class Providers(unittest.TestCase):
         self.client.update(section("toolkit",stage="packaged"))
         self.build("toolkit",version="1.13.0")
         self.invoke()
-        for number,code in (("1.12.0",4),("1.14",4),("1.14.0",0)):
+        for number,code in (("1.12.0",4),("1.14",4),("1.14.0",0),("1.15",4),("1.15.0",0)):
             with self.subTest(toolkit=number):
                 self.client.update(section("toolkit",stage="packaged"))
                 self.build("toolkit",version=number)

@@ -195,16 +195,16 @@ class Provision(Fixture):
         self.provision(replay=result['inventoryDigest'],code=5)
 
     def test_newer_toolkit_on_cleanroom(self):
-        self.setup_recipe(toolkit='1.14.0')
-        self.assertIn('server/mods/agenttesttoolkit-1.14.0.jar',self.evidence(self.a,self.provision())['paths'])
+        self.setup_recipe(toolkit='1.15.0')
+        self.assertIn('server/mods/agenttesttoolkit-1.15.0.jar',self.evidence(self.a,self.provision())['paths'])
 
     def test_newer_toolkit_on_forge(self):
-        self.setup_recipe('forge','1.14.0')
-        self.assertIn('server/mods/agenttesttoolkit-1.14.0.jar',self.evidence(self.a,self.provision())['paths'])
+        self.setup_recipe('forge','1.15.0')
+        self.assertIn('server/mods/agenttesttoolkit-1.15.0.jar',self.evidence(self.a,self.provision())['paths'])
 
     def test_unqualified_toolkit(self):
         # A version that is only part of a qualified one is not qualified.
-        for version in ('1.12.0','1.14','1.14.1'):
+        for version in ('1.12.0','1.14','1.14.1','1.15','1.15.1'):
             with self.subTest(version=version):
                 self.setup_recipe('forge',version)
                 self.blocked('wrong support version')

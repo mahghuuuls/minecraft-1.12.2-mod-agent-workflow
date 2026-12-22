@@ -20,7 +20,7 @@ def control_settings(store,revision):
     if not policy or not store.binding:
         raise Approval("supply a pinned provision record and separate preparation settings")
     fields(policy,['checkout','name','revision','authorization','protectedRoots','heapMiB',
-                   'player','clientQueryResult','hideChatHistory','mods','provided'],['world','jvmArgs','projectJar'])
+                   'player','clientQueryResult','hideChatHistory','mods','provided'],['world','jvmArgs','projectJar','leaveMouseAlone'])
     if 'projectJar' in policy:
         key = identifier(policy['projectJar'])
         require(key not in store.binding['inputs'] and not store.borrowed(key)
@@ -100,7 +100,7 @@ def build_profile(store,lock,files,base,roles,work,metrics):
     policy = store.controls
     receipt = store.binding
     profile = {key:policy[key] for key in ('authorization','heapMiB','player','hideChatHistory','clientQueryResult')}
-    profile.update(schema=1,minecraft='1.12.2',loader=lock['loader'],mods=[],files=[],
+    profile.update(schema=1,minecraft='1.12.2',leaveMouseAlone=policy.get('leaveMouseAlone',True),loader=lock['loader'],mods=[],files=[],
                    java=dict(path=receipt['java'],sha256=receipt['javaSha256']),
                    jvmArgs=array(policy.get('jvmArgs',[])),world=policy.get('world',dict(type='FLAT',seed=None)),
                    assets=receipt['assets'],libraryRoots=receipt['libraryRoots'],

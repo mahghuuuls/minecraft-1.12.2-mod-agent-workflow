@@ -567,6 +567,16 @@ A Decision issue has no commit checkpoint. Do not invent one; the repository cha
 
 ## Handling Discoveries
 
+### Defects Found During The Work
+
+When work in a workflow finds a defect of the mod that the current issue does not cover (in a test, a review, a campaign, a page check, or old code that was read), ask the owner as soon as it is confirmed: fix it in this release, or later. A defect that older versions have too is asked about the same way. Do not put it on a later list alone, and do not mention it only in a status text.
+
+- Ask one short question for each defect, or one for a group found together. Say what a player or user notices, the recommendation, and the cost of each choice (issues, launches, new review).
+- Recommend this release when nothing is published yet and the fix is small: the same fix after the final build repeats the build, the discovery launch and the records.
+- Continue unrelated work while the question is open. Do not start Release Presentation, and do not make a final build, with an unanswered one.
+- A blocking defect is corrected as the current issue or campaign requires; it needs no choice, only a report.
+- **In this release:** follow [Planning Problem](#planning-problem) to add the issue. **Later:** record the owner's answer and date with the entry on the later list.
+
 ### Requirement Problem
 
 If expected behavior is missing, ambiguous, or contradictory:
@@ -883,6 +893,7 @@ The Implementation stage is complete when:
 - Required client, server, multiplayer, compatibility, and performance verification is complete or has accepted waivers.
 - All implementation validation questions are resolved or recorded as accepted limitations.
 - No release-blocking defects remain.
+- Every other defect found during the work has the owner's answer: in this release or later ([Defects Found During The Work](#defects-found-during-the-work)).
 - The code matches the approved architecture.
 - Approved documents reflect any accepted changes made during implementation.
 - Current public files and canonical artifacts do not materially contradict the completed implementation; discovered mismatches have followed the backward-transition or owning release-copy route.

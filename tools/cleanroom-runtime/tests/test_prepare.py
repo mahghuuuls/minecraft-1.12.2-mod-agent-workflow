@@ -356,6 +356,20 @@ class PrepareTests(unittest.TestCase):
             client_section = text[text.index('client {'):text.index('}', text.index('client {'))]
             self.assertIn('B:hideChatHistory=true', client_section)
 
+    def test_the_mouse_is_left_alone_unless_the_profile_says_no(self):
+        root = Path(self.invoke()['root'])
+        for side in ('client', 'server'):
+            text = (root / side / 'config/devtool/devtool.cfg').read_text()
+            self.assertIn('B:leaveMouseAlone=true', text[text.index('client {'):text.index('}')])
+        self.cfg['leaveMouseAlone'] = False
+        write_json(self.profile, self.cfg)
+        root = Path(prepare(self.profile, self.workspace, 'real-mouse')['root'])
+        self.assertNotIn('leaveMouseAlone', (root / 'client/config/devtool/devtool.cfg').read_text())
+        self.cfg['leaveMouseAlone'] = 'no'
+        write_json(self.profile, self.cfg)
+        with self.assertRaisesRegex(RuntimeErrorDetail, 'leaveMouseAlone'):
+            prepare(self.profile, self.workspace, 'wrong-mouse')
+
     def test_hide_chat_history_must_be_a_boolean(self):
         self.cfg['hideChatHistory'] = 'yes'
         with self.assertRaisesRegex(RuntimeErrorDetail, 'hideChatHistory'):

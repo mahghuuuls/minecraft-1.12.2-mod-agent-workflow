@@ -131,6 +131,9 @@ With toolkit 1.14.0 a step can be required to fail (`expectFailure`), a picture 
 (`burst=`, `camera=`, `clip=sheet`), and the client records sounds, particles, the camera, frame
 times or the owner's input (`client record`) and reads a body pose (same guideline, Commands That
 Must Fail, Pictures And Recordings). Run nothing heavy beside a timed card.
+With toolkit 1.15.0 check a long bundle before its run (`devtool bundle check <name>`), and keep
+`client.leaveMouseAlone=true` so the owner's mouse stays free; the owner clicks once inside the
+window to play (same guideline, Safe Baseline Environment, Other Capabilities To Plan Around).
 
 **Ask for one thing only: what the logs cannot hold.** Visual layout, animation, colour, sound,
 whether an input felt right, real multi-client behaviour, an environment whose files you cannot

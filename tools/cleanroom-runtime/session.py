@@ -16,6 +16,7 @@ from common import (FLAT_GENERATOR, bounded, check_tree, plain_path, read_json, 
                     separate, sha256, verify_file, world_settings, write_json)
 from fixtures import LaunchFixture, validate_start_fixture
 from windows_job import Job
+import game_window
 
 
 def read_java_args(path):
@@ -95,6 +96,9 @@ def validate_plan(plan):
         if step['action'] == 'pair':
             require(type(step.get('returning', False)) is bool, 'Pair returning must be true or false')
         validate_start_fixture(step)
+        if 'window' in step:
+            require(step['action'] == 'start' and step.get('side') == 'client' and step['window'] in (game_window.BEHIND, game_window.FRONT),
+                    'window is behind or front, on a client start')
         if step['action'] == 'ownerWait':
             # Only the agent's fresh marker or the session deadline ends it; a timer cannot release an owner pause.
             require('timeout' not in step, 'ownerWait has no timeout; the session deadline bounds it')
@@ -135,13 +139,23 @@ class Game:
         self.started = int(time.time() * 1000)
         self.p = None
         self.expected_exit = False
+        self.keeper = None
         self.fixture = LaunchFixture(self)
 
-    def start(self):
+    def start(self, window=game_window.FRONT):
+        behind = self.side == 'client' and window == game_window.BEHIND
         self.p = self.session.job.start(self.command(), cwd=self.dir, stdin=subprocess.PIPE,
-                                        stdout=self.log_handle, stderr=subprocess.STDOUT, text=True, encoding='utf-8')
+                                        stdout=self.log_handle, stderr=subprocess.STDOUT, text=True, encoding='utf-8',
+                                        **(game_window.launch_options() if behind else {}))
         self.p.console_log = self.log_path
         self.session.record('launched', side=self.side, label=self.label, pid=self.p.pid)
+        if behind:
+            self.keeper = game_window.Keeper(self.p.pid, self.session.record)
+
+    def release_window(self):
+        if self.keeper:
+            self.keeper.close()
+            self.keeper = None
 
     def command(self):
         java, args = self.session.manifest['java']['path'], self.session.root / (self.side + '.args')
@@ -417,8 +431,11 @@ class Session:
             game = Game(self, side, f'{number:03d}-{side}')
             self.games[side] = game
             game.fixture.stage(step)
-            game.start()
-            game.ready(timeout)
+            game.start(game_window.choice(self.plan, step))
+            try:
+                game.ready(timeout)
+            finally:
+                game.release_window()
             return
         if action == 'pair':
             server, client = self.games.get('server'), self.games.get('client')

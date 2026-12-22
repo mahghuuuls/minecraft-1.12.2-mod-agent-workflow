@@ -115,6 +115,7 @@ print(json.dumps({p.relative_to(root).as_posix():contained_dependencies(p) for p
 def controls(root,profile,cp):
     cfg = ('client {\n B:allowActions=true\n B:requestChannel=true\n B:applyOnJoin=false\n'
            ' B:dismissTutorial=true\n'+(' B:hideChatHistory=true\n' if profile['hideChatHistory'] else '')+
+           (' B:leaveMouseAlone=true\n' if profile['leaveMouseAlone'] else '')+
            '}\ninbox {\n B:enabled=true\n B:openOnLocalJoin=true\n B:localJoinOperator=false\n'
            '}\njoin {\n B:enabled=false\n}\n')
     expect = {'client/options.txt':'pauseOnLostFocus:false\nfullscreen:false\nrenderDistance:6\nmaxFps:60\n'

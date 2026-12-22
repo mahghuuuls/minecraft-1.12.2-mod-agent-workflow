@@ -8,7 +8,7 @@
     "loaderTarget": "libraries/com/cleanroommc/cleanroom/0.7.21-alpha/cleanroom-0.7.21-alpha-universal.jar",
     "serverArgs": "libraries/com/cleanroommc/cleanroom/0.7.21-alpha/win_args.txt",
     "mods": {
-      "toolkit": ["1.13.0", "1.14.0"],
+      "toolkit": ["1.13.0", "1.14.0", "1.15.0"],
       "fugue": ["0.25.5"],
       "scalar": ["1.0.1"]
     }
@@ -20,7 +20,7 @@
     "loaderLibrary": "net.minecraftforge:forge:1.12.2-14.23.5.2864",
     "loaderTarget": "libraries/net/minecraftforge/forge/1.12.2-14.23.5.2864/forge-1.12.2-14.23.5.2864.jar",
     "mods": {
-      "toolkit": ["1.13.0", "1.14.0"]
+      "toolkit": ["1.13.0", "1.14.0", "1.15.0"]
     }
   }
 }
