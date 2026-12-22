@@ -142,6 +142,16 @@ During Requirements Definition:
 
 If a term is still unresolved but does not materially affect behavior, record it as an unresolved non-blocking glossary question. If it affects behavior, do not approve the requirements until it is clarified.
 
+## Usage Stories
+
+When more than one kind of user or another mod takes part in a feature, such as an API, an integration or pack configuration, write one short story for each: the player, the modpack author, the server operator or the other mod, as applicable. Each story says:
+
+- What happens by default, before anyone configures anything.
+- Who makes each choice, and in which mod or file.
+- What the others can still change or override, and what they cannot.
+
+Show the owner the stories in plain words, with one concrete example, and get them confirmed or corrected before the detailed requirements are drafted. Do this even when the request came as a technical brief or from another project's agent, because its wording can hide who chooses. Record the confirmed stories under Actors And Usage Context in the requirements artifact and derive the requirements from them. In a Change Cycle, write stories only for the behavior that changes.
+
 ## Modpack Compatibility
 
 Turn the [compatibility findings](2-feasibility-research.md#modpack-compatibility) into observable requirements for each material interaction in scope. Define what must coexist, what other mods' entities or content must participate, and what named integrations must do. Include the relevant defaults, conditions, behavior when an optional partner is unavailable, and conflict behavior. Give each support promise acceptance criteria at its stated breadth.
@@ -221,7 +231,7 @@ Notes should not prescribe implementation unless the detail is an established pr
 3. Extract every approved high-level feature.
 4. Draft the minimal public-facing mod description or record its deferral to Project Initialization.
 5. Identify glossary terms that must be approved before requirements can be approved.
-6. Identify the actors, triggers, states, and outcomes associated with each feature.
+6. Identify the actors, triggers, states, and outcomes associated with each feature, and confirm the [usage stories](#usage-stories) with the owner when they apply.
 7. Interview the project owner using focused questions or compact related decision packets according to `guidelines/collaboration-guidelines.md`.
 8. Resolve behavioral ambiguities, terminology ambiguities, and contradictions.
 9. Define rules, limits, exceptions, and failure behavior.
@@ -253,6 +263,7 @@ This stage is complete when:
 - Relevant configuration, multiplayer, persistence, and failure behavior is covered.
 - Material cross-mod behavior and its acceptance criteria are defined.
 - Required mod dependencies use inclusive verified minimums with no upper bounds, and their acceptance criteria distinguish build-artifact pinning from shipping metadata.
+- The owner has confirmed the [usage stories](#usage-stories) for each feature that needs them.
 - Every required behavior has objective acceptance criteria.
 - When broad mob compatibility is required, the release roster and its pass conditions are approved before Architecture Definition.
 - Requirements use approved glossary terms consistently.

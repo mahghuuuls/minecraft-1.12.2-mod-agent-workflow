@@ -14,7 +14,8 @@
 
 ## Actors And Usage Context
 
--
+- Actors:
+- Usage stories confirmed by the owner, when they apply (default behavior, who chooses and where, what others can change):
 
 ## Terminology
 
