@@ -212,7 +212,7 @@ def outcome(events,control,result,simulated,discovered):
     checks = {name:'unresolved' for name in criteria.values()}
     pending = None
     index = None
-    launched,stopped = set(),set()
+    launched,ready,stopped = set(),set(),set()
     active = {}
     interrupted = False
     joined = in_world = failed = False
@@ -226,6 +226,8 @@ def outcome(events,control,result,simulated,discovered):
             active[event['side']] = event['label']
             if event['side']=='client':
                 in_world = False
+        elif kind=='ready' and active.get(event['side'])==event['label']:
+            ready.add(event['label'])
         elif kind in ('stopped','expected-exit','intentional-interruption','forced-cleanup'):
             label = active.pop(event['side'],None)
             interrupted |= kind=='intentional-interruption'
@@ -271,10 +273,14 @@ def outcome(events,control,result,simulated,discovered):
                     name = criteria[index]
                     checks[name] = assertion(data,control['criteria'][name])
             pending = None
-    shutdown = bool(launched) and launched==stopped and result['status']=='passed'
-    qualified = (not simulated and shutdown and joined and not failed and not interrupted
+    planned = sum(step.get('action')=='start' for step in control['plan']['steps'])
+    startup = bool(launched) and launched==ready and len(ready)==planned
+    shutdown = bool(launched) and launched==stopped
+    passed = result['status']=='passed'
+    qualified = (not simulated and passed and shutdown and joined and not failed and not interrupted
                  and discovered=='matched' and all(v=='passed' for v in checks.values()))
     return dict(simulated=simulated,launched=bool(launched),joined=joined,shutdown=shutdown,
+                startupReady=startup,supervisorPassed=passed,
                 discovery=discovered,interrupted=interrupted,assertionFailed=failed,criteria=checks,
                 verifiedCriteria=sorted(checks) if qualified else [])
 
@@ -305,7 +311,8 @@ def supervise(gate,work,metrics):
                   clientDiscovery=versions,outcome=summary)
     publish_bytes(work/'run.json',canonical(record))
     response = dict(runId=work.name,runDigest=fingerprint(record),outcome=summary,revision=gate.revision)
-    if (not summary['shutdown'] or summary['assertionFailed'] or discovered=='mismatch' or
+    if (not summary['supervisorPassed'] or not summary['shutdown'] or
+            summary['assertionFailed'] or discovered=='mismatch' or
             any(v!='passed' for v in summary['criteria'].values())):
         response['findings'] = [finding(4,[],"managed session failed or evidence incomplete",
                                         "inspect the private run record and supervisor logs")]

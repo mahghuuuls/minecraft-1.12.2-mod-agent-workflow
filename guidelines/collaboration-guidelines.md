@@ -21,6 +21,8 @@ This file is the authoritative source for collaboration, file-editing discipline
 - Each fact that a question or an option states carries how it was established, with the evidence labels in `stages/7-implementation.md` (observed, inspected, inferred). Before asking, find the log line, file or run that shows each fact. Check an inferred premise first when a check is available; otherwise say in the question that it is inferred. The owner decides on the question text alone, so a label dropped there is lost.
 - Do not ask questions that approved artifacts, repository inspection, or research can answer. Follow Investigate Before Asking in `guidelines/process-control.md`, which owns the limits on what investigation may settle.
 - Present materially different interpretations rather than choosing silently.
+- When a visual request such as "turn it around" could mean different changes, name the visible parts and the viewpoint. For example, swapping the head and grip of a tool differs from turning its cutting edge toward the wearer. Check which placements should change and which should stay as they are.
+- When the choice needs pictures, compare the same item, pose and camera with only the disputed detail changed. Label each option by what the owner can see. Keep the chosen view as a reference and check the final result under normal settings, without any temporary override used to demonstrate the option.
 - Challenge feature creep and conflicts with approved scope.
 - Present meaningful alternatives with trade-offs and make a recommendation.
 - Follow `guidelines/process-control.md` when new evidence invalidates or materially challenges an approved decision.

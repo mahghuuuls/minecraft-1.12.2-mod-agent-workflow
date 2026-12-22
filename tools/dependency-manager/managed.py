@@ -96,6 +96,14 @@ def installed(root,files,generated,owned=False,live_server=False,hide_chat=False
             seen[name] = sha(path)
         elif name in generated:
             require(sha(path)==generated[name], "generated dependency changed "+name)
+        elif name=='server/usernamecache.json':
+            # Forge writes this UUID-to-name map after a player joins. Pinned
+            # inputs above still require their exact bytes, even at this path.
+            cache = read(path)
+            require(isinstance(cache,dict) and all(
+                re.fullmatch(r'[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}',key)
+                and isinstance(value,str) and re.fullmatch(r'[A-Za-z0-9_]{1,16}',value)
+                for key,value in cache.items()), "invalid server username cache")
         else:
             require(name in transient or name.startswith(outputs), "unexpected runtime input "+name)
     require(files.keys()==seen.keys(), "missing prepared input")

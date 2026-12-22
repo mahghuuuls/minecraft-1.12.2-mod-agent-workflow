@@ -57,7 +57,7 @@ A single picture of the screen at rest shows the look, not the use. Before the o
 - One picture for each main state. At least: as first opened and empty; with the expected content in place; with the pointer on each control or row that has hover text, tooltip visible; with an unavailable control; and just after the main action. When the screen draws item icons, include a 3D item model such as a shield or a block, since a model drawn with the wrong depth settings shows its hidden faces.
 - Real content: real items, real names, and the longest real text the screen can show. No placeholder text and no empty frames standing in for content.
 - Every picture at one stated GUI scale, labelled by state, on one sheet per candidate so the states read in order of use.
-- Pictures taken from the running screen when it can run. A mock-up drawn before the screen exists is built at exact GUI pixels from the vanilla textures, is labelled as a mock-up, and is replaced by real pictures before the screen is approved.
+- Pictures taken from the running screen when it can run. Build a mock-up at exact GUI pixels from the vanilla textures. Put a prominent, high-contrast **MOCK-UP** badge on each image, including every individual frame in a comparison. Keep it outside the UI being evaluated so it cannot obscure a control or look like part of the design. A sheet title or chat caption alone is insufficient. Replace mock-ups with unbadged in-game pictures before screen approval.
 
 Before the packet goes to the reviewer and the owner, run the text-budget pass on every state and report in the packet what was removed. When the screen can run, offer the owner a short hands-on try early, before many review rounds: an owner's play session finds clutter that picture reviews miss.
 

@@ -22,6 +22,12 @@ The direct importer needs complete local inputs. It does not install Java or dow
 
 Apply the [packaged catalog check](mod-catalog.md#packaged-checks) before preparing or reusing either isolated profile. Include the provider comparison in the session evidence.
 
+## Generated configuration preflight
+
+Before preparing a new combination of mods for a managed session, check the exact versions, their documentation and prior isolated runs for files created on first launch. Check both sides, especially server files that may appear before the client starts. Group known paths, their purpose, source and any needed private staging decisions into one request. Reuse existing authorization within its scope. Skip a separate pilot when the required inputs are already verified.
+
+When defaults are unknown and likely to block a larger test, use a short first launch in an authorized disposable profile if practical. Keep the outputs as candidates. Check their contents against a trusted reference or a second independent clean run, including any differences specific to a machine or world. Stage only reviewed, authorized files with recorded hashes in a fresh profile. Do not automatically trust new files, relax input checks, or count a preparation run as gameplay evidence.
+
 ## Managed Inputs
 
 Use this section for a selected local or shared manager. With the manager off, continue to [Preparation](#preparation) with a complete explicit runtime profile. Never bypass a failed gate by running its directory directly.
@@ -84,6 +90,8 @@ The owner uses the same computer for other work, so a game that needs nothing fr
 - Standard Forge can still show for about a second before it goes back. A window that stays in front, or a mouse that jumps, is a finding for the workflow feedback, not something for the owner to live with.
 
 ## Shutdown And Handoff
+
+Report startup readiness, test results and shutdown separately. For managed runs use the [session outcomes](../tools/dependency-manager/README.md#managed-verification-sessions-and-refresh). For example, a server may exit cleanly after a client start is refused. Report the refused start and the clean server exit. Check the recorded events directly for older records missing separate fields.
 
 Require graceful quits/stops for ordinary completion. The supervisor's Windows job contains its own child processes; an unexpected supervisor exit terminates that process tree and leaves partial evidence. It never authorizes ending another project's Java process. A forced stop fails normal completion. An intentional interruption test is labeled separately and must verify recovery afterward.
 

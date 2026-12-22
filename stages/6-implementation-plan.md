@@ -475,6 +475,8 @@ Use these evidence tiers consistently:
 
 Higher numbers are not automatically better or mandatory. Select tiers from the behavior and risk. For every planned check, record the tier, the evidence it supplies, and important evidence it cannot supply.
 
+Before asking the owner for another player or computer, check whether a [second development client](7-implementation.md#second-development-client) on the same machine can supply the independent view. Prefer that route for visibility, tracking and synchronization when resources and authorization allow. If the claim needs a different network, independent hardware, a human action or a packaged client, name that requirement and plan a check that actually covers it.
+
 Ask during planning, "What reasonable configuration might a real player or pack author choose that could expose a weak default or hidden assumption?" Where configuration materially affects the outcome, include a representative demanding case in the relevant issue's Verification. For example, a player might restrict placement to one uncommon biome while leaving the search budget at its default.
 
 Record why the choice is plausible, the reproducible inputs, the expected result or allowed fallback, and what to observe. Where useful, compare against the defaults with other inputs held constant. Check practical costs such as wait time when they affect usability. Invalid inputs and maximum-value tests answer different questions. Reuse an existing scenario when it covers the risk. If the result calls an approved default into question, bring the evidence back to the owning stage before changing it.

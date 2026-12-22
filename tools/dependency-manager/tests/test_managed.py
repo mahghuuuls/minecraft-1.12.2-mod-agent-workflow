@@ -100,6 +100,7 @@ class Managed(Fixture):
         self.assertEqual(['client'],Children.starts)
         summary = result['outcome']
         self.assertTrue(summary['simulated'] and summary['launched'] and summary['shutdown'])
+        self.assertTrue(summary['startupReady'] and summary['supervisorPassed'])
         self.assertFalse(summary['joined'] or summary['verifiedCriteria'])
         self.assertFalse((self.dest/'active.lock').exists())
         record = self.home/'runs'/result['runId']/'run.json'
@@ -202,8 +203,31 @@ class Managed(Fixture):
         with patch.object(managed_session.GuardedJob,'start',revoke):
             result = self.launch(code=4,steps=[dict(action='start',side=s,timeout=5) for s in ('server','client')])
         self.assertEqual(['server'],Children.starts)
+        self.assertFalse(result['outcome']['startupReady'])
+        self.assertFalse(result['outcome']['supervisorPassed'])
+        self.assertTrue(result['outcome']['shutdown'])
         self.assertFalse(result['outcome']['verifiedCriteria'])
         self.assertFalse((self.dest/'active.lock').exists())
+
+    def test_username_cache_is_a_narrow_exception(self):
+        name = 'server/usernamecache.json'
+        path = self.a/name
+        path.parent.mkdir(exist_ok=True)
+        key = '12345678-1234-5678-1234-567812345678'
+        path.write_text(json.dumps({key:'Test_Player'}))
+        installed(self.a,{},{})
+        with self.assertRaisesRegex(ValueError,'prepared input changed'):
+            installed(self.a,{name:'0'*64},{})
+        with self.assertRaisesRegex(ValueError,'generated dependency changed'):
+            installed(self.a,{},{name:'0'*64})
+        for bad in [[],{'not-a-uuid':'Player'},{key:42},{key:'invalid/name'}]:
+            path.write_text(json.dumps(bad))
+            with self.assertRaisesRegex(ValueError,'invalid server username cache'):
+                installed(self.a,{},{})
+        path.write_text('{}')
+        (path.parent/'anothercache.json').write_text('{}')
+        with self.assertRaisesRegex(ValueError,'unexpected runtime input'):
+            installed(self.a,{},{})
 
     def test_generated_config_only_on_owned_live_server(self):
         cfg = self.a/'server/config'

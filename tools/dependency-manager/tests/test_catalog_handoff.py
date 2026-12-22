@@ -145,7 +145,8 @@ class Handoff(Campaign):
         verdict.data.update(failed="1")
         failed = verdict.verdict(status="failed",simulated=True)
         self.assertFalse(failed["verifiedCriteria"])
-        self.assertFalse(failed["shutdown"])
+        self.assertFalse(failed["supervisorPassed"])
+        self.assertTrue(failed["shutdown"])
         self.assertEqual(read(self.profile/"current.json")["revision"],updated)
         self.handoff(4)
         self.cli("lock","--inspection",str(self.info),"--update","--approve",updated,

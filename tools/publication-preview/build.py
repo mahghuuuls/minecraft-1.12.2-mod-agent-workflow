@@ -44,6 +44,9 @@ def markdown(source):
     script = ("$ErrorActionPreference='Stop'; [Console]::InputEncoding=[Text.UTF8Encoding]::new($false); "
               "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); "
               "[Console]::Write((ConvertFrom-Markdown -InputObject ([Console]::In.ReadToEnd())).Html)")
+    # On Windows, text-mode stdin would expand existing CRLF to CRCRLF.
+    # Normalize only the renderer input. The copyable page keeps its original text.
+    source = source.replace('\r\n', '\n')
     run = subprocess.run(['pwsh', '-NoProfile', '-NonInteractive', '-Command', script],
                          input=source, encoding='utf-8', capture_output=True, timeout=45)
     require(run.returncode == 0, f"Markdown rendering failed. Check PowerShell 7. {run.stderr}")
@@ -58,6 +61,7 @@ class Page(HTMLParser):
     def __init__(self, images):
         super().__init__()
         self.images = images
+        self.links = set()
         self.parts = []
         self.notes = set()
 
@@ -80,6 +84,7 @@ class Page(HTMLParser):
             if tag == 'a':
                 url = attrs.get('href') or ''
                 if urlsplit(url).scheme in ('https', 'http') and urlsplit(url).hostname:
+                    self.links.add(url)
                     extra = f' href="{escape(url)}" target="_blank" rel="noopener noreferrer"'
                 else:
                     self.notes.add('Relative and non-web links are displayed as text.')
@@ -139,7 +144,7 @@ def build(source, output):
     output = output.resolve()
     data = json.loads(source.read_text(encoding='utf-8-sig'))
     fields(data, ['title', 'version', 'stage'],
-           ['summary', 'page', 'images', 'gallery', 'icon', 'listing', 'changelog',
+           ['summary', 'page', 'images', 'guides', 'gallery', 'icon', 'listing', 'changelog',
             'settings', 'artifact', 'fileNote', 'checks'])
     require(data['stage'] in ('review', 'handoff', 'demo'), 'Unknown preview stage')
     for key in ('title', 'version', 'summary', 'changelog', 'fileNote'):
@@ -167,12 +172,25 @@ def build(source, output):
         text(data.get('fileNote'))
     mappings = data.pop('images', {})
     require(isinstance(mappings, dict) and (not mappings or 'page' in data), 'Invalid image mappings')
+    guides = data.pop('guides', {})
+    require(isinstance(guides, dict) and (not guides or 'page' in data), 'Invalid guide mappings')
     if 'page' in data:
         data['page'] = text((base / text(data['page'])).read_bytes().decode('utf-8-sig'))
         page = Page({text(url): image(base / text(file)) for url, file in mappings.items()})
         page.feed(markdown(data['page']))
         page.close()
         data['rendered'] = ''.join(page.parts)
+        if guides:
+            data['guides'] = {}
+            for url, file in guides.items():
+                require(url in page.links, 'Guide URL must match a web link on the mod page')
+                path = base / text(file)
+                require(path.suffix.lower() == '.md', 'Expected a local Markdown guide')
+                guide = Page(page.images)
+                guide.feed(markdown(text(path.read_text(encoding='utf-8-sig'))))
+                guide.close()
+                data['guides'][url] = ''.join(guide.parts)
+                page.notes.update(guide.notes)
         data['notes'] = sorted(page.notes)
         for note in data['notes']:
             print(note, file=sys.stderr)

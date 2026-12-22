@@ -79,6 +79,10 @@ pre{overflow:auto;padding:14px}article table{display:block;overflow:auto}td,th{p
 footer{padding:22px 0 32px}
 dialog{border:0;border-radius:12px;color:var(--ink);padding:20px;width:min(600px,94vw)}
 dialog::backdrop{background:#0c1a2abe}dialog textarea{margin-top:12px;width:100%;height:200px}
+#guide{width:min(880px,94vw);overflow-wrap:anywhere;padding-top:0}
+#guide .row{position:sticky;top:0;padding:14px 0;background:white;border-bottom:1px solid var(--line)}
+#guideBody{padding-top:16px}
+#rendered a.local::after{content:" (local preview)";font-size:.85em}
 @media(max-width:850px){.grid{grid-template-columns:1fr}.card{padding:16px}main{padding-top:17px}.identity{padding-bottom:20px}.top{letter-spacing:.8px}#icon{width:54px;height:54px}}
 @media(max-width:470px){nav{gap:16px}nav button{font-size:14px}.top,#badge{font-size:10px}.controls{gap:5px}.controls button{padding:6px 9px}#viewer{padding:9px}#version{font-size:13px}}
 </style>
@@ -117,6 +121,9 @@ dialog::backdrop{background:#0c1a2abe}dialog textarea{margin-top:12px;width:100%
 </main>
 <footer>Local snapshot · Check the platform’s own preview before publishing. Nothing is uploaded here.</footer>
 <div role="status" id="feedback"></div>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="row"><strong id="guideTitle">Local guide preview</strong><button id="backToPage">Back to mod page</button></div>
+<article id="guideBody"></article></dialog>
 <dialog id="large"><div class="row"><strong id="largeTitle"></strong><button id="dismiss">Close</button></div><img id="original" alt=""></dialog>
 <dialog id="fallback"><div class="row"><h2>Press Ctrl+C to copy</h2><button id="close">Close</button></div>
 <textarea readonly aria-label="Selected text for copying"></textarea></dialog>
@@ -192,6 +199,21 @@ if(data.page){
   section('page','Mod page');
   $('raw').value=data.page;
   $('rendered').innerHTML=data.rendered;
+  if(data.guides){
+    $('backToPage').onclick=()=>$('guide').close();
+    for(const link of $('rendered').querySelectorAll('a[href]')){
+      const url=link.getAttribute('href');
+      if(!Object.hasOwn(data.guides,url))continue;
+      link.classList.add('local');
+      link.setAttribute('aria-haspopup','dialog');
+      link.onclick=event=>{
+        event.preventDefault();
+        $('guideBody').innerHTML=data.guides[url];
+        $('guide').showModal();
+        $('guide').scrollTop=0;
+      };
+    }
+  }
   if(data.notes.length){
     $('notes').textContent=data.notes.join(' ');
     $('notes').hidden=false;
@@ -244,7 +266,7 @@ if(data.gallery){
   };
   $('dismiss').onclick=()=>$('large').close();
   document.addEventListener('keydown',e=>{
-    if($('gallery').hidden||$('fallback').open||$('large').open||e.altKey||e.metaKey||e.ctrlKey)return;
+    if($('gallery').hidden||$('fallback').open||$('large').open||$('guide').open||e.altKey||e.metaKey||e.ctrlKey)return;
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
       e.preventDefault(); show(pos+(e.key==='ArrowLeft'?-1:1));
     }

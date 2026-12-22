@@ -152,6 +152,14 @@ Set `"result": true` in each Toolkit proof bundle. The manager needs the structu
 
 During that paired launch the server can already have written Forge, Cleanroom and Fugue defaults. The client launch check allows six specific generated server paths and the expected expansion of the server settings by the Toolkit versions in the recipe, with the staged and default values only. A preparation made before `leaveMouseAlone` was added is refused at that check: prepare a fresh name. Explicitly staged configs and bundles still have to match. This exception applies only while the owned server runs. After play, changed settings or new files can make a preparation ineligible for reuse, refresh or a fresh readiness check with `verify`. Keep the run record and supervisor evidence for inspection and prepare a fresh name for another session if the check fails.
 
+The exact unpinned server output `server/usernamecache.json` may contain Forge's UUID-to-player-name map. Invalid entries, unrecognized files and changes to pinned inputs still block reuse. A new mod configuration needs review before staging. See [generated configuration preflight](../../procedures/isolated-cleanroom-validation.md#generated-configuration-preflight).
+
+Read the run results independently:
+
+- `launched` means at least one process started. `startupReady` means every planned start reached readiness.
+- `supervisorPassed` reports whether the session plan completed successfully. Check `assertionFailed`, `criteria`, discovery and the overall command result separately. A failed session never earns verified criteria.
+- `shutdown` means every launched process had a recorded clean exit, even if a later start or test failed. No launch, missing exits, forced cleanup and interruptions do not establish a clean shutdown.
+
 ### Expected command refusals
 
 With Toolkit 1.14.0 or later, prefer a bundle step with `expectFailure`: it passes as an ordinary assertion, so use a normal criterion with `"predicate":"command.failure"` and the declared text in `expected`, in a bundle that ends `done`. The way below works with every version in the recipe.
