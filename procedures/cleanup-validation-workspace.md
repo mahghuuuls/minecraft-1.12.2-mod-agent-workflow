@@ -55,6 +55,27 @@ Inventory loader-extracted dependencies and files produced during play as well a
 
 Before deleting original files, read back every archived payload, verify its digest and the path map, and test a representative restoration from each recovery method into a separate directory. Check each restored file's size and SHA-256. Record the recovery instructions in the handoff. Include archive overhead in the net savings. Where retained files benefit from transparent compression, preserve their paths and verify their contents. Report allocated-byte savings separately from logical-byte reductions.
 
+## Owner-requested space recovery
+
+Use this section only when the owner asks to free as much space as possible in a project, for example with the [`free-space` skill](../skills/free-space/SKILL.md). It can run at any time, also after closure. The request authorizes this section for that one project, without a list for approval. An agent may suggest it when the drive is nearly full, but the owner starts it.
+
+The [space saver tool](../tools/space-saver/README.md) archives old test folders with each distinct file kept once, so their contents stay recoverable. That is why this section replaces the "Always keep" list of [Retiring completed runtimes](#retiring-completed-runtimes) and also covers staging folders, installations without a runtime manifest, and superseded evidence packs. Do not use it to get around a refusal of the `retire` command during ordinary work.
+
+1. Record the size of the whole project directory, as in [Apply the approved list](#apply-the-approved-list), and the free space on its drive.
+2. Read the ledger and the active issue. List the folders that a game, build, session or test in progress uses now, and any folder here that another project uses at its path, such as a pinned library source. Pass each with `--keep`, including the mod repository while a build runs. A folder that only this project might need later is not a reason to keep it: restore it then. With no such use, keep nothing.
+3. Stop games and servers that you started, after saving. Leave other running programs alone; the tool keeps their folders.
+4. Run `plan`. For each folder it keeps, find out why:
+   - A lock: check that no process uses the folder and that the session it names has ended, then pass `--accept-lock`. Keep the folder when you cannot tell.
+   - A linked Git worktree: remove it with `git worktree remove` only when a branch or tag contains its commit and `git status --short --ignored` lists nothing but rebuildable output. That command deletes ignored files, such as test worlds, without a warning. Otherwise keep it.
+   - Anything else, such as a link: keep it.
+5. Look for other large folders of old test files under `workspace/validation/`. Pass each with `--also` when no current record needs it at its path: a copied installation, or an evidence pack that a newer capture of the same campaign replaced. Name a pack's own folder, not a folder above it. Search the issues for its path first: the workspace validator needs every pack that a Done issue names. Keep those and the current pack of each campaign.
+6. Run `apply` in the background, then `verify`. If `apply` kept or partly removed a folder, resolve the reason it gives and run it again. Do not remove a folder by other means.
+7. Compress the logs and other text evidence that stay, when they are large. On an NTFS drive this keeps every path and hash. Pictures and archives do not shrink. First check that no folder under the target is a link or junction, because the command follows it out of the project. Run it from PowerShell, not while a game or timed test runs: `compact.exe /C /S:"<absolute path of the folder>" /I /Q /EXE:LZX`.
+8. Run `scripts/validate-workspace.ps1`. When a live record points into an archived folder, add the archive name to it.
+9. Measure again as in step 1. Record both sizes, the percentage saved, the change in free drive space and the archive folder in the ledger. Compression shows only in the free drive space.
+
+Protected instances, the owner's modpacks, shared caches, other projects and private staging outside the checkout stay outside this section. So do release JARs, documentation, artwork and mod source. Deleting the archives themselves is a separate owner decision.
+
 ## Apply the approved list
 
 Take the starting measurement before creating recovery archives, compressing files or removing anything. Measure the whole project directory containing the workflow checkout and its workspace. Include hidden files, repositories, runtime and staging data. Record the absolute root and the measurement method. Count logical file bytes without following directory links into other projects or shared caches. Report any inaccessible paths or concurrent writes that affect the comparison.

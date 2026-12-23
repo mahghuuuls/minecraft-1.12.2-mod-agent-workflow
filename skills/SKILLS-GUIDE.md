@@ -4,7 +4,7 @@ What each optional skill does, the failure it remedies, when it earns its place,
 
 Every skill here is a **remedy**. Each one exists because a specific agent failure was observed while running this workflow, and correcting it in every message got tiresome. If your agent is following the workflow as written, none of these will improve anything.
 
-Three of them (`validation-session`, `close-campaign`, `release-check`) are also **moment triggers**: they carry no rule of their own and only put the owning guideline or procedure in front of the agent at the moment it is due. An agent may invoke one itself when it reaches that moment.
+Five of them (`validation-session`, `close-campaign`, `release-check`, `refresh-workflow`, `free-space`) are also **moment triggers**: they carry no rule of their own and only put the owning guideline or procedure in front of the agent at the moment it is due. An agent may invoke one itself when it reaches that moment, except `free-space`, which only the owner starts.
 
 The skills are also starting points, not finished products. If one almost fits, ask your agent to tweak it - the wording, the rules, the output shape - until it matches how you work.
 
@@ -65,6 +65,14 @@ Run this in each project after a workflow release, a Toolkit release or a change
 **Failure it remedies:** none in an agent; it replaces an owner chore. After each workflow update or Toolkit release, the owner typed the same instruction into every running agent: update the workflow from the repository, learn its changes, continue the cycle on them, and switch the tests and instances to the newer Toolkit.
 
 **Where observed:** the owner's own practice across several concurrent projects, recorded 2026-11-22 after the Toolkit 1.10.0 release.
+
+### `free-space`
+
+Run this in a project when the disk is nearly full. It follows **Owner-requested space recovery** in `procedures/cleanup-validation-workspace.md`: old test games and staging folders go into archives that hold each distinct file once, and the folders are removed. Your call is the approval, so the agent does not come back with a list. An archived test game can be restored.
+
+**Failure it remedies:** test installations that stay after their campaign. Each one repeats the same libraries, assets and mods.
+
+**Where observed:** 23 mod projects on one drive, 2026-12-22. About 320 GB of 462 GB was in `workspace/runtime/`. One project held 65 GB there, with an estimated 1.2 GB of distinct files.
 
 ### `standards-review`
 

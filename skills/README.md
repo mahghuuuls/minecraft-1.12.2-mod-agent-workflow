@@ -16,7 +16,7 @@ A skill does not fix the drift; the agent will do it again. What it replaces is 
 
 ## Moment triggers
 
-Four skills are of a second kind. `validation-session`, `close-campaign`, `release-check`, and `refresh-workflow` add no rule of their own; each says "read this guideline or procedure now, then do it" at a moment where the right procedure is often skipped or started from memory: before the session map, after the last card, after the release commit, after a workflow update or a Toolkit release. Install them when those moments keep going wrong. An agent may invoke a moment trigger itself when it reaches the moment, and it may re-invoke one after a context loss; the workflow neither requires nor forbids that.
+Five skills are of a second kind. `validation-session`, `close-campaign`, `release-check`, `refresh-workflow`, and `free-space` add no rule of their own; each says "read this guideline or procedure now, then do it" at a moment where the right procedure is often skipped or started from memory: before the session map, after the last card, after the release commit, after a workflow update or a Toolkit release, when the disk is nearly full. Install them when those moments keep going wrong. An agent may invoke a moment trigger itself when it reaches the moment, except `free-space`, which only the owner starts, and it may re-invoke one after a context loss; the workflow neither requires nor forbids that.
 
 ## The Skills
 
@@ -32,6 +32,7 @@ Start from the symptom:
 - Paperwork behind the work: `records-sync`.
 - Agent resuming in the wrong place or on stale rules: `read-before-resume`.
 - Workflow, shared preferences or Toolkit changed during a project: `refresh-workflow`.
+- Old test games fill the disk: `free-space`.
 
 Install only what the observed problem calls for. The failure log, not the catalogue, is the shopping list. Full detail on each skill, including the documented failures behind it, is in **[SKILLS-GUIDE.md](SKILLS-GUIDE.md)**.
 
@@ -49,6 +50,9 @@ Install only what the observed problem calls for. The failure log, not the catal
 
 - **`refresh-workflow/`** checks the workflow, compares shared owner defaults with the configured private backup, reviews project settings and checks the latest released Toolkit. Run it in each affected project even if only your preferences changed.
   *A moment trigger; it replaces the same instruction typed into every running agent.*
+
+- **`free-space/`** frees as much disk space as possible in one project. It archives old test games and staging folders with each distinct file kept once, removes the folders and rebuildable output, and reports the space saved. Calling it is the approval. Run it in each project you want to shrink.
+  *A moment trigger; only the owner starts it.*
 
 - **`release-check/`** builds the release jar from the committed revision, inspects it from the inside, and sees it discovered once in the test instance, in the order `procedures/release-build-and-discovery.md` specifies. Use it after the release-preparation commit.
   *A moment trigger; the failures it protects against (daemon lock, stale jar, inferred inspection) were met on Claude Fable 5.1.*

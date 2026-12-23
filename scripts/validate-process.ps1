@@ -104,6 +104,9 @@ $requiredPaths = @(
     'tools/save-scan/save_scan.py',
     'tools/save-scan/README.md',
     'tools/save-scan/tests/test_save_scan.py',
+    'tools/space-saver/space_saver.py',
+    'tools/space-saver/README.md',
+    'tools/space-saver/tests/test_space_saver.py',
     'tools/session-log/session-log.cmd',
     'tools/session-log/session-log.ps1',
     'tools/session-log/README.md',
@@ -177,6 +180,7 @@ $requiredProcessText = [ordered]@{
     'stages/2-feasibility-research.md' = @('tools/mod-jar/mod-jar.cmd find')
     'skills/validation-session/SKILL.md' = @('scripts/validate-workspace.ps1', 'tools/session-log/session-log.cmd', 'tools/mod-jar/mod-jar.cmd check')
     'skills/close-campaign/SKILL.md' = @('procedures/close-campaign.md')
+    'skills/free-space/SKILL.md' = @('procedures/cleanup-validation-workspace.md', 'tools/space-saver/README.md')
     'skills/release-check/SKILL.md' = @('procedures/release-build-and-discovery.md')
     'skills/standards-review/SKILL.md' = @('procedures/independent-review-brief.md')
     'procedures/close-campaign.md' = @('scripts/validate-workspace.ps1', 'tools/evidence-pack/evidence-pack.cmd', 'procedures/independent-review-brief.md')
