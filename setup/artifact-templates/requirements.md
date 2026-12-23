@@ -36,7 +36,8 @@
 
 ## Client And Server Requirements
 
--
+- Required installation sides and behavior on each:
+- [Version policy](../../stages/3-requirements-definition.md#client-and-server-version-policy), exceptions, mismatch message and acceptance cases when applicable:
 
 ## Multiplayer Requirements
 

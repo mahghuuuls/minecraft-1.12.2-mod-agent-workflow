@@ -57,6 +57,7 @@ Use [Stage Transition Preferences](../guidelines/process-control.md#stage-transi
 Record reusable packaged-runtime preferences once. [Test Instance](../guidelines/project-defaults.md#test-instance) owns the choice between an isolated runtime and a shared launcher instance. The fields below describe the shared-instance option.
 
 - Launcher:
+- [Playable instance preparation](../guidelines/manual-validation.md#prepare-playable-instances) preferences, available players and local multiplayer options:
 - Instance name and path:
 - Shared instance template and version, if selected:
 - Baseline mod list location (captured after the first world join, before adding project mods):

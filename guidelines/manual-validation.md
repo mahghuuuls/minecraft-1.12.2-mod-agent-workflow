@@ -12,6 +12,14 @@ Use it when an approved implementation issue requires the owner to interact with
 - Collect logs and other agent-accessible evidence directly instead of making the owner relay it.
 - Make a successful result easy to report and a failed result precise enough to investigate.
 
+## Prepare playable instances
+
+By default the agent prepares each authorized local test environment before asking anyone to play. Read the saved launcher and player preferences first. Resolve only missing facts that affect the test, including available players, accounts, machines and network access. Use [Preparation for Approved Tests](process-control.md#preparation-for-approved-tests) for authorization. Leave personal packs untouched. Never assume access to a second account, transfer files or expose a server without permission.
+
+If the check needs two player records, prefer automation with distinct test identities on separate isolated clients and a loopback server when supported. Check the [isolated runtime limits](../procedures/isolated-cleanroom-validation.md) and obtain any necessary exception first. Two local views cannot prove separate human or machine behavior. If that distinction matters, arrange the required participants or report the gap.
+
+Prepare a named, usable profile for each local player and the dedicated server when needed. For an owner-operated launcher, verify discovery where accessible and give the exact launch location. For a remote participant, identify any import and verification still needed. Report installed files, launcher visibility, successful startup and connection separately, with unverified steps explicit. An overrides ZIP alone cannot establish readiness. Run authorized automated steps yourself before requesting residual human observations.
+
 ## Before The Session
 
 Re-read this file and the Manual Observability section of every issue in the session before writing the session map, as they are on disk now and not as remembered. Re-read both again after any context loss (a compaction, a new session, a long break) before the next card. A card written from the memory of this file misses the rule added since; a card written from the memory of the issue misses the observable the contract named. An agent may use a reminder of its own, such as an installed skill, to trigger the re-read; the rule holds without one.

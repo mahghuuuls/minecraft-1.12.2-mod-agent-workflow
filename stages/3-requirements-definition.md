@@ -152,6 +152,10 @@ When more than one kind of user or another mod takes part in a feature, such as 
 
 Show the owner the stories in plain words, with one concrete example, and get them confirmed or corrected before the detailed requirements are drafted. Do this even when the request came as a technical brief or from another project's agent, because its wording can hide who chooses. Record the confirmed stories under Actors And Usage Context in the requirements artifact and derive the requirements from them. In a Change Cycle, write stories only for the behavior that changes.
 
+## Client and server version policy
+
+When installation is required on both sides, decide explicitly whether different versions of this mod may connect. Recommend an exact match unless compatibility across versions has been established. Record the owner's decision and expected rejection message, including installed and required versions and which side needs updating. For intentional exceptions, define supported pairs, shared behavior and protocol constraints. Specify acceptance checks with matching versions and both newer-client and newer-server combinations, including allowed and rejected pairs where applicable. Decide dependency minimums and configuration synchronization separately.
+
 ## Modpack Compatibility
 
 Turn the [compatibility findings](2-feasibility-research.md#modpack-compatibility) into observable requirements for each material interaction in scope. Define what must coexist, what other mods' entities or content must participate, and what named integrations must do. Include the relevant defaults, conditions, behavior when an optional partner is unavailable, and conflict behavior. Give each support promise acceptance criteria at its stated breadth.
