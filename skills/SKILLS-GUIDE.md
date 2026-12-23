@@ -4,7 +4,7 @@ What each optional skill does, the failure it remedies, when it earns its place,
 
 Every skill here is a **remedy**. Each one exists because a specific agent failure was observed while running this workflow, and correcting it in every message got tiresome. If your agent is following the workflow as written, none of these will improve anything.
 
-Five of them (`validation-session`, `close-campaign`, `release-check`, `refresh-workflow`, `free-space`) are also **moment triggers**: they carry no rule of their own and only put the owning guideline or procedure in front of the agent at the moment it is due. An agent may invoke one itself when it reaches that moment, except `free-space`, which only the owner starts.
+Five of them (`validation-session`, `close-campaign`, `release-check`, `refresh-workflow`, `free-space`) are also **moment triggers**: they carry no rule of their own and only put the owning guideline or procedure in front of the agent at the moment it is due. An agent may invoke one itself when it reaches that moment, subject to the owning procedure’s authorization rules.
 
 The skills are also starting points, not finished products. If one almost fits, ask your agent to tweak it - the wording, the rules, the output shape - until it matches how you work.
 
@@ -68,7 +68,7 @@ Run this in each project after a workflow release, a Toolkit release or a change
 
 ### `free-space`
 
-Run this in a project when the disk is nearly full. It follows **Owner-requested space recovery** in `procedures/cleanup-validation-workspace.md`: old test games and staging folders go into archives that hold each distinct file once, and the folders are removed. Your call is the approval, so the agent does not come back with a list. An archived test game can be restored.
+Confirmed upload normally triggers the procedure automatically. You can also request it directly. It follows **Maximum recoverable cleanup** in `procedures/cleanup-validation-workspace.md`: old test games and staging folders go into archives that hold each distinct file once, and the folders are removed. Your call is the approval, so the agent does not come back with a list. An archived test game can be restored.
 
 **Failure it remedies:** test installations that stay after their campaign. Each one repeats the same libraries, assets and mods.
 

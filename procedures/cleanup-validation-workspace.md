@@ -1,6 +1,12 @@
-# Clean Up Validation Files at Closure
+# Clean Up Validation Files
 
-Initiate this review at every Initial Development or Change Cycle closure without waiting for an owner reminder. Review the project-owned validation staging and isolated runtime directories used by the closing work. Record the outcome in the ledger, including when there are no candidates, cleanup was declined or deferred, or a list awaits approval. For an older closed cycle, use the same procedure when cleanup is requested.
+## Release cleanup
+
+At Initial Development or Change Cycle closure, record the [disposition](#ledger-and-inventory) in the closing entry. For a release awaiting upload, record `Deferred` with the release identity and reason (waiting for upload confirmation). Leave files available for corrections. Continue normal [campaign retirement](#retiring-completed-runtimes). For work without a new release, record `No candidates` when applicable or use the [separate list](#ledger-and-inventory) for its own remaining disposable files. A correction to an unpublished packet carries the same pending release forward.
+
+When the owner confirms uploading the identified release, run [maximum recoverable cleanup](#maximum-recoverable-cleanup) by default for this project. Pending platform review counts. A public URL is optional. Preparing a packet, approving closure or pushing to Git alone does not trigger recovery. If confirmation arrived early, act once release work is complete. Honor an owner's opt-out, delay or narrower scope. Clarify an ambiguous release before acting.
+
+Check the release entry first. Record the trigger and `Approved pending application`, then refresh the inventory and run the procedure. Do not repeat completed cleanup for listing edits, subsequent approval or repeated reports. For blocked work record the reason, affected paths and retry condition. Resume only the outstanding work after rechecking safety. Update the same entry with the outcome and recovery instructions. Cleanup does not block publication or closure.
 
 ## Dependency records
 
@@ -8,9 +14,9 @@ For [managed profiles](isolated-cleanroom-validation.md#managed-inputs), include
 
 Project cleanup never evicts shared cache files. Leave shared maintenance for a separate owner decision. There is no automatic eviction or migration. If a disposable cache disappears, replan offline using the approved lock, report exact missing inputs and restore only from authorized sources. A cache miss grants no new download or access rights.
 
-Include any [private staging](isolated-cleanroom-validation.md#private-staging) outside the checkout in the closure inventory. Authorization to stage does not authorize deletion. List only project-owned copies individually for approval after checking retained references and a byte-identical recovery source. Leave unknown files, shared directories and originals alone.
+Include any [private staging](isolated-cleanroom-validation.md#private-staging) outside the checkout in the inventory for separate approval. Authorization to stage does not authorize deletion. List only project-owned copies individually for approval after checking retained references and a byte-identical recovery source. Leave unknown files, shared directories and originals alone.
 
-## Prepare the closure briefing
+## Ledger and inventory
 
 In the current workflow or cycle ledger entry, use a bullet such as `- Validation cleanup: No candidates`. The disposition is one of `No candidates`, `Awaiting decision`, `Declined`, `Deferred`, `Approved pending application`, `Partially applied`, or `Applied`. Put the supporting list, decision, skips or size report on the following lines. Update the field when a pending decision is resolved or an approved list is applied.
 
@@ -18,7 +24,7 @@ In the current workflow or cycle ledger entry, use a bullet such as `- Validatio
 2. Check the setup, ledger, baselines, release handoffs, evidence manifests, runtime profiles and regression instructions for dependencies on the candidates. Include parked and newer cycles, outstanding defect reproductions, pending reviews and backups. A server installed for an old pilot may now supply the only pinned library cache for future tests. Keep it at the recorded path.
 3. Keep the mod repository, canonical and retained release JARs, documentation, artwork, evidence packs, and anything still needed to interpret or repeat a test. This includes unique logs, results, configurations, fixtures, worlds, scripts and pinned offline inputs. Shared instances, reference packs, other projects and machine-wide caches are outside the cleanup scope.
 4. Propose generated scratch output or redundant copies from disposable runs. For each candidate, establish why its **path** can disappear and how to reproduce its contents if needed. For a duplicate, verify a retained copy outside the entire removal list by size and SHA-256. For evidence already captured in a pack, run the [evidence pack verification](../tools/evidence-pack/README.md) and establish that the pack covers the specific evidence. Keep uncertain items. Preserve independent files in reusable runtimes because hard links can couple writes across tests or cause a runtime integrity check to refuse a launch.
-5. Installations retired under [Retiring completed runtimes](#retiring-completed-runtimes) are reported, not proposed. At the ordinary closure briefing, show the exact proposed paths (a file list grouped by run is sufficient), their purpose, estimated reclaimable space, and significant items kept for reuse. Request cleanup approval only when there are candidates. The owner may approve the list in the same reply as closure, decline it, or defer it. Closure approval alone leaves the files in place. A deferred cleanup can be handled after handoff.
+5. Report completed campaign retirements separately. For proposed removals outside [maximum recoverable cleanup](#maximum-recoverable-cleanup), show exact paths grouped by run, purpose, estimated reclaimable space and important retained items. Ask for separate list approval only for those candidates. A decline or deferral leaves them in place. Never treat upload confirmation as permission for these extra removals.
 
 ### Retiring completed runtimes
 
@@ -43,7 +49,7 @@ Never touch a shared or protected instance. Ask the owner only for something out
 
 Mention disk use in a report only when it matters: low free space on the drive, or growth far above what the work explains.
 
-At closure, retire any remaining disposable installation the same way and report it in the cleanup disposition. Propose its staging directories in the closure briefing, because they hold replay inputs. The next cycle prepares a fresh runtime from pinned inputs when its tests need one. Record a specific dependency for each installation or directory that must remain available. Measure the remaining footprint by purpose so that collections of small assets and both client and server copies are included.
+At final cleanup, use the applicable [release cleanup route](#release-cleanup). Record specific dependencies for retained installations and staging directories. Measure the remaining footprint by purpose, including client and server copies. A later cycle can rebuild from pinned inputs or restore archived folders.
 
 Build the retirement inventory around three dispositions:
 
@@ -55,9 +61,9 @@ Inventory loader-extracted dependencies and files produced during play as well a
 
 Before deleting original files, read back every archived payload, verify its digest and the path map, and test a representative restoration from each recovery method into a separate directory. Check each restored file's size and SHA-256. Record the recovery instructions in the handoff. Include archive overhead in the net savings. Where retained files benefit from transparent compression, preserve their paths and verify their contents. Report allocated-byte savings separately from logical-byte reductions.
 
-## Owner-requested space recovery
+## Maximum recoverable cleanup
 
-Use this section only when the owner asks to free as much space as possible in a project, for example with the [`free-space` skill](../skills/free-space/SKILL.md). It can run at any time, also after closure. The request authorizes this section for that one project, without a list for approval. An agent may suggest it when the drive is nearly full, but the owner starts it.
+Run this section on [confirmed upload](#release-cleanup) or at any time the owner directly requests maximum recovery, including through the [free-space skill](../skills/free-space/SKILL.md). Either trigger authorizes this procedure for the identified project without a separate list approval. Low disk space alone permits a suggestion or plan only. Keep live dependencies and protected files in place. Archive recoverable test data and discard only verified rebuildable output within the tool's scope.
 
 The [space saver tool](../tools/space-saver/README.md) archives old test folders with each distinct file kept once, so their contents stay recoverable. That is why this section replaces the "Always keep" list of [Retiring completed runtimes](#retiring-completed-runtimes) and also covers staging folders, installations without a runtime manifest, and superseded evidence packs. Do not use it to get around a refusal of the `retire` command during ordinary work.
 
@@ -66,14 +72,14 @@ The [space saver tool](../tools/space-saver/README.md) archives old test folders
 3. Stop games and servers that you started, after saving. Leave other running programs alone; the tool keeps their folders.
 4. Run `plan`. For each folder it keeps, find out why:
    - A lock: check that no process uses the folder and that the session it names has ended, then pass `--accept-lock`. Keep the folder when you cannot tell.
-   - A linked Git worktree: remove it with `git worktree remove` only when a branch or tag contains its commit and `git status --short --ignored` lists nothing but rebuildable output. That command deletes ignored files, such as test worlds, without a warning. Otherwise keep it.
+   - A linked Git worktree: keep it during automatic upload cleanup. For a direct maximum recovery request, remove it with `git worktree remove` only when a branch or tag contains its commit and `git status --short --ignored` lists nothing but rebuildable output. That command deletes ignored files, such as test worlds, without a warning. Otherwise keep it.
    - Anything else, such as a link: keep it.
-5. Look for other large folders of old test files under `workspace/validation/`. Pass each with `--also` when no current record needs it at its path: a copied installation, or an evidence pack that a newer capture of the same campaign replaced. Name a pack's own folder, not a folder above it. Search the issues for its path first: the workspace validator needs every pack that a Done issue names. Keep those and the current pack of each campaign.
+5. Look for other large folders of old test files under `workspace/validation/` and project-owned scratch folders elsewhere under `workspace/`. Check ownership and exclude current evidence, protected paths and uncertain contents first. Pass each with `--also` when no current record needs it at its path: a copied installation, or an evidence pack that a newer capture of the same campaign replaced. Name a pack's own folder, not a folder above it. Search the issues for its path first: the workspace validator needs every pack that a Done issue names. Keep those and the current pack of each campaign.
 6. Search the records of the projects this one was tested with, or shares files with, for the path of each folder that would go. Look in their `workspace/documentation/`, and only read there. Read the result before you start `apply`; never run both in one command. When a record names such a folder, keep the folder, or check by SHA-256 that a folder that stays holds the same files and give that project's agent or the owner the new path.
-7. Run `apply` in the background, then `verify`. If `apply` kept or partly removed a folder, resolve the reason it gives and run it again. Do not remove a folder by other means.
+7. Run `apply` in the background, then `verify`. Stop on verification failure and preserve all remaining originals and archives. Test a representative restore to a fresh directory. If `apply` kept or partly removed a folder, resolve the reason it gives and run it again. Do not remove a folder by other means.
 8. Compress the logs and other text evidence that stay, when they are large. On an NTFS drive this keeps every path and hash. Pictures and archives do not shrink. First check that no folder under the target is a link or junction, because the command follows it out of the project. Run it from PowerShell, not while a game or timed test runs: `compact.exe /C /S:"<absolute path of the folder>" /I /Q /EXE:LZX`.
 9. Run `scripts/validate-workspace.ps1`. When a live record points into an archived folder, add the archive name to it.
-10. Measure again as in step 1. Record both sizes, the percentage saved, the change in free drive space and the archive folder in the ledger. Compression shows only in the free drive space.
+10. Measure again as in step 1. Record both sizes, the percentage saved, the change in free drive space and the archive folder in the ledger. Report storage savings from compression separately when measurable. Drive free space can change for unrelated reasons. Keep the archive set together and link its index and restore instructions in the handoff. Verify retained release checksums and compressed file hashes before reporting success.
 
 Protected instances, the owner's modpacks, shared caches, other projects and private staging outside the checkout stay outside this section. So do release JARs, documentation, artwork and mod source. Deleting the archives themselves is a separate owner decision.
 

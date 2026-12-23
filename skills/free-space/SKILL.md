@@ -1,12 +1,12 @@
 ---
 name: free-space
-description: Free as much disk space as possible in one mod project. Archives old test games and staging folders with each distinct file kept once, removes the folders and rebuildable output, and reports the space saved. Use only when the owner invokes it by name or asks to free as much space as possible.
+description: Recover disk space in one mod project after confirmed release upload or an explicit maximum recovery request. Archive old test folders, remove rebuildable output and verify recovery.
 license: MIT
 ---
 
 # Free Space
 
-The owner's invocation authorizes **Owner-requested space recovery** in `procedures/cleanup-validation-workspace.md` for this project. It also stands in for the list approval of that section, so do not come back with a list. An agent that starts this skill without the owner has no such authorization and stops after the plan.
+Follow **Maximum recoverable cleanup** in `procedures/cleanup-validation-workspace.md`. Check **Release cleanup** there for authorization, prior disposition and owner exceptions before applying anything. Invoking the skill autonomously grants no extra permission.
 
 Find the outer checkout containing `procedures/` and `workspace/`, then read that section and `tools/space-saver/README.md`. If the checkout lacks them, run the Workflow Repository Update Check in `guidelines/process-control.md` first.
 

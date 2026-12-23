@@ -205,4 +205,4 @@ A later request begins a new Change Cycle with a new identifier.
 
 ## Publication Follow-Up
 
-CurseForge upload, platform approval, and public file visibility are optional follow-ups after cycle closure. Update `project-baseline.md` with the owner-reported publication status, date, and project URL when available. Add the public file URL and ID when available, and distinguish owner reports from independently verified public listings.
+CurseForge upload, platform approval, and public file visibility are optional follow-ups after cycle closure. Update `project-baseline.md` with the owner-reported publication status, date, and project URL when available. Add the public file URL and ID when available, and distinguish owner reports from independently verified public listings. Follow [release cleanup](../procedures/cleanup-validation-workspace.md#release-cleanup) on owner confirmation of upload.

@@ -2,7 +2,7 @@
 
 `space_saver.py` frees the disk space of a mod project's old test folders without losing what is in them. Test installations repeat the same libraries, assets and mods in every copy. The tool stores each distinct file once in a zip archive, checks the archive, and removes the folders. Any folder can be restored.
 
-When to use it and what may be archived is owned by [Owner-requested space recovery](../../procedures/cleanup-validation-workspace.md#owner-requested-space-recovery).
+When to use it and what may be archived is owned by [Maximum recoverable cleanup](../../procedures/cleanup-validation-workspace.md#maximum-recoverable-cleanup).
 
 ## Use
 
