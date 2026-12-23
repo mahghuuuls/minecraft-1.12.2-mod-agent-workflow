@@ -72,7 +72,7 @@ For campaigns that use the disk preflight, sample allocated bytes across the pro
 
 ## Execution And Evidence
 
-Run the finite session through the selected manager or direct entry point and the approved launch path, using `tools/host-run` when the agent-host process tree prevents Java loopback operation. Keep the outer timeout above the session and shutdown bounds. The tool starts Java directly and retains stdin for server commands, so it does not require the owner to launch an instance or type console commands.
+Apply [One game session per project](../guidelines/project-defaults.md#one-game-session-per-project) to both launch routes, including retries and alternate profiles. Run the finite session through the selected manager or direct entry point and the approved launch path, using `tools/host-run` when the agent-host process tree prevents Java loopback operation. Keep the outer timeout above the session and shutdown bounds. The tool starts Java directly and retains stdin for server commands, so it does not require the owner to launch an instance or type console commands.
 
 Use the Toolkit for supported deterministic actions. The tool can pair its own isolated client/server using the Toolkit's temporary local proof; this does not authorize exporting another server's credentials. Keep tests on loopback with the generated offline test identity. Authenticated servers and normal player worlds are outside this route.
 
