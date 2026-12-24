@@ -28,8 +28,6 @@ $requiredPaths = @(
     'procedures/release-build-and-discovery.md',
     'procedures/revalidate-release.md',
     'scripts/agent-relay.ps1',
-    'scripts/invoke-project-session.ps1',
-    'scripts/test-project-session.ps1',
     'scripts/validate-workspace.ps1',
     'scripts/resolve-test-runtime.ps1',
     'scripts/test-runtime-setup.ps1',

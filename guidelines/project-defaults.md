@@ -77,24 +77,13 @@ The owner often develops several mods at the same time on one computer, in separ
 - Another project may start between your launches, and a lock note does not stop it. So repeat the check before every later step that touches the instance, each launch preparation and the cleanup above all: list `mods` and read `mods/.agent-lock` again. When a jar or file appeared that is neither the baseline's nor in your lock note, or the lock note is no longer yours, stop and ask the owner before you change anything; your cleanup waits until the owner says the instance is yours again. At cleanup, delete only the files your lock note lists, checked by name (and size or hash when you recorded one), never a whole folder another project's tools may also write into, such as a toolkit's `config/devtool/` subfolders. When another project's lock note is present, do not use the instance until the owner says it is free.
 - Names of temporary folders, scheduled tasks, and other machine-wide resources carry the project name or a unique id, never a fixed name that every project would share.
 
-### One game session per project
+### Several test sessions in one project
 
-Serialize independent test sessions within this checkout, across managed, direct and development launches. An approved client and server or authorized multiplayer group belong to one session. Keep the approved process counts and heap limits. Do not reserve the machine, block other projects or hold a reservation during unrelated builds, planning or review.
+One project may run independent test sessions at the same time. Do not serialize them only because they share a checkout.
 
-On Windows, wrap each agent-launched session with [invoke-project-session.ps1](../scripts/invoke-project-session.ps1) from this checkout. Use the same checkout for all queues. Pass the approved executable and argument array to the synchronous supervisor, for example:
-
-```powershell
-& ./scripts/invoke-project-session.ps1 -Session {
-    & $executable @launchArguments
-    if ($LASTEXITCODE -ne 0) { throw "Session failed with exit code $LASTEXITCODE" }
-}
-```
-
-Hold the reservation through all child exits and shutdown verification. For background work, run the wrapper inside the job that waits for completion. A detached launch returning a PID is insufficient. With host-run, guard the synchronous command that supervises the game. Never wrap the client and server of one session separately. For an owner launch, coordinate the same reservation around the handoff and wait for verified exit. On another host OS use an equivalent exclusive checkout-local file handle.
-
-The open handle on `workspace/.game-session.lock` is the reservation. Its file may remain after release. Never delete it to gain access. Under the reservation the script also checks runtime ownership files and Java command lines for this checkout's runtime path, including absolute argument files. For launches outside that directory or with relative or unreadable arguments, check the supervisor, process ancestry, instance locks and session records before starting. A process name alone cannot identify the project.
-
-If busy, leave the other session running, continue independent work and retry only after verified shutdown. If a supervisor was interrupted, reconcile its children, logs and ownership before retrying. Never steal a runtime lock or stop an unrelated process. If sessions overlap, flag affected evidence and repeat the affected checks in isolation.
+- Give each session its own runtime. Never start a second session in a runtime that is in use, and never take a lock that another session holds.
+- Keep the approved process counts, heap limits and ports. Reduce the number of sessions when memory, processor or disk runs short.
+- Run timed measurements alone, without another game, server or build beside them. When something overlapped, repeat the affected measurement.
 
 ## Test Instance
 
