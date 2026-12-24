@@ -395,6 +395,10 @@ try {
     # check: a loadable set
     $okCheck = Invoke-Tool @('check', '-Folder', $okFolder)
     Assert-Contains $okCheck 'Jars checked: 3' 'The folder jar count is wrong.'
+    foreach ($jarFile in Get-ChildItem -LiteralPath $okFolder -Filter '*.jar') {
+        $jarHash = (Get-FileHash -LiteralPath $jarFile.FullName -Algorithm SHA256).Hash.ToUpperInvariant()
+        Assert-Contains $okCheck "  $($jarFile.Name): size $($jarFile.Length) bytes, sha256 $jarHash" 'The check does not identify the jars it read.'
+    }
     Assert-Contains $okCheck '  fixturemod-1.2.3.jar -> fixturemod 1.2.3 (requires: required-after:libmod@[2.0,); required-before:otherlib)' 'The per-mod requirement line is wrong.'
     Assert-Contains $okCheck "  MISSING 'otherlib' required by fixturemod (fixturemod-1.2.3.jar) as required-before:otherlib" 'A missing required-before target was not reported.'
     Assert-Contains $okCheck 'Problems: 1' 'The ok folder should have exactly one problem (otherlib).'
@@ -419,6 +423,7 @@ try {
     $badJson = (Invoke-Tool @('check', '-Folder', $badFolder, '-Json')) -join "`n" | ConvertFrom-Json
     Assert-Equal @($badJson.problems).Count 3 'JSON problems should include the missing otherlib without -Provided.'
     Assert-Equal @($badJson.mods).Count 4 'JSON mods count is wrong.'
+    Assert-Equal @($badJson.files | Where-Object { $_.bytes -gt 0 -and $_.sha256.Length -eq 64 }).Count @($badJson.jars).Count 'JSON files do not identify every jar.'
 
     $strictRejected = $false
     try { & $Tool check -Folder $badFolder -Strict 2>$null | Out-Null }

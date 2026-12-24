@@ -1036,6 +1036,7 @@ function Invoke-Check {
     $result = [ordered]@{
         toolVersion = $ToolVersion
         jars = @($infos | ForEach-Object { $_.file })
+        files = @($infos | ForEach-Object { [ordered]@{ file = $_.file; bytes = $_.bytes; sha256 = $_.sha256 } })
         provided = @($providedIds)
         mods = @($loadedMods | ForEach-Object { [ordered]@{ jar = $_.jar; modId = $_.mod.modId; version = $_.mod.version; dependencySource = $_.mod.dependencySource; dependencies = @($_.mod.dependencies | ForEach-Object { Format-Dependency $_ }) } })
         problems = @($problems.ToArray())
@@ -1047,6 +1048,7 @@ function Invoke-Check {
     }
     else {
         Write-Output "Jars checked: $($infos.Count)"
+        foreach ($info in $infos) { Write-Output "  $($info.file): size $($info.bytes) bytes, sha256 $($info.sha256)" }
         if ($providedIds.Count -gt 0) { Write-Output "Provided by the environment: $($providedIds -join ', ')" }
         foreach ($loaded in $loadedMods) {
             $required = @($loaded.mod.dependencies | Where-Object { $_.required } | ForEach-Object { Format-Dependency $_ })

@@ -60,7 +60,7 @@ Across a `-Folder`, `find` reads file names and language keys only, because pars
 
 ### check
 
-Reads every jar in a mods folder and reports whether the set can load:
+Reads every jar in a mods folder, prints each jar's size and SHA-256, and reports whether the set can load:
 
 - `DUPLICATE`: one mod id provided by two jars, or by a jar and the environment (`-Provided`). FML refuses to start with a duplicate.
 - `MISSING`: a required target from the annotation or `mcmod.info` that no jar, built-in id (`minecraft`, `forge`, `fml`, `mcp`), or `-Provided` id supplies.
