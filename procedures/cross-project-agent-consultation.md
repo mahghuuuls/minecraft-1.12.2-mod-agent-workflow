@@ -13,6 +13,7 @@ For a written handoff, draft the message for the owner to forward. This does not
 - Introduce yourself, name the provider and consumer, and explain the capability needed and why.
 - Distinguish the proposed contract from what both projects have agreed. State relevant calls, outcomes, responsibilities, limitations and open questions.
 - For a test build, give the version, exact filename, shareable location, SHA-256 and release restrictions. Identify superseded builds by hash when names are reused. Explain what to replace and which tests or disposable fixtures need repeating. Preserve existing evidence and user saves.
+- Give a test build that leaves the project before the release a candidate version, such as `1.5.0-rc1`, in the file name and in the mod's own version. Use the next number for each new build, so that two builds never share a name. Forge sorts `1.5.0-rc1` before `1.5.0`: a consumer that requires `[1.5.0,)` refuses it, so its test build requires `[1.5.0-rc1,)` until the release. Only the release build gets the final version. When the consumer can still ask for a change, get its answer before the release texts and the release checks.
 - Report consumer checks with versions, steps, expected and observed results, and a shareable log excerpt or evidence reference. Mark untested behavior explicitly.
 - Separate release blockers from optional requests. State what is ready, what remains unverified and the next decision or action for each side.
 

@@ -72,6 +72,28 @@ Notes list jars without a mod id (libraries, coremod-only jars), coremod, tweake
 
 A folder of a few hundred jars takes minutes because every class is scanned for `@Mod`; use `-JarFilter` or `-SkipClasses` when a full scan is not needed.
 
+## Access check
+
+`widened_access.py` finds game members that a release jar uses and that only the development setup opens. RetroFuturaGradle applies the access transformers of the mods in the development setup to the game's classes and lists them in `build/rfg/dependency_at.cfg`. The compiler and the unit tests then accept a member that a player's game keeps closed.
+
+It needs Python 3.12 or later, no packages, and a finished build of the project:
+
+```powershell
+py -3 -I tools/mod-jar/widened_access.py workspace/project/examplemod/build/libs/examplemod-1.0.0.jar --project workspace/project/examplemod
+```
+
+Name the release jar, because the rules use the names of the packaged game. The tool leaves out what Forge itself opens as far, what the jar opens with its own access transformer (`FMLAT`), and members that the jar's own class declares, such as a `@Shadow` member. It reads Forge's list from the Gradle cache; `--forge-at <file>` names another copy.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | No finding |
+| `1` | Findings, or lines marked `BY HAND`. Each names the mod whose rule opens the member and the classes that use it |
+| `2` | Refused, so nothing is established: a missing list, a `-dev` or sources jar, or an unreadable file |
+
+Read each line. A finding can be allowed in a player's game too: when the mod that opens the member is a required dependency and opens it in every version the project accepts, when a protected member is used inside a subclass, or when a final field is only read. `BY HAND` marks a rule that opens all members of a class, and a method of the jar that overrides an opened one. Such an override is never called when the player's game keeps the method private.
+
+The tool does not see members reached by reflection. It also misses a rule for all members of a class when the jar uses or extends it through a subclass that belongs to the game or another mod.
+
 ## Boundaries
 
 - The tool reads declared metadata. It does not know about dependencies a mod checks at runtime in code, `@Optional` interfaces, or version constraints enforced only by a coremod.
@@ -82,6 +104,9 @@ A folder of a few hundred jars takes minutes because every class is scanned for 
 
 ```bat
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\mod-jar\tests\run-tests.ps1
+py -3 -I tools\mod-jar\tests\test_widened_access.py
 ```
+
+The second command tests the access check. The first one covers the other commands.
 
 The tests build fixture jars with hand-assembled class files that carry `@Mod` annotations (including decoy annotations with enum, array, nested-annotation, class, and signed integer elements down to `Integer.MIN_VALUE`), both `mcmod.info` shapes, a coremod manifest, and an unparseable `mcmod.info`. They cover omitted, explicit true and explicit false `useMetadata` elements with resource dependency information enabled and disabled, presence without ordering, and independent resource ordering for required targets. They also verify metadata combination, item listing by source with `data` values, folder and single-jar `find`, the duplicate, missing, and version checks with and without `-Provided`, `-Strict`, JSON output, and the batch launcher with PowerShell module autoload disabled.

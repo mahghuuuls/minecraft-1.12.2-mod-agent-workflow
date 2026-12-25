@@ -97,6 +97,8 @@ $requiredPaths = @(
     'tools/mod-jar/mod-jar.ps1',
     'tools/mod-jar/README.md',
     'tools/mod-jar/tests/run-tests.ps1',
+    'tools/mod-jar/widened_access.py',
+    'tools/mod-jar/tests/test_widened_access.py',
     'tools/pixelart/pixelart.cmd',
     'tools/pixelart/pixelart.ps1',
     'tools/pixelart/README.md',
