@@ -13,6 +13,7 @@ $requiredPaths = @(
     'guidelines/process-control.md',
     'guidelines/collaboration-guidelines.md',
     'guidelines/agent-diagnostics-toolkit.md',
+    'guidelines/agent-structure-toolkit.md',
     'guidelines/coding-standards.md',
     'guidelines/manual-validation.md',
     'guidelines/project-defaults.md',
@@ -140,6 +141,7 @@ $templateOwners = [ordered]@{
     'setup/glossary-template.md' = 'guidelines/process-control.md'
     'setup/workflow-feedback-template.md' = 'guidelines/process-control.md'
     'setup/agent-diagnostics-toolkit-feedback-template.md' = 'guidelines/agent-diagnostics-toolkit.md'
+    'setup/agent-structure-toolkit-feedback-template.md' = 'guidelines/agent-structure-toolkit.md'
 }
 
 foreach ($entry in $templateOwners.GetEnumerator()) {
@@ -160,7 +162,7 @@ foreach ($entry in $templateOwners.GetEnumerator()) {
 }
 
 $requiredTemplateHeadings = [ordered]@{
-    'setup/artifact-templates/project-setup.md' = @('Scenario', 'Public Copy Preferences', 'Git Workflow Preferences', 'Configuration Written', 'Workflow Feedback Log', 'Agent Diagnostics Toolkit', 'Release And Publication Ownership', 'Validation Ownership', 'Owner Approvals')
+    'setup/artifact-templates/project-setup.md' = @('Scenario', 'Public Copy Preferences', 'Git Workflow Preferences', 'Configuration Written', 'Workflow Feedback Log', 'Agent Diagnostics Toolkit', 'Agent Structure Toolkit', 'Release And Publication Ownership', 'Validation Ownership', 'Owner Approvals')
     'setup/artifact-templates/change-intake.md' = @('Cycle Identity', 'Reported Defect Confirmation', 'Impact Analysis', 'Stage Impact Matrix', 'Proposed Route')
     'setup/artifact-templates/requirements.md' = @('Purpose And Scope', 'Referenced Documents', 'Actors And Usage Context', 'Requirement Traceability', 'Glossary Updates', 'Unresolved Non-Blocking Questions')
     'setup/artifact-templates/feasibility-research.md' = @('Feature Feasibility', 'Dependencies And Integrations', 'Development Diagnostics Feasibility', 'Evidence And References')
@@ -201,6 +203,7 @@ $requiredProcessText = [ordered]@{
     'setup/owner-defaults-template.md' = @('## Dependency Manager Preferences')
     'setup/template-defaults.properties' = @('release_owner_changelog=agent', 'release_owner_platform_changelog=agent')
     'guidelines/agent-diagnostics-toolkit.md' = @('development-runtime only', 'Do not clone the toolkit repository into every mod project', 'setup/agent-diagnostics-toolkit-feedback-template.md')
+    'guidelines/agent-structure-toolkit.md' = @('development-runtime only', '## Building Lessons', 'workspace/documentation/agent-structure-toolkit-feedback.md')
     'procedures/cross-project-agent-consultation.md' = @('This is an optional procedure.', 'Agreement between agents is not evidence', 'tools/agent-session/agent-session.cmd')
     'tools/agent-session/AGENTS.md' = @('The mailbox does not contact or wake Codex, Claude, Gemini, or another agent.', 'Use the stable `code` field for branching', 'Agreement between agents is provisional consultation output, not approval.')
 }

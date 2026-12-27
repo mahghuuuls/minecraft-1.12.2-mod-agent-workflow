@@ -21,6 +21,7 @@ This stage performs research. It does not write or test implementation code.
 - `guidelines/coding-standards.md`, whose Dependencies section governs which libraries may be preferred, bundled, or declared optional
 - `guidelines/collaboration-guidelines.md`, for how findings and blocking questions are raised with the owner
 - `guidelines/agent-diagnostics-toolkit.md` when Project Setup selected the toolkit
+- `guidelines/agent-structure-toolkit.md` when the mod creates or changes structures
 - `procedures/cross-project-agent-consultation.md` when the owner authorizes a bounded consultation with an actively developed dependency project
 
 ## Objectives

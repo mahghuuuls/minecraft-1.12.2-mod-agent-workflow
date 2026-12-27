@@ -15,6 +15,7 @@ This stage is interactive onboarding. It does not define mod behavior, prove tec
 - The project owner's initial request
 - `guidelines/project-defaults.md`
 - `guidelines/agent-diagnostics-toolkit.md`
+- `guidelines/agent-structure-toolkit.md`, when the initial request names structures
 - The [local owner defaults](../guidelines/process-control.md#local-owner-defaults), when available
 - Owner-provided `owner-defaults.md` content supplied in chat, when present
 - `setup/owner-defaults-template.md`
@@ -46,6 +47,7 @@ Establish:
 - Known dependency source repositories or owner-provided dependency references, only when already relevant
 - Default release and validation ownership plus any owner-requested overrides
 - Whether the optional Agent Diagnostics Toolkit should support owner-assisted development testing
+- Whether the optional Agent Structure Toolkit should be used, when the initial request names structures
 - The intended release handoff mode
 - Deferred prerequisites and their deadlines
 - A clear starting point requiring no README knowledge
@@ -279,6 +281,12 @@ Default recommendations:
 
 Record a reason when the toolkit is available but deliberately not selected. Do not treat non-use as a validation waiver; the issue still needs another adequate evidence mechanism.
 
+## Agent Structure Toolkit
+
+When the initial request names structures that the mod will create or change, recommend the Agent Structure Toolkit and resolve its use under [When To Use It](../guidelines/agent-structure-toolkit.md#when-to-use-it). Apply a saved preference without asking again. Record the pinned artifact now or defer it to the first issue that builds a structure.
+
+When the request names no structures, record "not applicable yet" and do not raise it. Concept and Scope, a Change Cycle or the Implementation Plan recommends it when structure work appears later.
+
 ## Test Instance
 
 Before choosing the development template, resolve [Test Instance](../guidelines/project-defaults.md#test-instance). Development runs alone cannot establish packaged behavior. Read the approved setup first, then applicable saved preferences. Preserve an existing selection or waiver until an approved amendment. Never merge a fresh template over an older project. A legacy template name, cache path or reference pack alone establishes no selection. Resolve conflicts before accessing an instance.
@@ -318,7 +326,7 @@ Record the pack name and directory and any readily available version or runtime 
 For Initial Development:
 
 1. Read `references/template-candidates.md`.
-2. Record Cleanroom as the compatible runtime. The workflow targets Cleanroom only (Runtime Compatibility in `guidelines/project-defaults.md`); the artifact remains a Forge artifact, and the development runtimes remain standard Forge. Do not ask about standard-Forge-only or dual-runtime support.
+2. Record Cleanroom as the compatible runtime. The workflow targets Cleanroom only, except for a development tool that also needs standard Forge (Runtime Compatibility in `guidelines/project-defaults.md`); the artifact remains a Forge artifact, and the development runtimes remain standard Forge. Do not ask about standard-Forge-only or dual-runtime support.
 3. Ask whether Java, Kotlin, or Scala is intended.
 4. For a new mod, default Mixins, coremods, access transformers, shading, and advanced automation to deferred Feasibility Research. Do not ask the owner to predict these mechanisms before Concept and Scope defines the behavior.
 5. Ask about an advanced build capability during Project Setup only when the owner has already supplied a hard technical constraint or inspected existing-project evidence makes the capability unavoidable.

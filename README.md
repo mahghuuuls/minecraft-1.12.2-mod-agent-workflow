@@ -68,6 +68,8 @@ The agent checks your environment and asks about your goals. You can explore a n
 
 > [!TIP]
 > **We highly recommend the [Agent Test Toolkit](https://github.com/mahghuuuls/agent-test-toolkit) for automated in-game testing.** It’s optional for the workflow. The [isolated test setup](guides/how-testing-works.md#before-an-isolated-test) requires permission for Toolkit actions and local test-server EULA acceptance, even for client-only checks. Players don’t need the Toolkit to use your mod.
+>
+> **Does your mod add structures?** We also highly recommend the [Agent Structure Toolkit](https://github.com/mahghuuuls/agent-structure-toolkit). Your agent uses it to build, check and export them. It's optional too, and players don't need it.
 
 > [!CAUTION]
 > Your agent can run commands and change files. Review the access you grant, particularly for downloads, game launches and GitHub operations.

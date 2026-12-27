@@ -14,6 +14,7 @@ Create a clean, independent final mod repository from the configured template an
 - Every input declared by that procedure
 - `guidelines/project-defaults.md`, including its Mixins and Mod Dependency Version Constraints sections
 - `guidelines/agent-diagnostics-toolkit.md` when Project Setup selected the toolkit
+- `guidelines/agent-structure-toolkit.md` when the mod creates or changes structures
 - Approved prior-stage artifacts, including `workspace/documentation/requirements.md`
 
 The preceding stages must be approved under `guidelines/process-control.md`. Missing repository and project identity values may enter this stage as deferred prerequisites.

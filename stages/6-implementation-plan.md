@@ -18,6 +18,7 @@ Convert the approved requirements and architecture into small, ordered, and veri
 - `guidelines/coding-standards.md`, including its Complexity Management and Strategic Modification rules
 - `guidelines/manual-validation.md` when owner-assisted runtime checks are planned
 - `guidelines/agent-diagnostics-toolkit.md` when Project Setup selected the toolkit
+- `guidelines/agent-structure-toolkit.md` when an issue creates or changes a structure
 - `guidelines/minecraft-pixel-art.md` when an issue creates or materially revises pixel-art assets
 - `guidelines/animation-and-effects.md` when an issue creates or materially revises custom player animation, effects, or their sounds
 - `guidelines/custom-screens.md` when an issue adds or materially changes a screen the mod draws itself

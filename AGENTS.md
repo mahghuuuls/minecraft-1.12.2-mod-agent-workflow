@@ -146,7 +146,7 @@ For mod-development work, read in this order:
 9. The [local owner defaults](guidelines/process-control.md#local-owner-defaults) during Project Setup, before planning a new Change Cycle, or when the owner asks to refresh them
 10. The selected file under `workflows/`
 11. The active stage under `stages/`, when the workflow invokes one
-12. Any specialized guideline explicitly referenced by the active workflow or stage
+12. Any specialized guideline explicitly referenced by the active workflow or stage; for a mod that creates or changes structures, always `guidelines/agent-structure-toolkit.md`
 13. The approved artifacts referenced by the workflow or stage
 14. The relevant implementation issue and source code, when applicable
 

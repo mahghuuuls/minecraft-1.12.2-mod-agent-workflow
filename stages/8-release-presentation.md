@@ -24,7 +24,9 @@ For a [copy-only Change Cycle](../workflows/change-cycle.md#public-copy-correcti
 - Approved implementation evidence and known limitations
 - Existing approved branding and release materials, when present
 - `guidelines/agent-diagnostics-toolkit.md` when Project Setup selected the toolkit
+- `guidelines/agent-structure-toolkit.md` when the mod creates or changes structures
 - `workspace/documentation/agent-diagnostics-toolkit-feedback.md` when the toolkit was used
+- `workspace/documentation/agent-structure-toolkit-feedback.md` when the Agent Structure Toolkit was used
 - `procedures/release-build-and-discovery.md` when release validation is agent-managed
 
 For a release, Implementation must be approved before this stage begins. A copy-only correction uses the existing approved release implementation and handoff.
@@ -71,6 +73,7 @@ Establish:
 - Compare the manifest produced by the approved clean build with the discovery attributes the project requires. For a Forge JAR that ships both a core plugin and an `@Mod`, verify the `FMLCorePlugin` class, `FMLCorePluginContainsFMLMod: true`, and any additional flag its packaging requires (for example, `ForceLoadAsMod: true`). Check that each named class or resource exists in the JAR, including every file listed in `MixinConfigs`.
 - Confirm packaged mod discovery on the target test instance and the displayed name, version, and logo or approved no-logo state before finalizing the handoff. Follow [Release Build And Discovery](../procedures/release-build-and-discovery.md) for a fresh launch or eligible evidence from packaged gameplay.
 - When the Agent Diagnostics Toolkit was used, verify that its classes, JAR, metadata relation, and development-only test assets are absent from the shipping artifact and player dependency instructions
+- When the mod places structures, complete the check without the Agent Structure Toolkit in its [Evidence](../guidelines/agent-structure-toolkit.md#evidence) section
 - Verify that every shipped mod dependency relation follows the canonical minimum-only policy and remains distinct from exact build-artifact pinning
 - Produce `<artifact-root>/release-handoff.md` when a release artifact is built or identified
 - Summarize unresolved Agent Diagnostics Toolkit feedback internally without turning it into player-facing mod limitations unless it affected release evidence

@@ -54,6 +54,10 @@ If there is feedback, give the owner a separate, copy-ready message for the Agen
 
 Leave delivery to the owner. Drafting a message does not mark an entry Reported. If there is nothing to forward, skip the message and continue maintenance.
 
+## Building lessons on entry
+
+When the finished workflow or cycle had structure work, read the **Building Lessons** of `workspace/documentation/agent-structure-toolkit-feedback.md`. Compare each Candidate and Confirmed entry with the list and the rules in [Building Lessons](../guidelines/agent-structure-toolkit.md#building-lessons), and present the ones worth adding with your recommendation. Add only those the owner selects, then mark them **Applied**. Give the owner the open **Tool Feedback** entries as a separate, copy-ready message for the Agent Structure Toolkit agent, under the same delivery rules as Agent Test Toolkit feedback.
+
 ## Sequence
 
 1. Bring the outer process repository up to date before anything else, with the [Workflow Repository Update Check](../guidelines/process-control.md#workflow-repository-update-check). The same workflow repository is used from several mod projects on the same machine, so another checkout may have pushed process changes since this one was pulled. The owner's request to enter this mode authorizes the fast-forward; ask only when the check cannot fast-forward (local process edits or local commits the remote lacks), and then report that state instead of updating. After an update, read the pulled changes to the files this task will edit before editing them, so the edits build on the current text and do not repeat or undo what another session already changed.

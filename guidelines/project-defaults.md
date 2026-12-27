@@ -136,7 +136,8 @@ Use this sequence for both campaign testing and release discovery on a borrowed 
 
 ## Runtime Compatibility
 
-- The compatible runtime target of this workflow is Cleanroom. The artifact stays a Forge artifact built with the approved template, which is what Cleanroom runs; the development client and dedicated server run standard Forge, and the test instance runs Cleanroom. Do not plan standard-Forge-only or dual-runtime support; a mod that needs Cleanroom-native APIs or Java 25-only behavior is a template decision (see `references/template-candidates.md`), not a runtime decision.
+- The compatible runtime target of this workflow is Cleanroom. The artifact stays a Forge artifact built with the approved template, which is what Cleanroom runs; the development client and dedicated server run standard Forge, and the test instance runs Cleanroom. Do not plan standard-Forge-only or dual-runtime support, except for a development tool as the next bullet says; a mod that needs Cleanroom-native APIs or Java 25-only behavior is a template decision (see `references/template-candidates.md`), not a runtime decision.
+- A mod that is itself a development tool, installed in the development client or server of other mods, may support standard Forge as a second runtime, because those runtimes are standard Forge. Record both runtimes with the owner's decision, and test the packaged artifact on each ([Isolated Cleanroom Validation](../procedures/isolated-cleanroom-validation.md) prepares both profiles).
 - Treat `target_java_version` as the default release target.
 - Validate the actual Java target against the selected loader, runtimes, dependencies, and template.
 - Do not use runtime APIs newer than the approved target unless an approved compatible dependency supplies them.

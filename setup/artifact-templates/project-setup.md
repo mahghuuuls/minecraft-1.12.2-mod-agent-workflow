@@ -159,6 +159,17 @@
 - Deferred artifact verification and due checkpoint:
 - Feedback log:
 
+## Agent Structure Toolkit
+
+Write "not applicable yet" when no structures are planned.
+
+- Use decision and source:
+- Pinned version, file, SHA-256 and source:
+- Runtime placement:
+- Folder of the structure sources:
+- Companions:
+- Feedback file:
+
 ## Release And Publication Ownership
 
 - README:

@@ -43,6 +43,7 @@ Act as a change-impact coordinator before acting as an implementer.
 - Separate the requested outcome from possible implementations.
 - Identify effects on behavior, loader/runtime compatibility, configuration, persisted data, dependencies, architecture, distribution platforms, performance, and release scope.
 - Propose the earliest affected reusable stage and every later stage that must be revisited.
+- When the change creates or changes structures, recommend the Agent Structure Toolkit under [When To Use It](../guidelines/agent-structure-toolkit.md#when-to-use-it) before planning the first structure, unless its use is already decided.
 - Never skip a stage silently.
 - Keep unaffected canonical stages approved.
 - Update affected canonical documents instead of copying them into the cycle.

@@ -14,6 +14,7 @@ Establish a shared understanding of what the mod should accomplish and where its
 - Any rough design notes supplied by the project owner
 - Any examples or references supplied by the project owner
 - `workspace/documentation/glossary.md`, when present
+- `guidelines/agent-structure-toolkit.md` when the mod creates or changes structures
 
 ## Objectives
 

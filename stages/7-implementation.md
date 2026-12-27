@@ -22,6 +22,7 @@ Implementation includes coding, testing, in-game verification, defect correction
 - `guidelines/coding-standards.md`, which governs how the code is written and what counts as verification in this stage
 - `guidelines/manual-validation.md` when the issue includes owner-assisted runtime checks
 - `guidelines/agent-diagnostics-toolkit.md` when Project Setup selected the toolkit
+- `guidelines/agent-structure-toolkit.md` when the issue creates or changes a structure
 - `guidelines/minecraft-pixel-art.md` when the issue creates or materially revises pixel-art assets
 - `guidelines/animation-and-effects.md` when the issue creates or materially revises custom player animation, effects, or their sounds
 - `guidelines/custom-screens.md` when the issue adds or materially changes a screen the mod draws itself
@@ -171,6 +172,10 @@ When an issue creates or materially revises a block model JSON with its own elem
 4. Fix and re-render before the owner sees anything. The tool report at zero errors and the inspected sheet are the agent's evidence; they do not replace the owner's look in Blockbench or in the game, which stays on the validation cards.
 5. Record the final render path, the vanilla block compared and its render path, the report line, and what was inspected as completion evidence.
 
+## Structure Issues
+
+When an issue creates or changes a structure, follow `guidelines/agent-structure-toolkit.md` before the first blueprint or template file: its [building lessons](../guidelines/agent-structure-toolkit.md#building-lessons), its file locations and its [evidence](../guidelines/agent-structure-toolkit.md#evidence). When its use was never decided, recommend it now. Record a possible lesson in the project's feedback file when it happens.
+
 ## Feedback Strategy
 
 Use the fastest meaningful feedback available for the behavior being implemented.
@@ -201,6 +206,12 @@ Use the environment tiers approved in the implementation plan. Record the exact 
 - Use the [read-only reference rules](../guidelines/project-defaults.md#read-only-modpack-references) when preparing a target-modpack test. Report which pack configuration or subset ran.
 - A target modpack check does not by itself prove general compatibility with every modpack.
 - External multiplayer is required only when the approved risk or behavior needs separately operated multiplayer evidence.
+
+### Tools That Agents Use
+
+When the product under development is a tool for AI agents, such as a command surface, a file format or an agent guide, a test by a new agent is a valid acceptance method for its usability. Give a separate agent only the public guide, the installed tool and a task, without the builder's explanations. Record the model, the task, where it got stuck, what it misread and what it delivered. Check its result yourself.
+
+Such a test replaces an owner card only for how an agent uses the tool. Behavior in the game keeps its usual evidence, and the owner keeps the decisions about scope and release. Starting the agent needs the owner's authorization when it uses a separate paid session or account.
 
 When preparing the last planned packaged gameplay launch in the agent-managed test instance, check whether the expected release identity and logo decision are now known. If so, include the Mods list observation and retain the evidence under [Discovery Evidence From Packaged Gameplay](../procedures/release-build-and-discovery.md#discovery-evidence-from-packaged-gameplay).
 

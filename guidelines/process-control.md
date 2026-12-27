@@ -442,9 +442,10 @@ The mod-development agent only maintains the log. Process-repository changes mus
 Use the test cards, campaign results, and workarounds already recorded for this workflow. In the final approval briefing, give the owner a short summary of worthwhile suggestions for each tool. Name the test or repeated manual step, link to its evidence, and explain what the proposed change would make easier to run or verify. Distinguish observed friction from an untested suggestion.
 
 - **Agent Test Toolkit.** Identify manual setup, actions, or observations that a reusable Toolkit capability could automate. Check whether the Toolkit already supports it. Describe the smallest useful capability, the result it should expose, and any judgment the owner still needs to supply. Use the existing feedback artifact when available, following [Toolkit Feedback](agent-diagnostics-toolkit.md#toolkit-feedback).
+- **Agent Structure Toolkit.** Only when the workflow or cycle had structure work: say whether it helped, was missing or was skipped, and why. Review its [feedback file](agent-structure-toolkit.md#feedback), and name the [building lessons](agent-structure-toolkit.md#building-lessons) that deserve a place in the shared list. Without structure work, record "not applicable" and create no file.
 - **Dependency preparation and test profiles.** Identify missing inputs, repeated downloads, manual imports, lock or recovery problems and useful changes to the tested profile. Use measured transfer and staging figures when available. Discuss a specific pack only when it contributed evidence. Distinguish a campaign-specific change from a reusable improvement.
 
-Record the suggestions or linked feedback IDs under End Of Workflow Retrospective in `workflow-feedback.md`. If either tool has no actionable suggestion or no relevant test evidence, say so briefly. Use the existing final approval checkpoint. Implementing or reporting a suggestion to another project requires separate authorization.
+Record the suggestions or linked feedback IDs under End Of Workflow Retrospective in `workflow-feedback.md`. If a tool has no actionable suggestion or no relevant test evidence, say so briefly. Use the existing final approval checkpoint. Implementing or reporting a suggestion to another project requires separate authorization.
 
 ## Dependency Reference Registry
 

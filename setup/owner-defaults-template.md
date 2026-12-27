@@ -109,6 +109,11 @@ Optional preferences for [packaged tests](../stages/0-project-setup.md#test-inst
 - Menu steps from the title screen (create or open a world, connect, quit) and the inbox opening by itself at your own join, in development runtimes and the test instance (toolkit 1.5.0 or later): Yes | Ask each project | No
 - Other recurring toolkit preferences:
 
+## Agent Structure Toolkit Preference
+
+- Use when a mod creates or changes structures: Prefer | Ask each project | Do not use
+- Other recurring structure preferences:
+
 ## Owner-Specific Overrides
 
 Record only overrides or additions that are specific to this owner and not already part of the general workflow defaults.
