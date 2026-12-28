@@ -87,6 +87,8 @@ An independent review then found that the removal used `os.walk`, which on Pytho
 - Output copies, same runtimes: three sessions each made one screenshot. Each picture was copied once, and `kept-outputs.json` of the third session named all three with the place of each copy.
 - `allowedCommands`: a generated list was read by both games and written back unchanged by the Toolkit. Running such a command was not part of these sessions.
 - The new unit tests fail with the earlier `session.py`. The fallback to `client quit` for a Toolkit before 1.11.0 is covered by the fake child only.
+- Process check of `retire` and the space saver, on a real computer with three Java programs starting and ending all the time: a single reading met a Java process without a command line 11 of 14 times, the repeated look-up 0 of 14. `refresh` uses the same look-up.
+- A test that failed 8 of 130 times under load, because Windows denied the fake game a new file for a moment, failed 0 of 130 times after the file actions were given two seconds of retries.
 
 ## Limits
 

@@ -133,6 +133,13 @@ function Get-GameProcesses {
     $found = @()
     foreach ($p in $processes) {
         $line = [string]$p.CommandLine
+        # Windows gives no command line for a moment while a program starts or ends, so look again.
+        for ($i = 0; -not $line -and $i -lt 4; $i++) {
+            Start-Sleep -Seconds 1
+            $again = Get-CimInstance Win32_Process -Filter "ProcessId=$($p.ProcessId)" -ErrorAction SilentlyContinue
+            if (-not $again) { break }
+            $line = [string]$again.CommandLine
+        }
         if ($line -and ($line.ToLowerInvariant().Contains($needle1) -or $line.ToLowerInvariant().Contains($needle2))) { $found += $p.ProcessId }
     }
     return $found

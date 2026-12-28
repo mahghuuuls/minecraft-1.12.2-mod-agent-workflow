@@ -41,10 +41,20 @@ Do not use this mode merely because a feedback entry exists. During mod developm
 - Keep the task scoped to process materials unless the owner explicitly expands it.
 - Preserve the Minecraft 1.12.2 boundary unless the requested change is a rejected or deferred note about future process scope.
 - Evaluate feedback before applying it. Feedback can be valid, invalid, obsolete, too project-specific, or already resolved.
+- Leave no known problem for a later update. One workflow update reaches every mod project that uses this repository, so a problem that is passed on costs each of them. See [Problems found during the update](#problems-found-during-the-update).
 - Prefer small, direct process edits over broad rewrites.
 - Update cross-references when a stage, workflow, template, or guideline changes responsibility.
 - Do not modify nested mod repositories under `workspace/project/`.
 - Do not commit or push without explicit owner authorization.
+
+## Problems found during the update
+
+A defect in process text or in a bundled tool that shows up while an update is made, tested or reviewed belongs to that update, also when it is old, small or only annoying. The owner's request for the update covers its repair.
+
+- Repair it in the same update, with its own test, and name it in the report.
+- Ask the owner at once when the repair is large, changes a rule or a safety check in substance, or needs something the update is not allowed to do, such as a download or another game launch. Recommend the repair now and say what it costs.
+- Do not record it as **Open** and finish. Only the owner moves a known problem to a later update.
+- A cause that cannot be proven is reported as such, with what was tried. Reduce its likely cause when that is cheap.
 
 ## Agent Test Toolkit feedback on entry
 
@@ -62,7 +72,7 @@ When the finished workflow or cycle had structure work, read the **Building Less
 
 1. Bring the outer process repository up to date before anything else, with the [Workflow Repository Update Check](../guidelines/process-control.md#workflow-repository-update-check). The same workflow repository is used from several mod projects on the same machine, so another checkout may have pushed process changes since this one was pulled. The owner's request to enter this mode authorizes the fast-forward; ask only when the check cannot fast-forward (local process edits or local commits the remote lacks), and then report that state instead of updating. After an update, read the pulled changes to the files this task will edit before editing them, so the edits build on the current text and do not repeat or undo what another session already changed.
 2. Read the required inputs and apply [Agent Test Toolkit feedback on entry](#agent-test-toolkit-feedback-on-entry) before presenting workflow edits.
-3. When the task is feedback-driven, evaluate which entries still matter before proposing any edit. For each **Open** entry in `workflow-feedback.md`, read the process text its affected files name, as it is after step 1, and sort the entry into one of three groups: already covered by the current text, partly covered (name the gap that is left), or not covered. Mark an already covered entry **Applied** with the commit or file that covers it in its Resolution. Present the partly covered and not covered entries to the owner with a recommendation, and edit only those the owner selects.
+3. When the task is feedback-driven, evaluate which entries still matter before proposing any edit. For each **Open** entry in `workflow-feedback.md`, read the process text its affected files name, as it is after step 1, and sort the entry into one of three groups: already covered by the current text, partly covered (name the gap that is left), or not covered. Mark an already covered entry **Applied** with the commit or file that covers it in its Resolution. Present the partly covered and not covered entries to the owner with a recommendation, and edit only those the owner selects. Recommend every entry that is still valid, so none is passed on without the owner's decision.
 4. Identify the requested process changes and the files that own those responsibilities.
 5. Apply focused edits to versioned process files.
 6. When the task is feedback-driven, update feedback status or summarize which entries were applied, rejected, deferred, or left untouched.
@@ -92,6 +102,7 @@ Process Maintenance mode is complete when:
 
 - The requested process edits are made or explicitly rejected with rationale.
 - Relevant cross-references have been checked.
+- No known problem in process material is left open, except one the owner chose to leave for later.
 - The outer process repository status is reported.
 - No nested mod repository was modified unless the owner explicitly requested it.
 - The owner has enough information to review, commit, or ask for revisions.

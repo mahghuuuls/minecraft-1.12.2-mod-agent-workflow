@@ -12,7 +12,7 @@ import threading
 import time
 import uuid
 
-from common import (FLAT_GENERATOR, bounded, check_tree, plain_path, read_json, relative, require,
+from common import (FLAT_GENERATOR, bounded, check_tree, patient, plain_path, read_json, relative, require,
                     separate, sha256, verify_file, world_settings, write_json)
 from fixtures import LaunchFixture, validate_start_fixture
 from windows_job import Job
@@ -227,7 +227,7 @@ class Game:
         request_id = 'run-' + uuid.uuid4().hex
         temp = inbox / (request_id + '.tmp')
         temp.write_text(text + '\n', encoding='ascii')
-        temp.rename(inbox / (request_id + '.req'))
+        patient(temp.rename, inbox / (request_id + '.req'))
         answer = waiter(lambda: maybe_json(inbox / (request_id + '.result.json')), timeout)
         require(answer.get('id') == request_id and answer.get('request') == text, 'Toolkit answer identity mismatch')
         self.session.record('request', side=self.side, text=text, answer=answer)

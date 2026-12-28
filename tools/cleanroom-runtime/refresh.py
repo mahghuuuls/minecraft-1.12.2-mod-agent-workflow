@@ -1,25 +1,21 @@
 """Replace one explicitly selected packaged mod in a stopped, project-owned runtime."""
 from pathlib import Path
 import shutil
-import subprocess
 import uuid
 
 from common import plain_path, read_json, relative, require, separate, verify_file, write_json
 from prepare import contained_dependencies
+from retire import list_processes, unreadable_java
 from session import Ownership, read_manifest, verify_inventory, verify_mod_inventory
 
 
 def require_stopped(root):
     # Managed sessions hold active.lock. Also detect a Java launched directly with this root's arguments.
-    query = ("$ErrorActionPreference='Stop'; "
-             "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); "
-             "Get-CimInstance Win32_Process -Filter \"Name='java.exe' OR Name='javaw.exe'\" | "
-             "ForEach-Object { if (-not $_.CommandLine) { throw 'Cannot identify a running Java process' }; "
-             "$_.CommandLine }")
-    processes = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', query],
-                               check=True, capture_output=True, encoding='utf-8', timeout=30)
+    java = [p for p in list_processes() if (p.get('name') or '').lower() in ('java.exe', 'javaw.exe')]
+    unknown = [str(p['pid']) for p in java if unreadable_java(p)]
+    require(not unknown, 'Cannot identify a running Java process: ' + ', '.join(unknown))
     runtime_prefix = root.as_posix().casefold() + '/'
-    require(runtime_prefix not in processes.stdout.replace('\\', '/').casefold(),
+    require(not any(runtime_prefix in p['commandLine'].replace('\\', '/').casefold() for p in java),
             'A running Java process references this runtime')
 
 

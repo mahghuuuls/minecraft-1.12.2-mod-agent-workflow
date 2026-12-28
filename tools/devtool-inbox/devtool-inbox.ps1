@@ -163,7 +163,14 @@ function Write-RequestFile {
     $final = Join-Path $Directory ($RequestId + '.req')
     [IO.File]::WriteAllText($temporary, $Line, $Utf8NoBom)
     # The rename is the toolkit's rule: it reads only .req files, so it never claims a half-written one.
-    [IO.File]::Move($temporary, $final)
+    # Windows readers and virus scanners may briefly deny a new file, so the rename is tried for two seconds.
+    for ($try = 0; ; $try++) {
+        try { [IO.File]::Move($temporary, $final); return }
+        catch {
+            if ($try -ge 20 -or -not [IO.File]::Exists($temporary) -or [IO.File]::Exists($final)) { throw }
+            Start-Sleep -Milliseconds 100
+        }
+    }
 }
 
 function Wait-Result {

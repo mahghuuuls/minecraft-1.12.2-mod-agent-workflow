@@ -157,9 +157,11 @@ class PrepareTests(unittest.TestCase):
 
     def test_refresh_refuses_live_java_and_incorrect_pins_before_staging(self):
         root, candidate, previous, current = self.prepare_builds()
-        java = subprocess.CompletedProcess([], 0, stdout=f'java.exe "@{root}/server.args"')
-        with patch('refresh.subprocess.run', return_value=java), self.assertRaisesRegex(RuntimeErrorDetail, 'running Java'):
-            refresh(root, candidate, previous, current)
+        java = {'pid': 21, 'parent': 1, 'name': 'java.exe', 'created': 1, 'path': None}
+        for line, message in ((f'java.exe "@{root}\\server.args"', 'references this runtime'), (None, 'Cannot identify a running Java process: 21')):
+            with patch('refresh.list_processes', return_value=[{**java, 'commandLine': line}]), \
+                    self.assertRaisesRegex(RuntimeErrorDetail, message):
+                refresh(root, candidate, previous, current)
         with patch('refresh.require_stopped'):
             with self.assertRaisesRegex(RuntimeErrorDetail, 'SHA-256 changed'):
                 refresh(root, candidate, previous, '0' * 64)

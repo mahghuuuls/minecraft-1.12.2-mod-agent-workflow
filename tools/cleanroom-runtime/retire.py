@@ -11,6 +11,7 @@ import re
 import stat
 import subprocess
 import sys
+import time
 import uuid
 
 from common import RuntimeErrorDetail, check_tree, inside, plain_path, read_json, require, sha256
@@ -58,7 +59,7 @@ def walk_files(folder, links='refuse'):
                 yield path, info
 
 
-def list_processes():
+def read_processes():
     """Every process with its parent, creation time, executable and command line (None when unreadable)."""
     query = ("$ErrorActionPreference='Stop'; "
              "[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false); "
@@ -70,6 +71,27 @@ def list_processes():
                          check=True, capture_output=True, encoding='utf-8', timeout=60)
     data = json.loads(run.stdout)
     return data if isinstance(data, list) else [data]
+
+
+def unreadable_java(process):
+    return process.get('commandLine') is None and (process.get('name') or '').lower() in ('java.exe', 'javaw.exe')
+
+
+def list_processes(readings=5, pause=1):
+    """read_processes, with every Java process that shows no command line looked up again.
+
+    Windows gives none for a moment while a program starts or ends. One that has ended since is left out, and one that
+    stays unreadable stays in the list. Only these are followed, not Java processes that started later: on a busy
+    computer every new reading can meet another one."""
+    processes = read_processes()
+    for _ in range(readings - 1):
+        if not any(map(unreadable_java, processes)):
+            break
+        time.sleep(pause)
+        later = {process['pid']: process for process in read_processes()}
+        processes = [later.get(process['pid']) if unreadable_java(process) else process for process in processes]
+        processes = [process for process in processes if process]
+    return processes
 
 
 def processes_naming(root, processes, own_pid=None):
@@ -92,7 +114,7 @@ def processes_naming(root, processes, own_pid=None):
         if process['pid'] in callers:
             continue
         line, path = process.get('commandLine'), process.get('path')
-        if line is None and (process.get('name') or '').lower() in ('java.exe', 'javaw.exe'):
+        if unreadable_java(process):
             found.append(f"{process['name']} {process['pid']} (its command line cannot be read)")
             continue
         for text in (line, path):

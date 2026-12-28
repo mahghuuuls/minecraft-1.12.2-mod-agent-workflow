@@ -24,6 +24,11 @@ def digest(data):
 
 class RetireTests(unittest.TestCase):
     def setUp(self):
+        # Programs of the computer that runs the tests must not decide them.
+        self.read_processes = retire.read_processes
+        listed = patch.object(retire, 'read_processes', return_value=[])
+        listed.start()
+        self.addCleanup(listed.stop)
         self.tmp = tempfile.TemporaryDirectory(prefix='cleanroom-retire-test-')
         self.workspace = Path(self.tmp.name).resolve() / 'workspace'
         self.root = self.workspace / 'runtime' / 'cyc-test-main'
@@ -211,11 +216,28 @@ class RetireTests(unittest.TestCase):
         child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)', str(self.root)],
                                  creationflags=subprocess.CREATE_NO_WINDOW)
         try:
-            self.assertRefused(f'python.exe {child.pid}')
+            with patch.object(retire, 'read_processes', self.read_processes):
+                self.assertRefused(f'python.exe {child.pid}')
             self.assertIsNone(child.poll(), 'the check must not stop anything')
         finally:
             child.kill()
             child.wait(10)
+
+    def test_a_java_process_without_a_command_line_is_read_again(self):
+        unreadable = [{'pid': 22, 'parent': 1, 'name': 'java.exe', 'created': 5, 'path': None, 'commandLine': None}]
+        other = {**unreadable[0], 'pid': 30}
+        named = {**unreadable[0], 'commandLine': f'java @{self.root}\\client.args'}
+        plain = {**unreadable[0], 'pid': 40, 'commandLine': 'java Main'}
+        # Ended meanwhile; readable meanwhile; and a later program that is unreadable in its turn is not followed.
+        for readings, expected in (([unreadable + [plain], unreadable, [other]], [plain]),
+                                   ([unreadable, [named, other]], [named])):
+            with patch.object(retire, 'read_processes', side_effect=readings) as read, \
+                    patch.object(retire.time, 'sleep') as sleep:
+                self.assertEqual(expected, retire.list_processes())
+            self.assertEqual((len(readings), len(readings) - 1), (read.call_count, sleep.call_count))
+        with patch.object(retire, 'read_processes', return_value=unreadable) as read, patch.object(retire.time, 'sleep'):
+            self.assertRefused('java.exe 22 (its command line cannot be read)')
+        self.assertEqual(5, read.call_count)
 
     def test_process_check_skips_callers_and_unrelated_paths(self):
         root = self.root

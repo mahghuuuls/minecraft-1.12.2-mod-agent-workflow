@@ -5,10 +5,12 @@ import sys
 import threading
 import time
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from common import patient  # noqa: E402
+
 mode = sys.argv[1]
 Path('child-pid.txt').write_text(str(__import__('os').getpid()))
 if mode == 'job-parent':
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from windows_job import Job
     job = Job()
     child = job.start([sys.executable, '-c', 'import time; time.sleep(60)'])
@@ -53,7 +55,7 @@ else:
     join_ends = None
     while True:
         for path in inbox.glob('*.req'):
-            text = path.read_text().strip()
+            text = patient(path.read_text).strip()
             if mode.startswith('client-joining') and text.startswith('connect '):
                 # Older Toolkits answer connect done while the joining screen still shows.
                 join_ends = time.monotonic() + .6
@@ -73,21 +75,21 @@ else:
                                        else 'net.minecraft.client.gui.GuiMainMenu')
             temp = path.with_suffix('.tmp')
             temp.write_text(json.dumps(reply))
-            temp.rename(path.with_suffix('.result.json'))
-            path.unlink()
+            patient(temp.rename, path.with_suffix('.result.json'))
+            patient(path.unlink)
             if text == 'quit' and reply.get('outcome') == 'done':
                 time.sleep(.25)
                 sys.exit(0)
         if world_inbox.exists():
             for path in world_inbox.glob('*.req'):
-                text = path.read_text().strip()
+                text = patient(path.read_text).strip()
                 reply = {'id': path.stem, 'request': text, 'outcome': 'done'}
                 if mode == 'client-no-operator':
                     reply.update(outcome='refused', reason='caller lacks permission')
                 temp = path.with_suffix('.tmp')
                 temp.write_text(json.dumps(reply))
-                temp.rename(path.with_suffix('.result.json'))
-                path.unlink()
+                patient(temp.rename, path.with_suffix('.result.json'))
+                patient(path.unlink)
                 if text == 'client quit' and reply['outcome'] == 'done':
                     time.sleep(.1)
                     sys.exit(0)

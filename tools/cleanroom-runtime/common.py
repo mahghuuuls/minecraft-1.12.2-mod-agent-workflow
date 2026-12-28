@@ -21,20 +21,23 @@ def read_json(path):
     return json.loads(Path(path).read_text(encoding='utf-8-sig'))
 
 
+def patient(action, *args):
+    """Run a file action again for up to two seconds: Windows readers and virus scanners may briefly deny a new file."""
+    for attempt in range(21):
+        try:
+            return action(*args)
+        except PermissionError:
+            if attempt == 20:
+                raise
+            time.sleep(.1)
+
+
 def write_json(path, data):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_name(path.name + '.tmp')
     temp.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
-    for attempt in range(21):
-        try:
-            os.replace(temp, path)
-            break
-        except PermissionError:
-            # Windows readers/virus scanners may briefly deny FILE_SHARE_DELETE.
-            if attempt == 20:
-                raise
-            time.sleep(.1)
+    patient(os.replace, temp, path)
 
 
 def sha256(path):
