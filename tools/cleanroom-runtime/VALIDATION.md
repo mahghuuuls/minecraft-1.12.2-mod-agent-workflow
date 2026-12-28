@@ -90,6 +90,12 @@ An independent review then found that the removal used `os.walk`, which on Pytho
 - Process check of `retire` and the space saver, on a real computer with three Java programs starting and ending all the time: a single reading met a Java process without a command line 11 of 14 times, the repeated look-up 0 of 14. `refresh` uses the same look-up.
 - A test that failed 8 of 130 times under load, because Windows denied the fake game a new file for a moment, failed 0 of 130 times after the file actions were given two seconds of retries.
 
+## Console bundle without a result file (2026-12-28)
+
+- Python suite: 143 tests passed, including four new ones for the `bundle` step. With the earlier step code, the test for a bundle that ends without a result file fails with `Runtime condition deadline expired`.
+- Real server runs (Cleanroom 0.7.21-alpha, Java 25.0.3, Toolkit 1.16.0, dedicated server only): a bundle with `"result": true` passed at once. A bundle without it, once with no failed command and once with one, stopped the step about 5 seconds after its end, with the counts and the missing setting in the error; the step timeout was 60 seconds. A bundle with `"result": true` and a failed command failed as before. Every server shut down with exit code 0.
+- Not checked in a real run: a result file that comes after the bundle's end in the log. The fake child covers a delay of half a second.
+
 ## Limits
 
 The project-JAR refresh has automated Windows coverage through preparation, the refresh CLI, and the next bounded session with a test child. Tests exercise single- and two-side placement, prior-build retention, session ownership, running-Java detection, pin and inventory drift, embedded-dependency changes, a session holding an obsolete manifest, and an interrupted installation. Real Minecraft startup after refresh and campaign disk and timing measurements remain unverified.

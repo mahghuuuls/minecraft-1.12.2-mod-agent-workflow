@@ -127,6 +127,8 @@ def validate_plan(plan):
 # The game only adds files here, so every launch would copy all earlier ones again.
 OUTPUT_FOLDERS = ('screenshots', 'crash-reports', 'config/devtool/results')
 OUTPUT_INDEX = 'kept-outputs.json'
+# How long a console bundle's result file may come after its end in the log.
+RESULT_FILE_SECONDS = 5
 
 
 class Game:
@@ -219,6 +221,32 @@ class Game:
         require(self.p.poll() is None, 'Cannot send to an exited server')
         self.p.stdin.write(text + '\n')
         self.p.stdin.flush()
+
+    def console_bundle(self, name, timeout):
+        """Run a bundle from the server console and return its result file.
+
+        The Toolkit writes that file only for a bundle with "result": true. Without it the end of the bundle shows in
+        the log alone, so an ended bundle with no file stops the session with the reason instead of the whole timeout."""
+        started, offset, ended = int(time.time() * 1000), len(self.log()), None
+        bundle = r' bundle=' + re.escape(name) + r' '
+        end = re.compile(r'\[BUNDLE_START\][^\n]*' + bundle + r'[^\n]* channel=console\b.*?'
+                         r'\[BUNDLE_END\][^\n]*' + bundle + r'[^\n]*\bexecuted=(\d+) failed=(\d+)[^\n]*\n', re.DOTALL)
+        self.send_console('devtool run ' + name)
+
+        def result():
+            nonlocal ended
+            for path in (self.dir / 'config/devtool/results').glob(name + '-*.json'):
+                data = maybe_json(path) or {}
+                if data.get('startedAtMillis', 0) >= started:
+                    return data
+            match = end.search(self.log()[offset:])
+            if match:
+                ended = ended or time.monotonic()
+                require(time.monotonic() - ended < RESULT_FILE_SECONDS,
+                        f'Bundle {name} ended (executed={match[1]} failed={match[2]}) but wrote no result file. '
+                        'The bundle action needs "result": true in the bundle definition')
+            return None
+        return self.wait(result, timeout)
 
     def request(self, text, channel='inbox', timeout=120, expect='done', reason=None, cleanup=False):
         inbox = self.dir / 'config/devtool' / channel
@@ -506,15 +534,8 @@ class Session:
             game.send_console(self.expand(step['text']))
             game.wait(lambda: step['contains'] in game.log()[offset:], timeout)
         elif action == 'bundle':
-            started = int(time.time() * 1000)
             name = step['name']
-            game.send_console('devtool run ' + name)
-            def result():
-                for path in (game.dir / 'config/devtool/results').glob(name + '-*.json'):
-                    data = maybe_json(path) or {}
-                    if data.get('startedAtMillis', 0) >= started:
-                        return data
-            data = game.wait(result, timeout)
+            data = game.console_bundle(name, timeout)
             self.record('console-bundle', result=data)
             require(int(data.get('failed', -1)) == 0 and data.get('bundle') == name and data.get('channel') == 'console', 'Console bundle failed or identity mismatched')
         elif action == 'request':

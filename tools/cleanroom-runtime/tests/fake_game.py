@@ -28,6 +28,29 @@ if mode == 'query-cancel':
 if mode == 'hang':
     time.sleep(60)
     sys.exit(0)
+
+
+def console_bundle(name):
+    """Log a console bundle's records; the name says how it ends and whether its result file comes."""
+    record = '[DevToolkit]: [DevToolkit][{}] side=SERVER worldTick=1 bundle={} hash=00 {}'
+    if name == 'other-channel':
+        print(record.format('BUNDLE_START', name, 'commands=2 quiet=false caller=Tester channel=inbox permissionLevel=2'), flush=True)
+    else:
+        print(record.format('BUNDLE_START', name, 'commands=2 quiet=false caller=Server channel=console permissionLevel=2'), flush=True)
+    if name == 'no-end':
+        return
+    failed = 1 if name.startswith('failed') else 0
+    ended = name + '-longer' if name == 'other-name' else name
+    print(record.format('BUNDLE_END', ended, f'executed=2 failed={failed} tolerated=0 total=2'), flush=True)
+    if name.endswith('late-file'):
+        time.sleep(.5)
+    if name.endswith('file'):
+        folder = Path('config/devtool/results')
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / (name + '-1.json')).write_text(json.dumps({'bundle': name, 'channel': 'console', 'failed': str(failed),
+                                                             'startedAtMillis': int(time.time() * 1000)}))
+
+
 if mode == 'server':
     proof = Path('config/devtool/local-join.secret')
     proof.write_text(Path('child-pid.txt').read_text())
@@ -35,6 +58,9 @@ if mode == 'server':
     for line in sys.stdin:
         if line.strip() == 'stop':
             sys.exit(0)
+        if line.startswith('devtool run '):
+            console_bundle(line.split()[2])
+            continue
         print('ANSWER ' + line.strip(), flush=True)
 else:
     inbox = Path('config/devtool/client-inbox')

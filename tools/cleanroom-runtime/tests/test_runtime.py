@@ -419,6 +419,35 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual('failed', result['status'])
         self.assertIn('deadline', str(result['errors']))
 
+    def console_bundle(self, name, timeout=10):
+        with patch('session.RESULT_FILE_SECONDS', 1):
+            return self.session([{'action': 'start', 'side': 'server', 'timeout': 3},
+                                 {'action': 'bundle', 'side': 'server', 'name': name, 'timeout': timeout}])
+
+    def test_console_bundle_passes_on_its_result_file(self):
+        for name in ('with-file', 'with-late-file'):
+            with self.subTest(name=name):
+                result = self.console_bundle(name)
+                self.assertEqual('passed', result['status'], result)
+
+    def test_console_bundle_with_failed_commands_is_failure(self):
+        self.assertIn('Console bundle failed', str(self.console_bundle('failed-with-file')['errors']))
+
+    def test_console_bundle_that_ends_without_a_result_file_says_why(self):
+        for name, counts in (('plain', 'executed=2 failed=0'), ('failed-plain', 'executed=2 failed=1')):
+            with self.subTest(name=name):
+                began = time.monotonic()
+                result = self.console_bundle(name)
+                self.assertEqual('failed', result['status'])
+                self.assertIn(counts, str(result['errors']))
+                self.assertIn('"result": true', str(result['errors']))
+                self.assertLess(time.monotonic() - began, 8)
+
+    def test_only_this_console_bundle_counts_as_ended(self):
+        for name in ('no-end', 'other-name', 'other-channel'):
+            with self.subTest(name=name):
+                self.assertIn('deadline', str(self.console_bundle(name, timeout=2)['errors']))
+
     MARK = '[DevToolkit][MARK] side=SERVER worldTick=1 label='
 
     def owner_wait_session(self, steps, release, timeout_seconds=15):
