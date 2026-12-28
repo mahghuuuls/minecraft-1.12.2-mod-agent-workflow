@@ -88,6 +88,7 @@
 ## Player-Facing Compatibility Notes
 
 - Verified dependency minimums and tested baseline:
+- Newest public file of each other mod named with a tested version (date read, version, result):
 - Permissive metadata distinguished from verified future compatibility:
 
 ## Icon Path

@@ -491,7 +491,7 @@ When the icon decision carries forward, keep two planned owner prompts after sta
 1. Confirm that Implementation is approved.
 2. Read the release ownership matrix and public documentation style from Project Setup. Check whether the [icon decision](#icon-decision) carries forward.
 3. Read `workspace/documentation/glossary.md`, when present.
-4. Review completed issues, approved behavior, and known limitations. List every requirement whose text or acceptance criteria name the README, the mod page, the changelog or other public documentation.
+4. Review completed issues, approved behavior, and known limitations. List every requirement whose text or acceptance criteria name the README, the mod page, the changelog or other public documentation. When the public copy will name tested versions of other mods, read the newest public file and its changelog for each of those mods once, before drafting, and record the date and the result. A newer file alone adds no tests ([Gameplay Dependency Versions](../guidelines/project-defaults.md#gameplay-dependency-versions)). When it fixes or breaks something the copy or the tested combination relies on, tell the owner and recommend testing it in the release run or correcting the claim.
 5. Identify which public materials are agent-managed.
 6. Draft or update repository-facing README content when agent-managed.
 7. Review agent-managed player/download-facing mod-page copy under [Mod Page Copy Guidance](#mod-page-copy-guidance). Draft, update, or carry it forward as appropriate, including the default AI usage disclaimer unless the owner opts out.
