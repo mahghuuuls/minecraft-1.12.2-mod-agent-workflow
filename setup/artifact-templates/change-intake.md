@@ -60,6 +60,7 @@ Omit this section when the request is a feature, enhancement, or refactor.
 - Persisted data:
 - Loader/runtime:
 - Dependencies and integrations:
+- [Older builds](../../guidelines/project-defaults.md#addon-parent-mod-minimum), role of each, recommended scope and exception comparison or open feasibility question:
 - Distribution:
 - Performance:
 

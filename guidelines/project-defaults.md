@@ -174,7 +174,11 @@ Separate reproducible build resolution from player-facing runtime compatibility:
 
 For each addon release, default its parent-mod minimum to the latest stable parent release available for Minecraft 1.12.2 and the approved runtime when Feasibility Research selects the release's dependency baseline. Verify that artifact and record the release-check date. Apply the approved minimum to the whole addon, its shipping metadata and public copy.
 
-Retain an older parent minimum only when the owner explicitly approves that compatibility promise for this addon release. Record the exact older minimum, the reason and the supporting evidence. A previous addon release's lower minimum does not supply that approval. When only an optional feature needs a newer parent API, retaining an older parent through a feature gate is the same explicit compatibility decision.
+Classify each older build by use. Reproducing a defect, importing a save made with the old build and checking below-minimum rejection are evidence or controls. None grants supported gameplay. Record each role separately when a build serves several purposes.
+
+When older gameplay support is requested, even conditionally, recommend the current stable baseline alongside the exception in the existing intake or feasibility decision. Identify who needs the older version and why, the evidence, affected code paths, extra implementation and maintenance, added runtime cases and risks. Quantify the difference where known. Resolve missing facts in Feasibility before accepting the exception. Technical feasibility alone grants no support.
+
+Retain an older parent minimum only when the owner explicitly approves that compatibility promise for this addon release. Record the exact older minimum, the reason and the supporting evidence. A previous addon release's lower minimum does not supply that approval. When only an optional feature needs a newer parent API, retaining an older parent through a feature gate is the same explicit compatibility decision. Record the decision with that comparison and reuse an informed approval for the same scope without asking twice.
 
 ### Gameplay Dependency Versions
 

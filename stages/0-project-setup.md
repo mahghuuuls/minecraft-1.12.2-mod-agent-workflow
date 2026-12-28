@@ -473,7 +473,7 @@ If a new mod's repository, directory name, mod ID, display name, public descript
 
 Early in setup, apply [Stage Transition Preferences](../guidelines/process-control.md#stage-transition-preferences). Read the saved choice before asking. If no choice exists, ask which stage entries require approval, recommend all entries for first-time users, and explain the automatic-progression option in plain language. Record the chosen stage names, authorization date and source, project overrides, and whether the owner wants the preference saved for future projects.
 
-Record the optional post-closure Workflow Changes offer only when the owner opts in. It leads to Process Maintenance under the same guideline. Show the resolved preference in the setup approval packet.
+Record the [optional Workflow Changes offer](../guidelines/process-control.md#optional-post-closure-workflow-changes) for a separate exchange after handoff only when the owner opts in. Show the resolved preference in the setup approval packet.
 
 Include the [implementation review cadence](../guidelines/process-control.md#implementation-review-cadence-and-afk-mode) in the same setup briefing.
 

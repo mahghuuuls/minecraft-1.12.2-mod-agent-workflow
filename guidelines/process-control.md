@@ -280,7 +280,7 @@ The owner can change or revoke the preference at any time. A project-specific in
 
 An owner may opt in to being offered **Workflow Changes** after a completed mod workflow or Change Cycle. Save this personal preference in owner defaults and carry it into Project Setup. This is entry into Process Maintenance mode, not another mod-development stage. Other owners receive this offer only when they opt in or request workflow maintenance.
 
-For an opted-in owner, summarize the relevant feedback and proposed maintenance scope at the final closure briefing. Ask separately for approval to close the cycle and authorization to begin that maintenance scope; one response may explicitly grant both. Complete the mod workflow's remaining handoff, including its publication packet when applicable, then enter Process Maintenance after closure and maintenance scope are authorized, following `workflows/process-maintenance.md`. An opt-in to the offer does not itself authorize edits, commits, or pushes.
+For an opted-in owner, offer Workflow Changes in a separate exchange after closure and delivery of the applicable handoff, including the publication packet for a release. Keep the offer out of the Final Release Review and the packet. A blocked packet defers the offer. Never delay release delivery or cleanup for this discussion. Summarize relevant feedback and proposed scope. Enter [Process Maintenance](../workflows/process-maintenance.md) only on explicit authorization for that scope. Opt-in alone authorizes no edits, commits or pushes.
 
 ## Stage Transition Briefing
 

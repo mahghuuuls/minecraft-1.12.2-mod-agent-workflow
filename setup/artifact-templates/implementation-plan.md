@@ -34,6 +34,7 @@
 
 - Exact gameplay dependency pins and reference to the approved Feasibility baseline:
 - Any older-version runtime case, with explicit owner-approved support, affected claim and change risk:
+- [Pre-implementation comparison](../../guidelines/project-defaults.md#addon-parent-mod-minimum) of approved scope, pins, runtime metadata, gameplay vs controls and public copy, with planned corrections and verification owners:
 
 ## Release Identity Ownership
 

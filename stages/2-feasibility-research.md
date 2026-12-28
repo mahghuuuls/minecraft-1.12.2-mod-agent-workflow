@@ -161,7 +161,7 @@ For each relevant library, investigate:
 
 Library research may recommend candidates, but final dependency and integration decisions belong to Architecture Definition.
 
-Record the current dependency baseline under [Addon Parent-Mod Minimum and Gameplay Dependency Versions](../guidelines/project-defaults.md#addon-parent-mod-minimum). Identify the parent mod when applicable, the release-check date, exact current artifacts and intended shipping minima. Surface any proposed older-parent support as an explicit owner decision for this release, including its cost in feature gates and validation. Carry these findings into Requirements and Architecture before planning version coverage.
+Apply [Addon Parent-Mod Minimum](../guidelines/project-defaults.md#addon-parent-mod-minimum) and [Gameplay Dependency Versions](../guidelines/project-defaults.md#gameplay-dependency-versions). Record the parent when applicable, release-check date, inspected artifacts and intended shipping minima. Include the older-build classification and any support comparison in the feasibility decision presented to the owner. Link an informed intake decision if it still applies. Resolve any remaining exception here before carrying the baseline into Requirements and Architecture.
 
 ## Dependency Source Checkouts
 

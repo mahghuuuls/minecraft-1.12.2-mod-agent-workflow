@@ -51,7 +51,7 @@ Reusable stages 1 through 8 are **Required**. Release Presentation includes rele
 6. Execute Project Initialization.
 7. Execute Implementation Plan.
 8. Execute Implementation.
-9. Execute Release Presentation through its final review state, including release artifact validation and manual publication handoff when agent-managed by the ownership matrix.
+9. Execute Release Presentation through Final Release Review, including artifact validation and preparation of the handoff record where assigned. Follow [Workflow Closure](../procedures/workflow-closure.md) for publication readiness.
 10. Run [Workflow Closure](../procedures/workflow-closure.md) for the initial release.
 
 If the owner later reports a manual publication result, update `project-baseline.md` with the published URL/date/file information as an optional follow-up. Do not keep the Initial Development workflow open merely to wait for external publication. Follow [release cleanup](../procedures/cleanup-validation-workspace.md#release-cleanup) on owner confirmation of upload.

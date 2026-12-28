@@ -44,7 +44,7 @@ Use [Stage Transition Preferences](../guidelines/process-control.md#stage-transi
 - Approval before entering stages: All | Selected | None
 - Selected stage names, when applicable:
 - Owner authorization date and scope of reuse:
-- Offer Workflow Changes after workflow or cycle closure: No | Yes
+- Offer Workflow Changes after workflow or cycle closure and handoff, in a separate exchange: No | Yes
 
 ## Implementation Review Cadence
 

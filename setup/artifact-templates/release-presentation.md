@@ -47,7 +47,6 @@
 ## Interactive Publication Preview
 
 - Private review snapshot and source revision:
-- Final handoff snapshot and artifact check or owner packaging note:
 - Image, navigation, copy and platform checks performed:
 - Limitations, omitted sections or owner deferral:
 
@@ -125,6 +124,10 @@
 - Commit:
 - Authoritative handoff record:
 - Owner-managed publication state:
+- Final Release Review preview and validation summary:
+- [Publication readiness](../../stages/8-release-presentation.md#publication-readiness) after approval, required refs, public content checks, artifacts and blockers:
+- Final handoff snapshot and artifact check or owner packaging note:
+- Publication packet delivery reference when ready:
 
 ## Internal Technical Notes And Validation Gaps
 
@@ -147,4 +150,7 @@
 
 ## Owner Approvals
 
--
+- Materials for packaging:
+- Release Presentation:
+- Closure and approved baseline:
+- Separate repository permissions by action and target:

@@ -27,7 +27,9 @@
 - Exact artifacts inspected:
 - Verified minimum runtime versions:
 - Intended minimum-only shipping constraints:
-- Explicit owner decision for any older-parent support, with reason and evidence:
+- [Dependency decision](../../guidelines/project-defaults.md#addon-parent-mod-minimum) and [qualification scope](../../guidelines/project-defaults.md#gameplay-dependency-versions), including each older build's role:
+- Current recommendation vs proposed exception, users affected, evidence, code paths, additional work, test counts, upkeep and risks:
+- Release-specific approval reference and exact older minimum if granted:
 - Independent constraints imposed by other required mods:
 
 ## Dependency Source References

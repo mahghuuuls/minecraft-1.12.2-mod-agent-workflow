@@ -131,6 +131,8 @@ Start from `setup/artifact-templates/change-intake.md`. The template is the auth
 
 Apply the [modded deployment default](../guidelines/project-defaults.md#modpack-compatibility) to the changed behavior. Identify affected interaction paths, existing support promises, and any new compatibility expectations. Carry forward the modpack-reference decision from approved setup or prior approved intake. If no decision is recorded and the change raises a material compatibility question, use the [Project Setup reference question](../stages/0-project-setup.md#modpack-reference) in intake and record the answer there.
 
+For a dependency change or a report involving older builds, apply [Addon Parent-Mod Minimum](../guidelines/project-defaults.md#addon-parent-mod-minimum) and [Gameplay Dependency Versions](../guidelines/project-defaults.md#gameplay-dependency-versions) in this intake. Show the roles of the builds and the recommendation together. Route a changed baseline or unresolved support tradeoff to Feasibility Research. A comparison alone need not expand the route.
+
 Use these stage dispositions:
 
 - **Revisit:** The stage's approved decisions or artifacts must change.
@@ -189,7 +191,7 @@ It records the delta and traceability; it must not duplicate complete canonical 
 
 For a copy-only cycle, close with the owner's explicit approval after the intake route, applicable copy review, approved documentation commit and cycle summary are complete. The summary distinguishes that commit from the prior release handoff and records any owner-managed listing edit. For an [external-only candidate revision](#unpublished-release-candidates), record the approved materials and applicable checks in place of a documentation commit when no tracked file changed.
 
-For a cycle producing a new release, the agent-managed work is ready for manual publication when:
+For a cycle producing a new release, the work meets closure criteria when:
 
 - A reported defect has a recorded confirmation outcome, or an owner-accepted decision to proceed without one.
 - A reproduced defect retains a minimal reproduction and candidate detection boundary, or records why a stable reproduction is unavailable.
@@ -200,7 +202,7 @@ For a cycle producing a new release, the agent-managed work is ready for manual 
 - The cycle summary records the final handoff.
 - The ledger records the [closure cleanup review](../procedures/cleanup-validation-workspace.md) and its disposition.
 
-Close a release-producing Change Cycle once the release is validated, the canonical baseline records **Ready for Publication**, and the owner explicitly approves the completed cycle.
+Record explicit cycle approval and follow [Workflow Closure](../procedures/workflow-closure.md#record-the-decision-and-deliver-the-handoff) for repository actions and publication readiness.
 
 A later request begins a new Change Cycle with a new identifier.
 
