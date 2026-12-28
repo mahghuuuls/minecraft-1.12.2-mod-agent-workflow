@@ -45,6 +45,8 @@ In the two-player example, the agent can use the Toolkit to connect both clients
 
 Without the Toolkit, the agent can still run code tests and inspect the packaged JAR.
 
+The agent can move your project to the newest stable Toolkit release without asking, and tells you when it does. If you want to decide each time, tell the agent to save **Ask first** in your defaults.
+
 ## Before an isolated test
 
 The workflow prepares both client and server files, even when you only plan to open the client. That’s why [Project Setup](../stages/0-project-setup.md#test-instance) checks two decisions before preparation.

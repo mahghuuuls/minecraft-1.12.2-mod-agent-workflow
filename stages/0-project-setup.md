@@ -267,7 +267,7 @@ Follow `guidelines/agent-diagnostics-toolkit.md` when deciding whether the optio
 
 Use the saved owner preference when it says **Prefer** or **Do not use**. Ask during Project Setup when no preference exists or it says **Ask each project**. When the owner wants the answer reused across later mods, save it in their designated local defaults.
 
-The reusable owner preference alone does not authorize a source clone, build-script mutation, or installation into an external modpack. During Project Setup, record the intended use and acquisition route. Approval of the complete setup may authorize read-only retrieval of the exact pinned public artifact as normal workspace preparation, but source checkout and external-environment installation keep their existing approval boundaries. Resolve and verify the artifact before the first validation card that depends on it.
+The reusable owner preference alone does not authorize a source clone, build-script mutation, or installation into an external modpack. During Project Setup, record the intended use and acquisition route. Approval of the complete setup may authorize read-only retrieval of the exact pinned public artifact as normal workspace preparation, but source checkout and external-environment installation keep their existing approval boundaries. Resolve and verify the artifact before the first validation card that depends on it. A later release follows [Changing The Pinned Version](../guidelines/agent-diagnostics-toolkit.md#changing-the-pinned-version).
 
 Default recommendations:
 

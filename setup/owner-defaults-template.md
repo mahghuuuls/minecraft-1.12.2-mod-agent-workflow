@@ -107,6 +107,7 @@ Optional preferences for [packaged tests](../stages/0-project-setup.md#test-inst
 - Client actions (respawn, reconnect, close a screen; from 1.5.0 also quit; from 1.7.0 also the player actions: select, click, hold, drop, inventory, tooltip) in development runtimes and the test instance (toolkit 1.4.0 or later): Yes | Ask each project | No
 - Operator rights for your own join on the development dedicated server, taken back when you leave (toolkit 1.7.0 or later): Yes | Ask each project | No
 - Menu steps from the title screen (create or open a world, connect, quit) and the inbox opening by itself at your own join, in development runtimes and the test instance (toolkit 1.5.0 or later): Yes | Ask each project | No
+- New Toolkit releases ([Changing The Pinned Version](../guidelines/agent-diagnostics-toolkit.md#changing-the-pinned-version); default: move without asking): Move without asking | Ask first
 - Other recurring toolkit preferences:
 
 ## Agent Structure Toolkit Preference
