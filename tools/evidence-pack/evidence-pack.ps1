@@ -134,10 +134,17 @@ function Get-GitObjectId {
 function Get-FileIdentity {
     param([string]$Path)
 
-    $item = Get-Item -LiteralPath $Path -Force
+    # Direct .NET calls: Get-Item and Get-FileHash cost several times more for a small file.
+    $item = New-Object IO.FileInfo $Path
+    $stream = [IO.File]::OpenRead($Path)
+    try {
+        $sha = [Security.Cryptography.SHA256]::Create()
+        try { $hash = [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-', '') } finally { $sha.Dispose() }
+    }
+    finally { $stream.Dispose() }
     return [ordered]@{
         bytes = [int64]$item.Length
-        sha256 = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToUpperInvariant()
+        sha256 = $hash
         modifiedUtc = $item.LastWriteTimeUtc.ToString('o')
     }
 }
@@ -705,11 +712,14 @@ function Invoke-Verify {
         $prefix = $loaded.Root.TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
         Convert-ToPortablePath $_.FullName.Substring($prefix.Length)
     })
+    # Sets on both sides: a pack can hold hundreds of thousands of files.
+    $actualSet = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
     foreach ($actualPath in $actualPaths) {
+        $actualSet.Add($actualPath) | Out-Null
         if (-not $expectedPaths.Contains($actualPath)) { throw "Unexpected file in immutable evidence pack: $actualPath" }
     }
     foreach ($expectedPath in $expectedPaths) {
-        if ($actualPaths -notcontains $expectedPath) { throw "Expected evidence-pack file is missing: $expectedPath" }
+        if (-not $actualSet.Contains($expectedPath)) { throw "Expected evidence-pack file is missing: $expectedPath" }
     }
 
     [int64]$totalSuites = 0

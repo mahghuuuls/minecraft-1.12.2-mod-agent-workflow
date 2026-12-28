@@ -134,6 +134,10 @@ Must Fail, Pictures And Recordings). Run nothing heavy beside a timed card.
 With toolkit 1.15.0 check a long bundle before its run (`devtool bundle check <name>`), and keep
 `client.leaveMouseAlone=true` so the owner's mouse stays free; the owner clicks once inside the
 window to play (same guideline, Safe Baseline Environment, Other Capabilities To Plan Around).
+With toolkit 1.16.0 picture a building from a list of places (`devtool tour`), compare blocks or
+held items before and after (`blocks`, `item`), keep land working with no player near
+(`land hold`), and measure the server (`phase`) (same guideline, Other Capabilities To Plan
+Around, Pictures And Recordings).
 
 **Ask for one thing only: what the logs cannot hold.** Visual layout, animation, colour, sound,
 whether an input felt right, real multi-client behaviour, an environment whose files you cannot

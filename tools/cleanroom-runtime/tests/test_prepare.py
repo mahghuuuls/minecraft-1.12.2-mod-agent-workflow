@@ -370,6 +370,22 @@ class PrepareTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeErrorDetail, 'leaveMouseAlone'):
             prepare(self.profile, self.workspace, 'wrong-mouse')
 
+    def test_allowed_commands_reach_both_sides(self):
+        root = Path(self.invoke()['root'])
+        self.assertNotIn('allowedCommands', (root / 'server/config/devtool/devtool.cfg').read_text())
+        self.cfg['allowedCommands'] = ['ast', 'some_mod:tool']
+        write_json(self.profile, self.cfg)
+        root = Path(prepare(self.profile, self.workspace, 'commands')['root'])
+        for side in ('client', 'server'):
+            text = (root / side / 'config/devtool/devtool.cfg').read_text()
+            self.assertIn('S:allowedCommands <\n  ast\n  some_mod:tool\n >\n}', text[text.index('inbox {'):])
+        for wrong in ('ast', ['/ast'], ['//set'], ['ast hut'], ['a', 'A'], [''], [1], ['a\n>'], [f'c{n}' for n in range(33)]):
+            with self.subTest(wrong=wrong):
+                self.cfg['allowedCommands'] = wrong
+                write_json(self.profile, self.cfg)
+                with self.assertRaisesRegex(RuntimeErrorDetail, 'allowedCommands'):
+                    prepare(self.profile, self.workspace, 'wrong-commands')
+
     def test_hide_chat_history_must_be_a_boolean(self):
         self.cfg['hideChatHistory'] = 'yes'
         with self.assertRaisesRegex(RuntimeErrorDetail, 'hideChatHistory'):

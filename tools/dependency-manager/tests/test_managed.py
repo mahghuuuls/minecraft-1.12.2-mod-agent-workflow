@@ -315,7 +315,17 @@ B:enabled=false
             cfg.write_text(text)
             with self.assertRaisesRegex(ValueError,'prepared input changed'):
                 installed(self.a,files,{},True,True,True)
-        # With the mouse setting off nothing is staged, and only Toolkit 1.15.0 writes its default.
+        # Toolkit 1.16.0 adds the list of other mods' commands, and only the empty one is accepted.
+        latest = newer.replace('inbox {\n','inbox {\nS:allowedCommands <\n>\n')
+        cfg.write_text(latest)
+        installed(self.a,files,{},True,True,True)
+        for text in (latest.replace('<\n','<\nop\n'),latest.replace('SinglePlayer=false','SinglePlayer=true')):
+            cfg.write_text(text)
+            with self.assertRaisesRegex(ValueError,'prepared input changed'):
+                installed(self.a,files,{},True,True,True)
+        cfg.write_text(latest.replace('MouseAlone=true','MouseAlone=false'))
+        installed(self.a,files,{},True,True,True,False)
+        # With the mouse setting off nothing is staged, and Toolkit 1.15.0 and later write their default.
         line = 'B:leaveMouseAlone=true\n'
         for text in (approved.replace(line,''),newer.replace(line,''),newer.replace('MouseAlone=true','MouseAlone=false')):
             cfg.write_text(text)

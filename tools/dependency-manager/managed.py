@@ -17,7 +17,7 @@ def operation_id(value):
 
 
 def expanded_toolkit(path,hide_chat,free_mouse):
-    """Toolkit 1.13.0 to 1.15.0 rewrite their own file during server startup. Match
+    """Toolkit 1.13.0 to 1.16.0 rewrite their own file during server startup. Match
     every effective line, including defaults and section order. Never update pins."""
     expected = """arena {
 B:ceiling=true
@@ -66,9 +66,11 @@ B:enabled=false
     newer = expected.replace('B:serverInbox=false','B:serverInbox=false\nB:serverInboxSinglePlayer=false')
     def mouse(text,value):
         return text.replace('B:hudHeights=false','B:hudHeights=false\nB:leaveMouseAlone='+value)
-    # An older Toolkit keeps the staged key without reading it. Only 1.15.0 writes its own default.
+    # An older Toolkit keeps the staged key without reading it. 1.15.0 and later write their own default.
     forms = ([mouse(expected,'true'),mouse(newer,'true')] if free_mouse else
              [expected,newer,mouse(newer,'false')])
+    # 1.16.0 adds the list of other mods' commands, first in its section. Only the empty default is accepted.
+    forms.append(forms[-1].replace('inbox {','inbox {\nS:allowedCommands <\n>'))
     return actual in [f.splitlines() for f in forms]
 
 

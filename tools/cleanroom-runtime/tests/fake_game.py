@@ -40,6 +40,16 @@ else:
     inbox.mkdir(parents=True, exist_ok=True)
     if mode != 'stale':
         (inbox / 'status.json').write_text(json.dumps({'startedAtMillis': int(time.time() * 1000)}))
+    if mode == 'client-no-operator':
+        # In a world of a player without operator rights: the world's inbox is open and refuses client quit.
+        world_inbox.mkdir(parents=True, exist_ok=True)
+        (world_inbox / 'status.json').write_text(json.dumps({'startedAtMillis': int(time.time() * 1000)}))
+    if mode == 'client-outputs':
+        for name in ('screenshots/shot-{}.png', 'config/devtool/results/run-{}.json'):
+            folder = Path(name).parent
+            folder.mkdir(parents=True, exist_ok=True)
+            count = len(list(folder.iterdir()))
+            Path(name.format(count)).write_text(f'output {count}')
     join_ends = None
     while True:
         for path in inbox.glob('*.req'):
@@ -72,11 +82,13 @@ else:
             for path in world_inbox.glob('*.req'):
                 text = path.read_text().strip()
                 reply = {'id': path.stem, 'request': text, 'outcome': 'done'}
+                if mode == 'client-no-operator':
+                    reply.update(outcome='refused', reason='caller lacks permission')
                 temp = path.with_suffix('.tmp')
                 temp.write_text(json.dumps(reply))
                 temp.rename(path.with_suffix('.result.json'))
                 path.unlink()
-                if text == 'client quit':
+                if text == 'client quit' and reply['outcome'] == 'done':
                     time.sleep(.1)
                     sys.exit(0)
         time.sleep(.025)

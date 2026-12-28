@@ -156,6 +156,58 @@ class RuntimeTests(unittest.TestCase):
             validate_plan({'schema': 1, 'steps': [
                 {**start['steps'][0], 'resourcePack': {'path': 'x', 'sha256': 'x'}}]})
 
+    def test_a_request_line_may_be_longer_than_a_console_line(self):
+        def plan(action, length):
+            extra = {'contains': 'x'} if action == 'console' else {}
+            return {'schema': 1, 'steps': [{'action': action, 'side': 'server', 'text': 'x' * length, **extra}]}
+        for action, limit in (('request', 2048), ('console', 512)):
+            with self.subTest(action=action):
+                validate_plan(plan(action, limit))
+                with self.assertRaisesRegex(RuntimeErrorDetail, f'1..{limit} characters'):
+                    validate_plan(plan(action, limit + 1))
+
+    def test_client_stop_needs_no_operator_rights(self):
+        result = self.session([{'action': 'start', 'side': 'client', 'timeout': 3},
+                               {'action': 'stop', 'side': 'client'}], mode='client-no-operator')
+        self.assertEqual('passed', result['status'], result['errors'])
+        events = json.loads((Path(result['evidence']) / 'events.json').read_text())
+        self.assertEqual(['quit'], [e['text'] for e in events if e.get('event') == 'request'])
+
+    def test_outputs_are_copied_once_and_found_from_every_launch(self):
+        start = [{'action': 'start', 'side': 'client', 'timeout': 3}, {'action': 'stop', 'side': 'client'}]
+        (self.root / 'client/screenshots').mkdir()
+        (self.root / 'client/screenshots/shot-0.png').write_text('put there by hand')
+        results = [self.session(start * 2, mode='client-outputs'), self.session(start, mode='client-outputs')]
+        self.assertEqual(['passed'] * 2, [r['status'] for r in results], results)
+        evidence = self.root / 'evidence'
+        launches = [p for r in results for p in sorted(Path(r['evidence']).glob('*-client'))]
+        copies = [sorted(p.relative_to(launch).as_posix() for folder in ('screenshots', 'config/devtool/results')
+                         for p in launch.glob(f'*/{folder}/*')) for launch in launches]
+        self.assertEqual([['after/config/devtool/results/run-0.json', 'after/screenshots/shot-1.png', 'before/screenshots/shot-0.png'],
+                          ['after/config/devtool/results/run-1.json', 'after/screenshots/shot-2.png'],
+                          ['after/config/devtool/results/run-2.json', 'after/screenshots/shot-3.png']], copies)
+        files = json.loads((launches[-1] / 'kept-outputs.json').read_text())['files']
+        self.assertEqual(7, len(files))
+        for name, entry in files.items():
+            self.assertEqual((self.root / 'client' / name).read_bytes(), (evidence / entry['copy']).read_bytes(), name)
+        # A changed file and one whose copy is gone are copied again.
+        (self.root / 'client/screenshots/shot-1.png').write_text('changed since')
+        (evidence / files['screenshots/shot-2.png']['copy']).unlink()
+        last = next(Path(self.session(start, mode='client-outputs')['evidence']).glob('*-client'))
+        self.assertEqual(['shot-1.png', 'shot-2.png'], sorted(p.name for p in last.glob('before/screenshots/*')))
+
+    def test_every_request_folder_is_moved_away_before_a_launch(self):
+        for channel in ('inbox', 'client-inbox', 'server-inbox'):
+            folder = self.root / 'server/config/devtool' / channel
+            folder.mkdir(parents=True)
+            (folder / 'old.result.json').write_text(channel)
+        result = self.session([{'action': 'start', 'side': 'server', 'timeout': 3}])
+        self.assertEqual('passed', result['status'], result['errors'])
+        launch = next(Path(result['evidence']).glob('*-server'))
+        for channel in ('inbox', 'client-inbox', 'server-inbox'):
+            self.assertFalse((self.root / 'server/config/devtool' / channel).exists())
+            self.assertEqual(channel, (launch / ('previous-' + channel) / 'old.result.json').read_text())
+
     def test_client_stop_retries_a_busy_quit_right_after_a_connect(self):
         for mode, expected in (('client-joining', ['quit']), ('client-joining-inworld', ['quit', 'client quit'])):
             with self.subTest(mode=mode):

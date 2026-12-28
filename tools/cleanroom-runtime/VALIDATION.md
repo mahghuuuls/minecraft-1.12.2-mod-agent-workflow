@@ -81,6 +81,13 @@ An independent review then found that the removal used `os.walk`, which on Pytho
 - Early-exit hint, real run: the same server stopped at once because LootTweaker needs CraftTweaker; the error read "Forge reports a missing required mod (MissingModsException)". The startup-question hint is covered by the fake-child test only.
 - Not checked in a real run: a step timeout above 600 s and `stopSeconds` above 60 (only the bounds are tested); a packed library with no `Maven-Artifact` (the tool keeps it at `mods/1.12.2/`, as for a library at the JAR root).
 
+## Client stop without operator rights, output copies and Toolkit 1.16.0 (2026-12-28)
+
+- Client stop, real runs (Cleanroom 0.7.21-alpha with Java 25 and Forge 14.23.5.2864 with Java 8, Toolkit 1.16.0): the player joined a dedicated server, lost operator rights (`deop`), and a `client quit` in the inbox was refused `caller lacks permission`. The `stop` step then closed the client with exit code 0 through the client's own channel, and the session passed on both loaders.
+- Output copies, same runtimes: three sessions each made one screenshot. Each picture was copied once, and `kept-outputs.json` of the third session named all three with the place of each copy.
+- `allowedCommands`: a generated list was read by both games and written back unchanged by the Toolkit. Running such a command was not part of these sessions.
+- The new unit tests fail with the earlier `session.py`. The fallback to `client quit` for a Toolkit before 1.11.0 is covered by the fake child only.
+
 ## Limits
 
 The project-JAR refresh has automated Windows coverage through preparation, the refresh CLI, and the next bounded session with a test child. Tests exercise single- and two-side placement, prior-build retention, session ownership, running-Java detection, pin and inventory drift, embedded-dependency changes, a session holding an obsolete manifest, and an interrupted installation. Real Minecraft startup after refresh and campaign disk and timing measurements remain unverified.

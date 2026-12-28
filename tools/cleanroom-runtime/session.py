@@ -108,7 +108,9 @@ def validate_plan(plan):
         bounded(step.get('timeout', 120), .1, 1800, 'step timeout')
         if step['action'] in ('console', 'request'):
             value = step.get('text', '')
-            require(isinstance(value, str) and 0 < len(value) <= 512 and all(32 <= ord(c) <= 126 for c in value), 'Commands must be one printable ASCII line of 1..512 characters')
+            # A Toolkit request line may have 2048 characters since 1.16.0; an older Toolkit refuses more than 512.
+            limit = 2048 if step['action'] == 'request' else 512
+            require(isinstance(value, str) and 0 < len(value) <= limit and all(32 <= ord(c) <= 126 for c in value), f'Commands must be one printable ASCII line of 1..{limit} characters')
         if step['action'] == 'console':
             require(step['side'] == 'server' and bool(step.get('contains')), 'Console steps need an expected fresh log marker')
         if step['action'] == 'request':
@@ -122,6 +124,11 @@ def validate_plan(plan):
             require(bool(step.get('contains')), 'waitLog needs a marker')
 
 
+# The game only adds files here, so every launch would copy all earlier ones again.
+OUTPUT_FOLDERS = ('screenshots', 'crash-reports', 'config/devtool/results')
+OUTPUT_INDEX = 'kept-outputs.json'
+
+
 class Game:
     def __init__(self, session, side, label):
         self.session, self.side, self.label = session, side, label
@@ -129,10 +136,11 @@ class Game:
         self.evidence = session.evidence / label
         self.evidence.mkdir()
         # Retain prior channel state, then remove it from the active game before launch.
-        for channel in ('inbox', 'client-inbox'):
+        for channel in ('inbox', 'client-inbox', 'server-inbox'):
             source = self.dir / 'config/devtool' / channel
             if source.exists():
                 shutil.move(str(source), str(self.evidence / ('previous-' + channel)))
+        self.kept = self.earlier_outputs()
         self.snapshot('before')
         self.log_path = self.evidence / 'console.log'
         self.log_handle = self.log_path.open('w', encoding='utf-8')
@@ -233,12 +241,45 @@ class Game:
             self.session.record('bundle-result', side=self.side, result=result)
         return answer
 
+    def earlier_outputs(self):
+        """The output index of this side's latest earlier launch: game path -> size, time and its copy under evidence/."""
+        indexes = [p for p in self.session.evidence.parent.glob(f'*/*-{self.side}/{OUTPUT_INDEX}')
+                   if p.parent != self.evidence]
+        if not indexes:
+            return {}
+        # Session folders and launch labels both start with their order.
+        return read_json(max(indexes, key=lambda p: (p.parent.parent.name, p.parent.name)))['files']
+
+    def keep_outputs(self, phase):
+        """Copy the output files no launch's evidence holds yet, and record where the copy of every present one is."""
+        root, now = self.session.evidence.parent, {}
+        for folder in OUTPUT_FOLDERS:
+            for path in sorted((self.dir / folder).rglob('*')):
+                if not path.is_file():
+                    continue
+                name, info = path.relative_to(self.dir).as_posix(), path.stat()
+                entry = self.kept.get(name)
+                if not (entry and entry['bytes'] == info.st_size and entry['mtimeNs'] == info.st_mtime_ns
+                        and (root / relative(entry['copy'])).is_file()):
+                    dest = self.evidence / phase / name
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(path, dest)
+                    entry = {'bytes': info.st_size, 'mtimeNs': info.st_mtime_ns, 'copy': dest.relative_to(root).as_posix()}
+                now[name] = entry
+        self.kept = now
+        write_json(self.evidence / OUTPUT_INDEX, {'schema': 1, 'files': now})
+
     def snapshot(self, phase):
         check_tree(self.dir)
-        for name in ('config', 'scripts', 'logs', 'crash-reports', 'screenshots'):
+
+        def skipped(folder, names):
+            inside = Path(folder).relative_to(self.dir)
+            return [n for n in names if n == 'local-join.secret' or (inside / n).as_posix() in OUTPUT_FOLDERS]
+        for name in ('config', 'scripts', 'logs'):
             source = self.dir / name
             if source.exists():
-                shutil.copytree(source, self.evidence / phase / name, ignore=shutil.ignore_patterns('local-join.secret'), dirs_exist_ok=True)
+                shutil.copytree(source, self.evidence / phase / name, ignore=skipped, dirs_exist_ok=True)
+        self.keep_outputs(phase)
         for name in ('options.txt', 'server.properties', 'eula.txt', 'ops.json'):
             if (self.dir / name).exists():
                 dest = self.evidence / phase / name
@@ -272,20 +313,15 @@ class Game:
                     if self.side == 'server':
                         self.send_console('stop')
                     else:
-                        server = self.session.games.get('server')
-                        if server and server.p.poll() is None and (server.dir / 'config/devtool/inbox/status.json').exists():
-                            server.request('client quit', timeout=timeout, cleanup=True)
-                        elif (self.dir / 'config/devtool/inbox/status.json').exists():
-                            self.request('client quit', timeout=timeout, cleanup=True)
+                        # The client's own channel first: it needs no operator rights and works in a world
+                        # since Toolkit 1.11.0. An older one refuses inWorld, and then the world's inbox asks.
+                        answer = self.quit_channel(timeout)
+                        if answer.get('outcome') == 'refused' and answer.get('reason') == 'inWorld':
+                            server = self.session.games.get('server')
+                            asker = server if server and server.p.poll() is None else self
+                            asker.request('client quit', timeout=timeout, cleanup=True)
                         else:
-                            answer = self.quit_channel(timeout)
-                            if answer.get('outcome') == 'refused' and answer.get('reason') == 'inWorld':
-                                if server and server.p.poll() is None:
-                                    server.request('client quit', timeout=timeout, cleanup=True)
-                                else:
-                                    self.request('client quit', timeout=timeout, cleanup=True)
-                            else:
-                                require(answer.get('outcome') == 'done', f'Unexpected Toolkit result: {answer}')
+                            require(answer.get('outcome') == 'done', f'Unexpected Toolkit result: {answer}')
                     self.p.wait(timeout)
                     require(self.p.returncode == 0, f'Nonzero shutdown: {self.p.returncode}')
                     self.session.record('stopped', side=self.side, label=self.label, exitCode=self.p.returncode)
