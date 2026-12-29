@@ -1,4 +1,5 @@
 """Real child-process fixture for transport/lifecycle tests; never represents Minecraft evidence."""
+import gzip
 import json
 from pathlib import Path
 import sys
@@ -51,12 +52,24 @@ def console_bundle(name):
                                                              'startedAtMillis': int(time.time() * 1000)}))
 
 
+def save_world():
+    """Like Minecraft: a new world gets the wanted type, or "default" for a name that nobody registered."""
+    level = Path('runtime-test/level.dat')
+    kind = Path('server.properties').read_text().split('level-type=')[1].split('\n')[0]
+    if kind in ('FLAT', 'DEFAULT', 'LARGEBIOMES', 'AMPLIFIED', 'NOT_SAVED') or level.exists():
+        return
+    name = b'default' if kind == 'UNKNOWN' else kind.lower().encode()
+    level.parent.mkdir(exist_ok=True)
+    level.write_bytes(gzip.compress(b'\x0a\x00\x00\x08\x00\x0dgeneratorName' + len(name).to_bytes(2, 'big') + name + b'\x00'))
+
+
 if mode == 'server':
     proof = Path('config/devtool/local-join.secret')
     proof.write_text(Path('child-pid.txt').read_text())
     print('Done (0.1s)!', flush=True)
     for line in sys.stdin:
         if line.strip() == 'stop':
+            save_world()
             sys.exit(0)
         if line.startswith('devtool run '):
             console_bundle(line.split()[2])

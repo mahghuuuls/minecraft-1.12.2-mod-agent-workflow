@@ -87,21 +87,30 @@ One project may run independent test sessions at the same time. Do not serialize
 
 ### Quiet Time
 
-A timed measurement whose number goes into a record or a decision, such as tick times, frame times or a build time, runs through [`tools/quiet-time`](../tools/quiet-time/README.md). Builds, servers and games that any project starts with `tools/host-run` or `tools/cleanroom-runtime` then wait until it is over. Everything else runs beside other projects as usual: a quiet time is not for ordinary tests, builds or a faster finish.
+A timed measurement whose number goes into a record or a decision, such as tick times, frame times or a build time, runs through [`tools/quiet-time`](../tools/quiet-time/README.md). Work that any project starts with `tools/host-run`, `tools/cleanroom-runtime` or `quiet_time.py job` then waits until it is over. Everything else runs beside other projects as usual: a quiet time is not for ordinary tests, builds or a faster finish.
+
+Always, so that a measurement of another project is not disturbed:
+
+- Start every heavy command that is not already below `host-run` or `cleanroom-runtime` with `quiet_time.py job --what "<words>" -- <command>`. Heavy means that it loads the processor or the disk for more than about 20 seconds: a direct Java test, a copy, an archive, a hash or size check of a large folder, also when it only reads.
+- Start the steps of a long batch one by one, each as a job of its own, and not the whole batch inside one `host-run`. A measurement can then begin between two steps. Keep a job below about 15 minutes when the work can be divided.
+- Look at `quiet_time.py status` before you start more than one job at a time. It shows the jobs of every project and the processor use.
+- A development server or a game that stays open keeps others from measuring. Stop it when you do not use it. When a game was open for the owner, save and close it after the last card or question that needs it; `guidelines/manual-validation.md` owns what stays open between cards. Do not close a game that the owner still plays. A job prints `this job is in the way` when a measurement waits for it.
+- An agent that you start for help does not know this section. Name it in the brief when that agent can run commands. Only the main agent asks for a quiet time.
 
 When you measure:
 
 - Run `quiet_time.py status` first. While it waits for a free computer, the tool holds back every project, so do not ask while a long job is open, such as a session with the owner.
 - Prepare everything first: jars, runtimes, plans and the script that runs the measurement. Only the measurement itself belongs in the quiet time, and `--minutes` is its expected length with a small reserve.
+- Run the whole script once in normal time, and check that it reaches its end and writes its numbers. A mistake found in the quiet time costs every project.
+- Divide a long series into blocks of about 15 minutes, each with its own call of the tool. Jobs that waited start between two blocks.
 - Start the tool in the background, so the end of a shell call does not stop it in the middle.
-- Look at the processor load before the first timing and keep it in the evidence. The tool does not see the owner's own games, a build started directly or another way, or a checkout with an older workflow. When such work runs, wait or ask the owner; do not stop it.
-- When the tool gives up because a job did not end, go on with other work and try again when `status` shows that this job is gone. Tell the owner which project and job it was when it happens again.
+- Keep the tool's line with the processor use at the start in the evidence. The tool waits for a calm processor, but it does not see the load of the disk, and it does not know the owner's own games, work started another way, or a checkout with an older workflow. When such work runs, wait or ask the owner; do not stop it.
+- When the tool gives up, it names the job that did not end or the programs that used the processor. Go on with other work and try again when `status` shows that they are gone. Tell the owner what it was when it happens again.
 
 When your job waits:
 
 - `waiting, not broken` is not an error. Do not start the job again, and do not go around the tool with another launch path or its environment variable.
-- Start long jobs in the background, so the wait does not end with your shell call. Continue with work that needs no build or game, and start no large copy.
-- A development server or client that stays open keeps others from measuring. Stop it when you do not use it.
+- Start long jobs in the background, so the wait does not end with your shell call. Continue with work that is not heavy.
 
 ## Test Instance
 

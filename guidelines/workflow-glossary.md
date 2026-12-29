@@ -51,7 +51,7 @@ Owner: `AGENTS.md`
 Owner: `guidelines/process-control.md`
 
 **Quiet Time**
-A limited time in which one timed measurement has the computer alone, while builds, servers and games that any project starts with the workflow's tools wait.
+A limited time in which one timed measurement has the computer alone, while builds, servers, games and other heavy commands that any project starts with the workflow's tools wait.
 Owner: `guidelines/project-defaults.md`
 
 **Standing Authorization**

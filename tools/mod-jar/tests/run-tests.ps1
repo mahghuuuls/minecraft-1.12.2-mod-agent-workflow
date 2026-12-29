@@ -405,7 +405,10 @@ try {
     Assert-Contains $okCheck '  coremod, tweaker, or mixin jar: coremod.jar' 'The coremod note is missing.'
     Assert-Contains $okCheck '  no mod id found: coremod.jar (no mod id; manifest FMLCorePlugin, MixinConfigs)' 'The no-mod-id note is missing.'
 
+    Assert-Contains $okCheck '  a MISSING mod id may come from a coremod jar here that names no id: coremod.jar; ' 'A coremod jar without an id was not named beside a missing mod.'
+
     $providedCheck = Invoke-Tool @('check', '-Folder', $okFolder, '-Provided', 'otherlib')
+    Assert-NotContains $providedCheck 'a MISSING mod id may come from' 'The coremod hint was given although nothing is missing.'
     Assert-Contains $providedCheck 'Provided by the environment: otherlib' 'The provided list was not echoed.'
     Assert-Contains $providedCheck 'Result: OK, every required mod is present and no mod id is duplicated' '-Provided did not satisfy the missing requirement.'
 
@@ -435,7 +438,8 @@ try {
     catch { $missingJar = $_.Exception.Message -like '*Jar not found*' }
     Assert-Equal $missingJar $true 'A missing jar path was not rejected.'
 
-    $launcherCommand = 'set "PSModuleAutoLoadingPreference=None" && call "' + $Launcher + '" check -Folder "' + $okFolder + '" -Provided otherlib'
+    # Without the module path of a newer PowerShell that runs these tests.
+    $launcherCommand = 'set "PSModulePath=" & set "PSModuleAutoLoadingPreference=None" && call "' + $Launcher + '" check -Folder "' + $okFolder + '" -Provided otherlib'
     $launcherOutput = @(& cmd.exe /d /c $launcherCommand)
     Assert-Equal $LASTEXITCODE 0 'Batch launcher failed with module autoload disabled.'
     Assert-Contains @($launcherOutput | ForEach-Object { [string]$_ }) 'Result: OK' 'Batch launcher did not run the check with module autoload disabled.'

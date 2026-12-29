@@ -58,7 +58,7 @@ For the development server, verify this project’s assigned port is free
 and doesn’t conflict with another project. Ask me before changing it.
 ```
 
-A speed test is different, because other work changes its numbers. An agent that measures asks for a [quiet time](../tools/quiet-time/README.md). New builds and games of your other projects then wait, and they start by themselves when the test is over. This works in every project whose workflow is up to date and that starts its builds and games with the workflow's own tools. Your own games are not included, so the agent may still ask you for a quiet moment.
+A speed test is different, because other work changes its numbers. An agent that measures asks for a [quiet time](../tools/quiet-time/README.md). New builds, games and other heavy work of your other projects then wait, and they start by themselves when the test is over. This works in every project whose workflow is up to date and that starts its builds and games with the workflow's own tools. Your own games are not included, so the agent may still ask you for a quiet moment.
 
 A shared cache saves repeat downloads, but each test installation still takes disk space. If a cache operation reports that another writer is busy, let it finish before retrying. At cleanup, ask each agent which temporary installations can go and which files it needs to repeat a test.
 

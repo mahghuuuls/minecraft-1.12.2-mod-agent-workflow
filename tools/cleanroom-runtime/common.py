@@ -102,15 +102,26 @@ def bounded(value, low, high, label):
 # Vanilla 1.12.2 world types the dedicated server accepts by name without extra generator settings.
 # Minecraft silently falls back to DEFAULT for an unknown name, so the tool refuses one instead.
 WORLD_TYPES = ('FLAT', 'DEFAULT', 'LARGEBIOMES', 'AMPLIFIED')
+VANILLA_WORLD_TYPES = WORLD_TYPES + ('CUSTOMIZED', 'DEFAULT_1_1', 'DEBUG_ALL_BLOCK_STATES')
+MOD_WORLD_TYPE = re.compile(r'[A-Za-z0-9_-]{1,16}')  # 16 characters are the most that Minecraft sends to a client
 FLAT_GENERATOR = '3;minecraft:bedrock,2*minecraft:dirt,minecraft:grass;1;'
 
 
 def world_settings(value):
-    """The profile's world choice for a server-created world: type (default FLAT) and optional 64-bit seed."""
+    """The profile's world choice for a server-created world: type (default FLAT), modded and optional 64-bit seed.
+
+    "modded": true says that the type comes from a mod, so that a typing mistake in a vanilla name is still refused.
+    """
     value = {} if value is None else value
-    require(isinstance(value, dict) and set(value) <= {'type', 'seed'}, 'world takes only type and seed')
+    require(isinstance(value, dict) and set(value) <= {'type', 'modded', 'seed'}, 'world takes only type, modded and seed')
     kind = value.get('type', 'FLAT')
-    require(kind in WORLD_TYPES, 'world type must be one of ' + ', '.join(WORLD_TYPES))
+    modded = value.get('modded', False)
+    require(type(modded) is bool, 'world modded must be true or false')
+    if modded:
+        require(type(kind) is str and MOD_WORLD_TYPE.fullmatch(kind) and kind.upper() not in VANILLA_WORLD_TYPES,
+                "world type of a mod must be the mod's own type name: 1 to 16 letters, digits, underscores or hyphens")
+    else:
+        require(kind in WORLD_TYPES, 'world type must be one of ' + ', '.join(WORLD_TYPES) + ', or a type of a mod with "modded": true')
     seed = value.get('seed')
     require(seed is None or (type(seed) is int and -2**63 <= seed < 2**63), 'world seed must be a whole number in the signed 64-bit range')
-    return {'type': kind, 'seed': seed}
+    return {'type': kind, 'seed': seed, **({'modded': True} if modded else {})}

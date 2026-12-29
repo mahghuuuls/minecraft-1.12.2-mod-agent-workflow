@@ -5,6 +5,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import socket
 import subprocess
 import sys
@@ -541,6 +542,54 @@ class RuntimeTests(unittest.TestCase):
         self.assertIn('\nlevel-type=DEFAULT\ngenerator-settings=\nlevel-seed=-4172144997902289642\n', properties)
         self.assertEqual(self.manifest['world'], configured['world'])
         self.assertEqual(self.manifest['world'], json.loads((Path(result['evidence']) / 'runtime.json').read_text())['world'])
+
+    def mod_world(self, kind):
+        self.manifest['world'] = {'type': kind, 'modded': True, 'seed': None}
+        write_json(self.root / 'runtime.json', self.manifest)
+        return self.session([{'action': 'start', 'side': 'server', 'timeout': 3}])
+
+    def test_world_type_of_a_mod_is_checked_after_the_world_was_saved(self):
+        result = self.mod_world('BIOMESOP')
+        self.assertEqual('passed', result['status'], result['errors'])
+        self.assertIn('\nlevel-type=BIOMESOP\ngenerator-settings=\n', self.server_world(result)[0])
+        events = json.loads((Path(result['evidence']) / 'events.json').read_text())
+        self.assertEqual([{'wanted': 'BIOMESOP', 'used': 'biomesop'}], [{k: e[k] for k in ('wanted', 'used')} for e in events if e['event'] == 'mod-world-type'])
+
+    def test_unregistered_world_type_of_a_mod_fails_the_session(self):
+        for kind, text in (('UNKNOWN', 'The new world has the type default, not UNKNOWN'),
+                           ('NOT_SAVED', 'The type of the new world could not be read')):
+            with self.subTest(kind=kind):
+                shutil.rmtree(self.root / 'server/runtime-test', ignore_errors=True)
+                result = self.mod_world(kind)
+                self.assertEqual('failed', result['status'])
+                self.assertIn(text, str(result['errors']))
+
+    def test_the_next_session_does_not_accept_a_world_of_the_wrong_type(self):
+        for kind, status in (('BIOMESOP', 'passed'), ('UNKNOWN', 'failed')):
+            shutil.rmtree(self.root / 'server/runtime-test', ignore_errors=True)
+            self.mod_world(kind)
+            (self.root / 'server/child-pid.txt').unlink()
+            result = self.mod_world(kind)
+            self.assertEqual(status, result['status'], result['errors'])
+            self.assertEqual('default' if status == 'failed' else 'biomesop', next(
+                e['existingWorldType'] for e in json.loads((Path(result['evidence']) / 'events.json').read_text()) if e['event'] == 'server-configured'))
+            self.assertEqual(status == 'passed', (self.root / 'server/child-pid.txt').exists())
+        self.assertIn('The existing world has the type default, not UNKNOWN', str(result['errors']))
+        (self.root / 'server/runtime-test/level.dat').write_bytes(b'no world')
+        self.assertIn('The type of the existing world could not be read', str(self.mod_world('BIOMESOP')['errors']))
+
+    def test_a_failed_record_of_the_world_type_does_not_stop_the_end_of_the_session(self):
+        record = Session.record
+
+        def broken(session, event, **values):
+            if event == 'mod-world-type':
+                raise OSError('disk full')
+            return record(session, event, **values)
+        with patch.object(Session, 'record', broken):
+            result = self.mod_world('BIOMESOP')
+        self.assertEqual('failed', result['status'])
+        self.assertIn('disk full', str(result['errors']))
+        self.assertEqual([], list(self.root.rglob('local-join.secret')))
 
     def test_existing_world_is_left_alone_and_recorded(self):
         level = self.root / 'server/runtime-test/level.dat'

@@ -403,16 +403,19 @@ class PrepareTests(unittest.TestCase):
         self.assertEqual({'type': 'FLAT', 'seed': None}, manifest['world'])
 
     def test_world_type_and_seed_are_recorded_in_the_manifest(self):
-        for number, world in enumerate(({'type': 'DEFAULT', 'seed': -4172144997902289642}, {'type': 'LARGEBIOMES'}, {'seed': 0})):
+        for number, world in enumerate(({'type': 'DEFAULT', 'seed': -4172144997902289642}, {'type': 'LARGEBIOMES'}, {'seed': 0},
+                                         {'type': 'BIOMESOP', 'modded': True, 'seed': 5}, {'type': 'some-skyblock', 'modded': True})):
             with self.subTest(world=world):
                 self.cfg['world'] = world
                 write_json(self.profile, self.cfg)
                 root = Path(prepare(self.profile, self.workspace, f'world-{number}')['root'])
-                self.assertEqual({'type': world.get('type', 'FLAT'), 'seed': world.get('seed')}, read_json(root / 'runtime.json')['world'])
+                self.assertEqual({'type': 'FLAT', 'seed': None, **world}, read_json(root / 'runtime.json')['world'])
                 self.assertEqual(world, read_json(root / 'profile.json')['world'])
 
     def test_unknown_world_values_fail_before_destination_writes(self):
         for world in ('FLAT', {'type': 'default'}, {'type': 'CUSTOMIZED'}, {'type': 'BIOMESOP'}, {'type': None},
+                      {'type': 'BIOMESOP', 'modded': False}, {'type': 'BIOMESOP', 'modded': 'yes'}, {'type': 'default', 'modded': True}, {'modded': True},
+                      {'type': 'A' * 17, 'modded': True}, {'type': 'customized', 'modded': True}, {'type': 'A\nonline-mode=true', 'modded': True}, {'type': 7, 'modded': True},
                       {'seed': '123'}, {'seed': True}, {'seed': 1.5}, {'seed': 2 ** 63}, {'seed': -2 ** 63 - 1},
                       {'type': 'FLAT', 'generatorSettings': '3;minecraft:air;1;'}):
             with self.subTest(world=world):

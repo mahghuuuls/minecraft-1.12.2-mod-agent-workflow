@@ -1,5 +1,6 @@
 """Bounded sessions over Java stdin and the Agent Test Toolkit file protocol."""
 import datetime
+import gzip
 import hashlib
 import json
 import os
@@ -11,6 +12,7 @@ import subprocess
 import threading
 import time
 import uuid
+import zlib
 
 from common import (FLAT_GENERATOR, bounded, check_tree, patient, plain_path, read_json, relative, require,
                     separate, sha256, verify_file, world_settings, write_json)
@@ -78,6 +80,20 @@ class Ownership:
     def close(self):
         require(read_json(self.path).get('token') == self.token, 'Ownership changed; retaining lock')
         self.path.unlink()
+
+
+def generator_name(level):
+    """The world type that a level.dat names, None when it cannot be read."""
+    try:
+        data = gzip.decompress(level.read_bytes())
+    except (OSError, EOFError, zlib.error):
+        return None
+    tag = b'\x08\x00\x0dgeneratorName'  # NBT: a text, the length of its name, its name
+    at = data.find(tag)
+    if at < 0:
+        return None
+    at += len(tag)
+    return data[at + 2:at + 2 + int.from_bytes(data[at:at + 2], 'big')].decode('utf-8', 'replace')
 
 
 def validate_plan(plan):
@@ -425,6 +441,7 @@ class Session:
             require(self.manifest['authorization'].get('serverLaunch') is True, 'Local server launch has not been authorized')
         self.evidence = self.root / 'evidence' / (datetime.datetime.now().strftime('%Y%m%d-%H%M%S') + '-' + uuid.uuid4().hex[:8])
         self.games, self.events, self.port = {}, [], None
+        self.new_mod_world = None
         self.job_factory = job_factory
         self.record_lock = threading.Lock()
         self.deadline = time.monotonic() + plan.get('timeoutSeconds', 600)
@@ -462,7 +479,20 @@ class Session:
         # so an existing level.dat (an earlier launch's, or one placed before the first run) keeps its own settings.
         level = self.root / 'server/runtime-test/level.dat'
         existing = {'existingWorld': True, 'levelDatSha256': sha256(level)} if level.is_file() else {'existingWorld': False}
+        if self.world.get('modded') and not existing['existingWorld']:
+            self.new_mod_world = level
+        elif self.world.get('modded'):
+            existing['existingWorldType'] = generator_name(level)
         self.record('server-configured', port=self.port, bind='127.0.0.1', world=self.world, **existing)
+        # Without this, a second session would accept the DEFAULT world that a failed first one left.
+        if 'existingWorldType' in existing:
+            self.check_world_type(existing['existingWorldType'], 'existing')
+
+    def check_world_type(self, used, which):
+        """Minecraft uses DEFAULT without a word for a type that no loaded mod has registered."""
+        wanted = self.world['type']
+        require(used is not None, f'The type of the {which} world could not be read from its level.dat, so it is not known to be {wanted}')
+        require(used.lower() == wanted.lower(), f'The {which} world has the type {used}, not {wanted}. Does the server have the mod, and is the name right?')
 
     def expand(self, text, port=None):
         if '{port}' in text:
@@ -604,6 +634,13 @@ class Session:
                         errors.append(f'{side} cleanup: {exc}')
             if self.job:
                 self.job.close()
+            if self.new_mod_world:
+                try:
+                    used = generator_name(self.new_mod_world)
+                    self.record('mod-world-type', wanted=self.world['type'], used=used)
+                    self.check_world_type(used, 'new')
+                except Exception as exc:
+                    errors.append(str(exc))
             for side in ('client', 'server'):
                 proof = self.root / side / 'config/devtool/local-join.secret'
                 if proof.exists():

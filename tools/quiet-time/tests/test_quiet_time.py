@@ -53,7 +53,7 @@ class QuietTimeTests(unittest.TestCase):
 
     def quiet(self, name, seconds, minutes=1, wait=1, **env):
         return self.start(sys.executable, '-c', FAST, TOOL.parent, 'run', '--reason', 'test ' + name, '--minutes', minutes,
-                          '--wait-minutes', wait, '--', *self.work(name, seconds), **env)
+                          '--wait-minutes', wait, '--max-load', 100, '--', *self.work(name, seconds), **env)
 
     def host_run(self, name, seconds, *options, **env):
         batch = self.dir / (name + '.cmd')
@@ -113,7 +113,10 @@ $Checkout = '%s'; $Root = '%s'
         self.assertLessEqual(times[first][1], times[second][0], times)
 
     def assertClean(self):
-        self.assertEqual([], [p.name for p in self.store.rglob('*') if p.is_file() and p.name != 'quiet.lock'])
+        self.assertEqual([], [p.name for p in self.store.rglob('*') if p.is_file() and p.name not in ('quiet.lock', 'log.txt')])
+
+    def log(self):
+        return (self.store / 'log.txt').read_text(encoding='utf-8')
 
     def test_a_new_job_waits_and_then_starts(self):
         q = self.quiet('alone', 1.5)
@@ -165,17 +168,18 @@ $Checkout = '%s'; $Root = '%s'
     def test_everything_below_a_quiet_time_starts_at_once(self):
         nested = [sys.executable, '-I', str(RUNTIME), 'run', '--root', 'none', '--plan', self.plan()]
         (self.dir / 'inner.cmd').write_text('@%s\n@exit /b 0\n' % subprocess.list2cmdline(nested))
-        out = self.done(self.start(sys.executable, TOOL, 'run', '--reason', 'nested', '--minutes', 1, '--', 'powershell.exe', '-NoProfile',
+        out = self.done(self.start(sys.executable, TOOL, 'run', '--reason', 'nested', '--minutes', 1, '--max-load', 100, '--', 'powershell.exe', '-NoProfile',
                                    '-ExecutionPolicy', 'Bypass', '-File', HOST_RUN, 'run', '-WorkingDirectory', self.dir, '-Command', 'inner.cmd'))
         self.assertIn('"status": "failed"', out)  # runtime.py came as far as its missing root
         self.assertNotIn('not broken', out)
 
     def test_a_job_inside_a_job_does_not_wait_for_its_parent(self):
-        (self.dir / 'inner.cmd').write_text('@"%s" "%s" status\n@set MINECRAFT_MOD_AGENT_QUIET_TIME\n' % (sys.executable, TOOL))
+        (self.dir / 'inner.cmd').write_text('@"%s" "%s" status\n@"%s" "%s" status --json\n@set MINECRAFT_MOD_AGENT_QUIET_TIME\n' % (sys.executable, TOOL, sys.executable, TOOL))
         out = self.done(self.start('powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', HOST_RUN, 'run',
                                    '-WorkingDirectory', self.dir, '-Command', 'inner.cmd'))
         self.assertIn(quiet_time.INSIDE + '=job', out)
         self.assertIn("\"what\": \"host-run inner.cmd\"", out)
+        self.assertRegex(out, r'jobs that run: 1\s+since \d\d:\d\d:\d\d \(0 min\)  .*  host-run inner.cmd')
 
     def test_runtime_waits_too(self):
         q = self.quiet('alone', 2)
@@ -249,8 +253,8 @@ $Checkout = '%s'; $Root = '%s'
         self.assertIn('inside', self.done(self.quiet('alone', 0, **{quiet_time.INSIDE: 'job'}), 2))
 
     def test_the_exit_code_of_the_command_comes_back(self):
-        self.done(self.start(sys.executable, TOOL, 'run', '--reason', 'x', '--minutes', 1, '--', sys.executable, '-c', 'raise SystemExit(7)'), 7)
-        self.done(self.start(sys.executable, TOOL, 'run', '--reason', 'x', '--minutes', 1, '--', 'no-such-program'), 2)
+        self.done(self.start(sys.executable, TOOL, 'run', '--reason', 'x', '--minutes', 1, '--max-load', 100, '--', sys.executable, '-c', 'raise SystemExit(7)'), 7)
+        self.done(self.start(sys.executable, TOOL, 'run', '--reason', 'x', '--minutes', 1, '--max-load', 100, '--', 'no-such-program'), 2)
         self.done(self.start(sys.executable, TOOL, 'run', '--reason', 'x', '--minutes', 61, '--', 'x'), 2)
         self.assertClean()
 
@@ -334,7 +338,7 @@ $Checkout = '%s'; $Root = '%s'
         (self.dir / 'inner.cmd').write_text('@"%s" "%s"\n' % (sys.executable, self.dir / 'inner.py'))
         (self.dir / 'inner.py').write_text('import sys; sys.argv = ["", %r, "inner", "2", %r]\nexec(%r)' % (str(TOOL.parent), str(self.dir), JOB))
         script.write_text('& "%s" run -WorkingDirectory "%s" -Command inner.cmd' % (HOST_RUN, self.dir))
-        q = self.start(sys.executable, TOOL, 'run', '--reason', 'nested', '--minutes', 1, '--', 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script)
+        q = self.start(sys.executable, TOOL, 'run', '--reason', 'nested', '--minutes', 1, '--max-load', 100, '--', 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script)
         self.until(lambda: {'a measurement (nested)', 'host-run inner.cmd', 'test job'} <= {j['what'] for j in quiet_time.jobs(self.store)})
         self.assertNotIn('not broken', self.done(q))
         self.assertClean()
@@ -434,6 +438,197 @@ Remove-JobMark -Path $mark
         self.assertIn('waiting for host-run build.cmd', self.done(self.quiet('alone', 0)))
         self.done(h)
         self.assertOneAfterTheOther('build', 'alone')
+
+    def tool(self, *arguments, **env):
+        return self.start(sys.executable, TOOL, *arguments, **env)
+
+    def test_any_heavy_command_can_be_a_job(self):
+        q = self.quiet('alone', 1.5)
+        self.alone()
+        out = self.done(self.tool('job', '--what', 'copy a world', '--', *self.work('later', 0)))
+        self.assertIn('waiting, not broken', out)
+        self.done(q)
+        self.assertOneAfterTheOther('alone', 'later')
+        self.done(self.tool('job', '--what', 'x', '--', sys.executable, '-c', 'raise SystemExit(7)'), 7)
+        self.assertIn('failed', self.done(self.tool('job', '--what', 'x', '--', 'no-such-program'), 2))
+        self.done(self.tool('job', '--what', 'x', '--'), 2)
+        self.assertClean()
+
+    def test_the_command_of_a_job_counts_after_only_the_tool_was_stopped(self):
+        j = self.tool('job', '--what', 'copy a world', '--', *self.work('first', 3))
+        self.until(lambda: any(e['pid'] != j.pid for e in quiet_time.jobs(self.store)))
+        j.kill()
+        self.assertIn('waiting for copy a world', self.done(self.quiet('alone', 0)))
+        self.assertOneAfterTheOther('first', 'alone')
+
+    def test_status_shows_who_works_and_who_waits(self):
+        self.assertRegex(self.done(self.tool('status')), r'quiet time: none\njobs that run: none\njobs that wait for the quiet time: none\nprocessor use now: \d+ %')
+        first = self.job('first', 4)
+        self.running()
+        q = self.quiet('alone', 4)
+        self.requested()
+        self.assertRegex(self.done(self.tool('status')), r'waits for the jobs below to end.*\(test alone\)\njobs that run: 1\n  since .*  test job')
+        self.alone()
+        both = [self.job('later', 0), self.host_run('build', 0)]
+        self.until(lambda: len(quiet_time.waiting(self.store)) == 2)
+        out = self.done(self.tool('status'))
+        self.assertRegex(out, r' measures \(test alone\), until \d\d:\d\d:\d\d at the latest')
+        self.assertRegex(out, r'jobs that wait for the quiet time: 2\n(  since .*  (test job|host-run build.cmd)\n){2}')
+        self.assertEqual(2, len(json.loads(self.done(self.tool('status', '--json')))['waiting']))
+        for child in (first, q, *both):
+            self.done(child)
+        log = self.log()
+        for text in ('quiet time asked, at most 1 min: test alone', 'quiet time started after ', 'quiet time ended after ', ' exit 0: test alone',
+                     ' s, then started: test job', ' s, then started: host-run build.cmd'):
+            self.assertIn(text, log)
+        self.assertEqual(5, len(log.splitlines()), log)
+        self.assertRegex(log, r'^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d  ' + re.escape(quiet_time.CHECKOUT) + '  quiet time asked')
+        self.assertClean()
+
+    def test_a_job_in_the_way_is_told(self):
+        script = 'import sys; sys.path.insert(0,%r); import quiet_time as q, time; q.WATCH=0.1\nwith q.job("open game"): time.sleep(3)' % str(TOOL.parent)
+        game = self.start(sys.executable, '-c', script)
+        build = self.host_run('build', 9)
+        self.until(lambda: len(quiet_time.jobs(self.store)) == 2)
+        self.done(self.quiet('alone', 0))
+        for child in (game, build):
+            self.assertEqual(1, self.done(child).count('this job is in the way'))
+
+    def test_a_job_that_nobody_waits_for_is_not_told(self):
+        (self.store / 'request.json').write_text(json.dumps(self.entry(started=True)))
+        self.in_process(WATCH=0.01)
+        done, said = __import__('threading').Event(), []
+        with patch.object(quiet_time, 'say', said.append):
+            watcher = __import__('threading').Thread(target=quiet_time.in_the_way, args=(self.store, done))
+            watcher.start()
+            time.sleep(0.2)
+            done.set()
+            watcher.join()
+        self.assertEqual([], said)
+
+    def test_the_jobs_that_waited_start_before_the_next_quiet_time(self):
+        q = self.quiet('one', 1.5)
+        self.alone()
+        # This job looks only once a second, so without the head start the second quiet time would come first.
+        later = self.start(sys.executable, '-c', JOB.replace('POLL=0.05', 'POLL=1'), TOOL.parent, 'later', 0.2, self.dir)
+        self.until(lambda: quiet_time.waiting(self.store))
+        two = self.quiet('two', 0)
+        for child in (q, later, two):
+            self.done(child)
+        self.assertOneAfterTheOther('one', 'later')
+        self.assertOneAfterTheOther('later', 'two')
+
+    def test_a_waiting_mark_that_stays_does_not_stop_the_next_quiet_time(self):
+        (self.store / 'waiting').mkdir()
+        (self.store / 'waiting' / 'x.json').write_text(json.dumps(self.entry()))
+        self.in_process(GO_FIRST=0.3)
+        start = time.time()
+        self.assertEqual(0, quiet_time.quiet('x', 1, 1, [sys.executable, '-c', '']))
+        self.assertGreater(time.time() - start, 0.3)
+
+    def test_the_time_counts_only_after_the_processor_is_calm(self):
+        uses, seen = [90, 5, 90] + [5] * 10, []
+
+        def look(seconds=1):
+            seen.append(quiet_time.request(self.store)['started'])
+            return uses.pop(0)
+        self.in_process(load=look, busiest=lambda: 'x (pid 1) 90 %')
+        self.assertEqual(0, quiet_time.quiet('x', 1, 1, [sys.executable, '-c', ''], 15, 1))
+        self.assertEqual([False] * 13, seen)
+        self.assertEqual([], uses)
+
+    def test_it_gives_up_and_names_the_programs_when_the_processor_is_not_calm(self):
+        said = []
+        self.in_process(load=lambda: time.sleep(0.01) or 90, busiest=lambda: 'x (pid 1) 90 %', say=said.append)
+        self.assertEqual(quiet_time.NOT_ALONE, quiet_time.quiet('x', 1, 1, ['no-such-program'], 15, 0.002))
+        self.assertIn('not calm: x (pid 1) 90 %', said[-1])
+        self.assertIn('quiet time given up', self.log())
+        self.assertClean()
+
+    def test_the_real_look_at_the_processor(self):
+        self.assertTrue(0 <= quiet_time.load(0.3) <= 100)
+        burn = self.start(sys.executable, '-c', 'import time; e=time.time()+15\nwhile time.time()<e: pass')
+        self.until(lambda: burn.poll() is None and 'pid %d' % burn.pid in quiet_time.busiest(), 14)
+
+    def test_the_log_keeps_whole_lines_and_its_size(self):
+        (self.store / 'log.txt').write_bytes(b'old line %06d\n' % 1 * (quiet_time.LOG_LIMIT // 16 + 5))
+        writers = [self.start(sys.executable, '-c', 'import sys; sys.path.insert(0,sys.argv[1]); import quiet_time as q, pathlib\nfor i in range(40): q.log(pathlib.Path(sys.argv[2]), "line %d of "%i + sys.argv[3])',
+                              TOOL.parent, self.store, name) for name in ('a', 'b', 'c')]
+        out = self.powershell("1..40 | ForEach-Object { Write-QuietLog -Root $Root -Text \"line $_ of`n d\" }")
+        for child in writers:
+            self.done(child)
+        lines = self.log().splitlines()
+        self.assertLess((self.store / 'log.txt').stat().st_size, quiet_time.LOG_LIMIT)
+        self.assertEqual({'a': 40, 'b': 40, 'c': 40, 'd': 40}, {n: sum(l.endswith(' of ' + n) for l in lines) for n in 'abcd'}, out)
+        self.assertTrue(all(re.fullmatch(r'old line 000001|[-\d]{10} [:\d]{8}  \S.*  line \d+ of [abcd]', l) for l in lines))
+
+    def test_a_request_that_cannot_be_read_does_not_end_a_running_build(self):
+        build = self.host_run('build', 8)
+        self.running()
+        path = self.store / 'request.json'
+        path.write_text(json.dumps(self.entry(started=False)))
+        subprocess.run(['icacls.exe', str(path), '/deny', '*S-1-1-0:(RD)'], check=True, capture_output=True)
+        try:
+            with self.assertRaises(PermissionError):
+                path.read_text()
+            out = self.done(build)
+        finally:
+            subprocess.run(['icacls.exe', str(path), '/remove:d', '*S-1-1-0'], check=True, capture_output=True)
+        self.assertIn('host-run: exit 0', out)
+        path.unlink()
+        self.assertClean()
+
+    def test_status_prints_letters_that_the_console_does_not_know(self):
+        (self.store / 'request.json').write_text(json.dumps(self.entry(reason='tick \u2265 20')))
+        (self.store / 'log.txt').write_text('ok \u2192\n', encoding='utf-8')
+        out = self.done(self.tool('status', PYTHONIOENCODING='cp1252'))
+        self.assertIn('tick \\u2265 20', out)
+        self.assertIn('ok \\u2192', out)
+
+    def test_busy_programs_with_unknown_letters_are_named(self):
+        self.assertRegex(quiet_time.busiest('[Console]::OpenStandardOutput().Write([byte[]](80,129,13,10,81,13,10),0,7)'), '^P., Q$')
+        self.assertEqual('no single program stands out', quiet_time.busiest('exit 1'))
+
+    def test_the_programs_below_a_command_end_with_a_stopped_job_or_measurement(self):
+        self.in_process()
+        wait, stopped = subprocess.Popen.wait, []
+
+        def interrupted(child, timeout=None):
+            if stopped:
+                return wait(child, timeout)
+            self.until(lambda: (self.dir / 'pid').exists() and (self.dir / 'pid').read_text())
+            stopped.append(child)
+            raise KeyboardInterrupt
+        code = 'import os,pathlib,sys,time; pathlib.Path(sys.argv[1]).write_text(str(os.getpid())); time.sleep(60)'
+        script = self.dir / 'below.cmd'
+        script.write_text('@"%s" -c "%s" "%s"\n@rem' % (sys.executable, code, self.dir / 'pid'))
+        command = ['cmd.exe', '/d', '/c', str(script)]
+        for run in (lambda: quiet_time.one_job('x', command), lambda: quiet_time.quiet('x', 1, 1, command)):
+            stopped.clear()
+            (self.dir / 'pid').unlink(missing_ok=True)
+            with patch.object(subprocess.Popen, 'wait', interrupted), self.assertRaises(KeyboardInterrupt):
+                run()
+            self.until(lambda: quiet_time.born(int((self.dir / 'pid').read_text())) == 0, 5)
+            self.assertClean()
+
+    def test_the_request_stays_valid_in_a_late_second_round(self):
+        times = []
+
+        def calm(limit, minutes):
+            wanted = quiet_time.request(self.store)
+            times.append(wanted and wanted['until'] - time.time())
+            if len(times) == 1:
+                late.start()
+                quiet_time.write(self.store / 'jobs' / 'x.json', self.entry(what='x'))
+                (self.store / 'jobs' / 'x.json').unlink()
+            return 1
+        looks = [[], [self.entry(what='x', since=0)], [], []]
+        late = patch.object(quiet_time.time, 'time', lambda now=time.time: now() + 70)
+        self.addCleanup(patch.stopall)
+        self.in_process(calm=calm, jobs=lambda root: looks.pop(0))
+        quiet_time.quiet('x', 1, 1, [sys.executable, '-c', ''], 15, 1)
+        self.assertEqual(2, len(times))
+        self.assertGreater(times[1], 110)
 
 
 if __name__ == '__main__':

@@ -98,7 +98,8 @@ function Get-QuietRequest {
     foreach ($attempt in 1..20) {
         if (-not [IO.File]::Exists($path)) { return $null }
         try { $text = [IO.File]::ReadAllText($path); break }
-        catch [IO.IOException] { Start-Sleep -Milliseconds 50; $text = '' }
+        # Windows gives both while another process replaces or deletes the file.
+        catch [IO.IOException], [UnauthorizedAccessException] { Start-Sleep -Milliseconds 50; $text = '' }
     }
     # A damaged request, or one whose process ended or whose time is over, holds nobody back.
     try {
@@ -136,14 +137,14 @@ function Get-Blocker {
 }
 
 function New-JobMark {
-    param([string]$Root, [int]$ProcessId, [string]$What)
+    param([string]$Root, [int]$ProcessId, [string]$What, [string]$Kind = 'jobs', [double]$Since = (Get-Epoch))
     $birth = Get-ProcessBirth -ProcessId $ProcessId
     if ($birth -eq 0) { throw "Process $ProcessId has ended." }
-    $folder = Join-Path $Root 'jobs'
+    $folder = Join-Path $Root $Kind
     [void][IO.Directory]::CreateDirectory($folder)
     $path = Join-Path $folder ("$ProcessId-" + [Guid]::NewGuid().ToString('N').Substring(0, 8) + '.json')
     $entry = [ordered]@{
-        pid = $ProcessId; born = $birth; what = $What; since = (Get-Epoch)
+        pid = $ProcessId; born = $birth; what = $What; since = $Since
         checkout = $Checkout
     }
     [IO.File]::WriteAllText("$path.part", ($entry | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
@@ -159,28 +160,49 @@ function Remove-JobMark {
     }
 }
 
+function Write-QuietLog {
+    # One line in the log that all projects share. Opened for this run alone, so two writers never mix their lines.
+    param([string]$Root, [string]$Text)
+    $time = [DateTime]::Now.ToString('yyyy-MM-dd HH:mm:ss', [Globalization.CultureInfo]::InvariantCulture)
+    $bytes = [Text.Encoding]::UTF8.GetBytes($time + '  ' + $Checkout + '  ' + ($Text -replace '\s+', ' ') + "`n")
+    foreach ($attempt in 1..20) {
+        try {
+            $file = [IO.File]::Open((Join-Path $Root 'log.txt'), [IO.FileMode]::Append, [IO.FileAccess]::Write, [IO.FileShare]::None)
+            try { $file.Write($bytes, 0, $bytes.Length) } finally { $file.Dispose() }
+            return
+        } catch { Start-Sleep -Milliseconds 50 }
+    }
+}
+
 function Enter-Job {
     # Waits for a quiet time to pass and returns the mark of this run. The order (mark, then the last look at the
     # request) makes sure that a run and a measurement that start together see each other.
     param([string]$Root, [string]$What)
     [void][IO.Directory]::CreateDirectory((Join-Path $Root 'jobs'))
     $told = $null
-    while ($true) {
+    $note = ''
+    $since = Get-Epoch
+    try { while ($true) {
         while ($null -ne ($wanted = Get-Blocker -Root $Root -What $What -Mark '')) {
             if ($told -ne $wanted.latest) {
                 $told = $wanted.latest
                 $time = [DateTimeOffset]::FromUnixTimeSeconds([long]$wanted.latest).LocalDateTime.ToString('HH:mm:ss')
                 Write-Host ('host-run: waiting, not broken: ' + $wanted.checkout + ' needs the computer alone (' + $wanted.reason + '), until ' + $time + ' at the latest')
             }
+            # Only for the eyes of others, so a failure here must not start the command.
+            if (-not $note) { try { $note = New-JobMark -Root $Root -ProcessId $PID -What $What -Kind 'waiting' -Since $since } catch { $note = '' } }
             Start-Sleep -Seconds 1
         }
         $mark = New-JobMark -Root $Root -ProcessId $PID -What $What
         if ($null -eq (Get-Blocker -Root $Root -What $What -Mark $mark)) {
-            if ($null -ne $told) { Write-Host 'host-run: the quiet time is over, starting' }
+            if ($null -ne $told) {
+                Write-Host 'host-run: the quiet time is over, starting'
+                Write-QuietLog -Root $Root -Text ('waited ' + [int]((Get-Epoch) - $since) + ' s, then started: ' + $What)
+            }
             return $mark
         }
         Remove-JobMark -Path $mark
-    }
+    } } finally { Remove-JobMark -Path $note }
 }
 
 function New-RunFolder {
@@ -332,7 +354,18 @@ function Invoke-HostRun {
     $exitCode = $null
     $lostSince = $null
     $markedId = 0
+    $nextLook = 5
+    $toldWay = ''
     while ($true) {
+        if ($mark -and $watch.Elapsed.TotalSeconds -ge $nextLook -and -not [Environment]::GetEnvironmentVariable($InsideName)) {
+            $nextLook = $watch.Elapsed.TotalSeconds + 5
+            # Only a message, so no failure here may end the watch over the command.
+            try { $wanted = Get-QuietRequest -Root $quietRoot } catch { $wanted = $null }
+            if ($null -ne $wanted -and -not $wanted.started -and $toldWay -ne "$($wanted.pid) $($wanted.born)") {
+                $toldWay = "$($wanted.pid) $($wanted.born)"
+                Write-Host ('host-run: this job is in the way: ' + $wanted.checkout + ' waits for its end to measure (' + $wanted.reason + '). Close a game or server that nobody uses')
+            }
+        }
         if ($mark -and $processId -gt 0 -and $markedId -eq 0) {
             # From here the mark names the command itself, so it stays right when this waiting script is stopped.
             $markedId = $processId

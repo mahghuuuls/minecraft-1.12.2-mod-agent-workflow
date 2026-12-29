@@ -1025,6 +1025,7 @@ function Invoke-Check {
     $problems = New-Object 'System.Collections.Generic.List[string]'
     $notes = New-Object 'System.Collections.Generic.List[string]'
     $loadedMods = New-Object 'System.Collections.Generic.List[object]'
+    $silent = @()
 
     foreach ($info in $infos) {
         $realMods = @($info.mods | Where-Object { $_.class.Length -gt 0 -or -not $info.classesScanned })
@@ -1032,6 +1033,8 @@ function Invoke-Check {
             $reason = 'no @Mod class and no mcmod.info entry'
             if ($info.loaderAttributes.Count -gt 0) { $reason = "no mod id; manifest $(@($info.loaderAttributes.Keys) -join ', ')" }
             $notes.Add("no mod id found: $($info.file) ($reason)")
+            # A core plugin can make its mod container in code. No check of the files can read that mod id.
+            if ($info.loaderAttributes.Contains('FMLCorePlugin')) { $silent += $info.file }
         }
         if ($info.loaderAttributes.Contains('FMLCorePlugin') -or $info.loaderAttributes.Contains('MixinConfigs') -or $info.loaderAttributes.Contains('TweakClass') -or $info.assets.mixinConfigs.Count -gt 0) {
             $notes.Add("coremod, tweaker, or mixin jar: $($info.file); a development runtime that already has this mod on its classpath refuses the copy as a duplicate")
@@ -1105,6 +1108,10 @@ function Invoke-Check {
                 if ($dependency.required) { $problems.Add($message) } else { $notes.Add($message) }
             }
         }
+    }
+
+    if ($silent.Count -gt 0 -and @($problems | Where-Object { $_.StartsWith('MISSING ') }).Count -gt 0) {
+        $notes.Add("a MISSING mod id may come from a coremod jar here that names no id: $($silent -join ', '); when the game's log lists that id from it, pass -Provided <id>@<version>")
     }
 
     $result = [ordered]@{
