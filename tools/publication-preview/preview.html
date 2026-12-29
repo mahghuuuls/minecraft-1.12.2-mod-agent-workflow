@@ -186,7 +186,7 @@ function section(id,label){
 document.title=data.title+' · '+data.version+' · Publication preview';
 $('title').textContent=data.title;
 $('version').textContent='Version '+data.version+'   /   Minecraft 1.12.2';
-$('badge').textContent={review:'Materials review',handoff:'Release handoff',demo:'Sample preview'}[data.stage];
+$('badge').textContent={review:'Review only: do not upload yet',handoff:'Release handoff',demo:'Sample preview'}[data.stage];
 if(data.icon){$('icon').src=data.icon;$('icon').hidden=false}
 section('listing','Listing');
 field($('fields'),'Title',data.title);
