@@ -116,8 +116,12 @@ class Solver(unittest.TestCase):
         self.assertEqual(['b','old'],r['decisions']['client']['order'])
 
     def test_intra_file_order(self):
-        a = candidate('a',dict(mod='b',order='after'),bundled={'b':'1'})
-        self.assertIn('intra-file',self.check(graph(a),4)['findings'][0]['reason'])
+        # Two mods of one file, one ordered after the other, as CraftTweaker's ctgui after crafttweaker.
+        for order in ('after','before'):
+            a = candidate('a',dict(mod='b',order=order),bundled={'b':'1'})
+            self.assertEqual(['a'],self.check(graph(a))['decisions']['client']['order'])
+        wrong = candidate('a',dict(mod='b',order='after',range='[2]'),bundled={'b':'1'})
+        self.assertIn('cannot jointly verify',self.check(graph(wrong),4)['findings'][0]['reason'])
 
     def test_pack_and_alpha(self):
         old,new = candidate('old',mod='a'),candidate('new',mod='a',version='2')

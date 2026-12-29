@@ -108,8 +108,8 @@ def constraints(selected, roots, provided, pins, side):
             errors.append(finding(4, path, "stale pin", "restore the pinned provider"))
         if key is None:
             continue
-        if parent == key and e['order'] != 'none':
-            errors.append(finding(4, path, "unsupported intra-file ordering", "review individual mod order"))
+        # An order edge between two mods of one file places no file before another: the loader
+        # orders the mods inside that file. Its version range is still checked above.
         if parent and parent != key:
             if e['order']=='after':
                 order[parent].add(key)
