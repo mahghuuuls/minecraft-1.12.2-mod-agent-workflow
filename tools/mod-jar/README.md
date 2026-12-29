@@ -12,7 +12,7 @@ From the workflow repository root on Windows:
 tools\mod-jar\mod-jar.cmd info workspace\project\examplemod\build\libs\examplemod-1.0.0.jar
 tools\mod-jar\mod-jar.cmd items workspace\project\examplemod\build\libs\examplemod-1.0.0.jar -Source recipe,lang
 tools\mod-jar\mod-jar.cmd find -Text skyroot path\to\aether-1.12.2-v1.5.4.1.jar
-tools\mod-jar\mod-jar.cmd check -Folder workspace\project\examplemod\run\mods -Provided mixinbooter,jawms
+tools\mod-jar\mod-jar.cmd check -Folder workspace\project\examplemod\run\mods -Provided mixinbooter@12.6,jawms
 ```
 
 Jars are named after the action; `-Folder <directory>` adds every `*.jar` in a directory (`-JarFilter <substring>` narrows it by file name). The launcher applies `ExecutionPolicy Bypass` only to that child process; it does not change machine policy.
@@ -60,15 +60,19 @@ Across a `-Folder`, `find` reads file names and language keys only, because pars
 
 ### check
 
-Reads every jar in a mods folder, prints each jar's size and SHA-256, and reports whether the set can load:
+Reads every selected jar, prints its size and SHA-256, and checks declared dependencies before launch:
 
-- `DUPLICATE`: one mod id provided by two jars, or by a jar and the environment (`-Provided`). FML refuses to start with a duplicate.
-- `MISSING`: a required target from the annotation or `mcmod.info` that no jar, built-in id (`minecraft`, `forge`, `fml`, `mcp`), or `-Provided` id supplies.
+- `DUPLICATE`: one mod id provided by two jars, or by a jar and a detected or declared environment provider. FML refuses to start with a duplicate.
+- `MISSING`: a required target from the annotation or `mcmod.info` that no jar, built-in id (`minecraft`, `forge`, `fml`, `mcp`), or environment provider supplies.
 - `VERSION`: a present mod whose version is outside the required range. The comparison is basic (numeric segments as numbers, other segments as text, a trailing qualifier sorts before the plain version), so read the versions when a range is unusual.
 
 Notes list jars without a mod id (libraries, coremod-only jars), coremod, tweaker, or mixin jars (a development runtime that already has the same mod on its Gradle classpath refuses the copy as a duplicate), unreadable `mcmod.info` files, unknown dependency instructions, and optional-dependency version mismatches. A coremod that registers its mod id from its loading plugin rather than an `@Mod` class (MixinBooter is one) appears as `no mod id found` and still shows as `MISSING` for the mods that require it; when its jar is in the folder, name its id with `-Provided`.
 
-`-Provided <ids>` names mods that the environment supplies without a jar in the folder, such as a mixin loader on the development classpath or the mods of the base instance. A provided id carries no version, so `VERSION` is never reported against it: a jar requiring `mixinbooter@[11.8,)` passes with `-Provided mixinbooter` although Cleanroom's built-in MixinBooter reports 10.7 and Cleanroom refuses the jar. Check such a range by hand against the version the runtime reports (Mixins in `guidelines/project-defaults.md`). Do not write `mixinbooter@10.7` in `-Provided`; the tool reads that as the whole id and reports `mixinbooter` as `MISSING`. The result line says `OK` or the number of problems; `-Strict` turns problems into a failing exit code for scripts, and `-Json` prints the report as data.
+Use `check -Folder <runtime>/client/mods -Strict` and repeat for `server/mods`. With the isolated tool's adjacent `runtime.json`, the checker verifies the actual loader against the recorded input and the [reviewed providers](cleanroom-providers.json). It ignores instructions for the opposite side. For an unstaged selection, use `check -Folder <candidate-mods> -LoaderJar <approved-universal.jar> -Strict`. This reads the loader digest without executing it. Keep the loader outside the mods folder.
+
+The current automatic profile is Minecraft 1.12.2 Cleanroom 0.7.21-alpha. It includes MixinBooter 12.6, CleanMix 0.10.0 and ConfigAnytime 3.0. FermiumBooter API 1.7.0 is conditional. The checker recognizes a required dependency, the verified Socketed 1.1.1 JAR digest or an explicit declaration of activation. A separate FermiumBooter JAR then conflicts even if newer. An API minimum above 1.7.0 remains unsatisfied. Other plugins may activate the API through code the checker cannot infer. Confirm actual registration and versions from the runtime. When adding a profile, verify the loader hash, reported API versions, conditional triggers and side placements. Never extrapolate from a nearby release or a filename.
+
+Use `-Provided mixinbooter@12.6,othermod` for verified classpath providers or unlisted loaders. A bare ID establishes presence only. A required range with an unversioned environment provider produces `UNVERIFIED`. A conflicting version cannot override a verified provider. An unreviewed explicit loader or a changed reviewed loader stops the check. For an unlisted runtime version, the checker warns and uses the manual declarations. The JSON report keeps `provided` IDs and adds `providedVersions`. Use `-Strict` to fail on problems and `-Json` for structured output.
 
 A folder of a few hundred jars takes minutes because every class is scanned for `@Mod`; use `-JarFilter` or `-SkipClasses` when a full scan is not needed.
 
@@ -109,4 +113,4 @@ py -3 -I tools\mod-jar\tests\test_widened_access.py
 
 The second command tests the access check. The first one covers the other commands.
 
-The tests build fixture jars with hand-assembled class files that carry `@Mod` annotations (including decoy annotations with enum, array, nested-annotation, class, and signed integer elements down to `Integer.MIN_VALUE`), both `mcmod.info` shapes, a coremod manifest, and an unparseable `mcmod.info`. They cover omitted, explicit true and explicit false `useMetadata` elements with resource dependency information enabled and disabled, presence without ordering, and independent resource ordering for required targets. They also verify metadata combination, item listing by source with `data` values, folder and single-jar `find`, the duplicate, missing, and version checks with and without `-Provided`, `-Strict`, JSON output, and the batch launcher with PowerShell module autoload disabled.
+The check tests also cover loader digest matching, conditional activation, side-specific dependencies, duplicates and insufficient or unknown provider versions. The tests build fixture jars with hand-assembled class files that carry `@Mod` annotations (including decoy annotations with enum, array, nested-annotation, class, and signed integer elements down to `Integer.MIN_VALUE`), both `mcmod.info` shapes, a coremod manifest, and an unparseable `mcmod.info`. They cover omitted, explicit true and explicit false `useMetadata` elements with resource dependency information enabled and disabled, presence without ordering, and independent resource ordering for required targets. They also verify metadata combination, item listing by source with `data` values, folder and single-jar `find`, the duplicate, missing, and version checks with and without `-Provided`, `-Strict`, JSON output, and the batch launcher with PowerShell module autoload disabled.

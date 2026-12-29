@@ -122,6 +122,8 @@ Portable inventories under v1/recipes contain public identities and ordered loca
 
 ## Offline preparation
 
+Managed staging and refresh use the [same verified Cleanroom providers](../mod-jar/README.md#check) as the standalone checker. The inspector checks the staged loader digest and each side's consumers before testing duplicate providers and dependency ranges. Keep the planning graph and control declarations consistent. Automatic detection does not rewrite locks, supply missing approval or infer versions for unreviewed builds. Reprepare an older profile if refresh reports a changed dependency closure.
+
 Use the [synthetic example](tests/test_prepare.py) with an inert Java file. Its simulated authorization has no validity outside that test. The existing [runtime importer](../cleanroom-runtime/README.md) and [mod-jar inspector](../mod-jar/README.md) must be present. Keep the policy, source roots and evidence local.
 
 1. Review the provision record including its actual paths. In the independent controller policy, keep the provision pins and set `binding.operationId` to that run's ID and `binding.sha256` to its bindingDigest. This binds the local game and assets without importing them into the shared store. Include all extra mod, configuration and script identities in the policy and import or grant them separately.

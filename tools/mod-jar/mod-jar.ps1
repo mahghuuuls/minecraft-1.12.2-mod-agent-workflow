@@ -15,6 +15,8 @@ param(
 
     [string]$Provided,
 
+    [string]$LoaderJar,
+
     [string]$JarFilter,
 
     [switch]$IncludeRecipes,
@@ -37,7 +39,7 @@ Import-Module Microsoft.PowerShell.Management -ErrorAction Stop
 Add-Type -AssemblyName System.IO.Compression -ErrorAction Stop
 Add-Type -AssemblyName System.IO.Compression.FileSystem -ErrorAction Stop
 
-$ToolVersion = '1.0.0'
+$ToolVersion = '1.1.0'
 $ModAnnotationType = 'Lnet/minecraftforge/fml/common/Mod;'
 $Latin1 = [Text.Encoding]::GetEncoding(28591)
 $Utf8 = New-Object Text.UTF8Encoding($false)
@@ -938,6 +940,39 @@ function Test-VersionInRange {
     return $false
 }
 
+# Only inspect the loader belonging to this isolated side, or an explicitly selected JAR.
+# A copied manifest alone is not evidence of the API version.
+function Get-LoaderProviders {
+    param([string]$RuntimeRoot)
+    $catalog = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'cleanroom-providers.json') -Raw | ConvertFrom-Json
+    if ($LoaderJar) {
+        if ($RuntimeRoot) { throw 'Do not override a prepared runtime with -LoaderJar.' }
+        $digest = (Get-FileHash -LiteralPath $LoaderJar -Algorithm SHA256).Hash
+        foreach ($entry in $catalog.PSObject.Properties) {
+            if ($entry.Value.sha256 -eq $digest) { return $entry.Value }
+        }
+        throw 'Unreviewed loader JAR. Verify its providers and use -Provided with explicit versions.'
+    }
+    if (-not $RuntimeRoot) { return }
+    $manifestPath = Join-Path $RuntimeRoot 'runtime.json'
+    $runtime = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($runtime.loader -ne 'cleanroom') { return }
+    $version = $runtime.cleanroom
+    $entry = $catalog.PSObject.Properties[$version]
+    if (-not $entry) {
+        Write-Warning "No automatic provider data for Cleanroom $version. Verify and supply -Provided id@version values."
+        return
+    }
+    $target = "libraries/com/cleanroommc/cleanroom/$version/cleanroom-$version-universal.jar"
+    $inputs = @($runtime.inputs | Where-Object { $_.path -eq $target })
+    if ($runtime.minecraft -ne '1.12.2' -or $inputs.Count -ne 1 -or
+        $inputs[0].sha256 -ne $entry.Value.sha256 -or
+        (Get-FileHash -LiteralPath (Join-Path $RuntimeRoot $target) -Algorithm SHA256).Hash -ne $entry.Value.sha256) {
+        throw "Cleanroom $version loader does not match its reviewed runtime input."
+    }
+    return $entry.Value
+}
+
 function Invoke-Check {
     param([string[]]$Paths)
 
@@ -947,10 +982,45 @@ function Invoke-Check {
         $infos.Add((Get-JarInfo -Path $path))
     }
 
-    $providedIds = @(Split-List -Value $Provided | ForEach-Object { $_.Trim() })
+    $environment = [ordered]@{}
+    $runtimeRoot = ''
+    $otherSide = ''
+    if ($Folder) {
+        $mods = Get-Item -LiteralPath $Folder
+        if ($mods.Name -eq 'mods' -and $mods.Parent.Name -in @('client','server') -and
+            (Test-Path -LiteralPath (Join-Path $mods.Parent.Parent.FullName 'runtime.json') -PathType Leaf)) {
+            $runtimeRoot = $mods.Parent.Parent.FullName
+            $otherSide = if ($mods.Parent.Name -eq 'client') { '-server' } else { '-client' }
+        }
+    }
+    $automatic = Get-LoaderProviders -RuntimeRoot $runtimeRoot
+    if ($automatic) {
+        foreach ($item in $automatic.provides.PSObject.Properties) { $environment[$item.Name] = $item.Value }
+        # Some APIs register a mod container only for consumers on this side.
+        $consumers = @($infos | ForEach-Object { $_.sha256 })
+        $needs = @($infos | ForEach-Object { $_.mods } | ForEach-Object { $_.dependencies } |
+            Where-Object { $_.known -and $_.required -and (-not $otherSide -or -not $_.instruction.EndsWith($otherSide)) } | ForEach-Object { $_.modId })
+        foreach ($item in $automatic.conditional.PSObject.Properties) {
+            $id = $item.Name
+            if ($needs -contains $id -or ($item.Value.consumers | Where-Object { $_ -in $consumers }) -or
+                (Split-List -Value $Provided | Where-Object { ($_ -split '@')[0] -eq $id })) {
+                $environment[$id] = $item.Value.version
+            }
+        }
+    }
+    foreach ($item in (Split-List -Value $Provided)) {
+        if ($item -notmatch '^([^@\s]+)(?:@([a-z0-9][a-z0-9._+-]*))?$') { throw "Expected id or id@version in -Provided: $item" }
+        $id = $Matches[1].ToLowerInvariant()
+        $version = [string]$Matches[2]
+        if ($environment[$id] -and $version -and $environment[$id] -ne $version) {
+            throw "Conflicting versions for environment provider '$id': $($environment[$id]) and $version"
+        }
+        if (-not $environment[$id]) { $environment[$id] = $version }
+    }
+    $providedIds = @($environment.Keys)
     $providers = @{}
     foreach ($id in $BuiltInModIds) { $providers[$id.ToLowerInvariant()] = @([ordered]@{ jar = '(built in)'; version = '' }) }
-    foreach ($id in $providedIds) { $providers[$id.ToLowerInvariant()] = @([ordered]@{ jar = '(provided by the environment)'; version = '' }) }
+    foreach ($id in $providedIds) { $providers[$id.ToLowerInvariant()] = @([ordered]@{ jar = '(provided by the environment)'; version = $environment[$id] }) }
 
     $problems = New-Object 'System.Collections.Generic.List[string]'
     $notes = New-Object 'System.Collections.Generic.List[string]'
@@ -995,6 +1065,7 @@ function Invoke-Check {
 
     foreach ($loaded in $loadedMods) {
         foreach ($dependency in $loaded.mod.dependencies) {
+            if ($otherSide -and $dependency.instruction.EndsWith($otherSide)) { continue }
             if (-not $dependency.known) {
                 $notes.Add("unknown dependency instruction '$($dependency.instruction)' in $($loaded.jar) ($($loaded.mod.modId)): $(Format-Dependency $dependency)")
                 continue
@@ -1014,7 +1085,10 @@ function Invoke-Check {
                 if ($source.version.Length -gt 0) { $providerVersion = $source.version; break }
             }
             if ($providerVersion.Length -eq 0) {
-                if ($dependency.required -and $targetKey -notin $BuiltInModIds -and $providedIds -notcontains $dependency.modId) {
+                if ($dependency.required -and $environment.Contains($targetKey)) {
+                    $problems.Add("UNVERIFIED '$targetKey' requires $($dependency.range) for $($loaded.mod.modId). Supply -Provided $targetKey@version after checking the runtime.")
+                }
+                elseif ($dependency.required -and $targetKey -notin $BuiltInModIds) {
                     $notes.Add("version of '$($dependency.modId)' is unknown, so the range $($dependency.range) required by $($loaded.mod.modId) was not compared")
                 }
                 continue
@@ -1038,6 +1112,7 @@ function Invoke-Check {
         jars = @($infos | ForEach-Object { $_.file })
         files = @($infos | ForEach-Object { [ordered]@{ file = $_.file; bytes = $_.bytes; sha256 = $_.sha256 } })
         provided = @($providedIds)
+        providedVersions = $environment
         mods = @($loadedMods | ForEach-Object { [ordered]@{ jar = $_.jar; modId = $_.mod.modId; version = $_.mod.version; dependencySource = $_.mod.dependencySource; dependencies = @($_.mod.dependencies | ForEach-Object { Format-Dependency $_ }) } })
         problems = @($problems.ToArray())
         notes = @($notes.ToArray())
@@ -1050,6 +1125,9 @@ function Invoke-Check {
         Write-Output "Jars checked: $($infos.Count)"
         foreach ($info in $infos) { Write-Output "  $($info.file): size $($info.bytes) bytes, sha256 $($info.sha256)" }
         if ($providedIds.Count -gt 0) { Write-Output "Provided by the environment: $($providedIds -join ', ')" }
+        foreach ($id in $providedIds) {
+            if ($environment[$id]) { Write-Output "  $id@$($environment[$id])" }
+        }
         foreach ($loaded in $loadedMods) {
             $required = @($loaded.mod.dependencies | Where-Object { $_.required } | ForEach-Object { Format-Dependency $_ })
             $requiredText = 'none'
@@ -1061,7 +1139,7 @@ function Invoke-Check {
         Write-Output "Notes: $($notes.Count)"
         foreach ($note in $notes) { Write-Output "  $note" }
         if ($problems.Count -eq 0) { Write-Output 'Result: OK, every required mod is present and no mod id is duplicated' }
-        else { Write-Output "Result: $($problems.Count) problem(s); a launch with this set fails or refuses to load" }
+        else { Write-Output "Result: $($problems.Count) problem(s); resolve them before launch" }
     }
 
     if ($Strict -and $problems.Count -gt 0) {

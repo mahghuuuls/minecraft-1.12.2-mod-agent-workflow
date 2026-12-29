@@ -170,7 +170,7 @@ Use this sequence for both campaign testing and release discovery on a borrowed 
 - Read the reported version again at the start of every workflow: Project Setup reads it for a new mod, and a Change Cycle reads it in its first step. When it is at or above the declared minimum, keep the minimum, so the mod runs on the current Cleanroom and on older ones, and record the new reading. When it is below the declared minimum, the current Cleanroom refuses the mod: lower the minimum to the reported version in a patch release. When Cleanroom no longer provides `mixinbooter`, the mod needs the MixinBooter mod, and its mod page names it as a required download. Raise the minimum only when the mod needs a MixinBooter feature the lower version lacks, and record why. Never declare more than the version the current target Cleanroom reports.
 - Read the reported version from a test-instance log that entered a world: the line `Client attempting to join with <n> mods : ...` lists `mixinbooter@<version>`. Do not read it from files inside the Cleanroom jar; on Cleanroom 0.6.13-alpha its `mixinbooter.info` says 11.8 while the runtime reports 10.7, and a mod requiring 11.8 was refused. Project Setup records the version with the test instance, together with the template and Cleanroom versions it was read from; read it again when either changes. When no such log exists yet, launch the selected baseline runtime (without this mod) into a world once using its recorded launch ownership, before Initialization declares the dependency. A launch that the minimum blocks cannot supply it: the refusal names only the required range.
 - Use only MixinBooter features that the declared minimum provides.
-- Meet the declared dependency string with Cleanroom early, as the Verification Environment Plan in `stages/6-implementation-plan.md` plans it. `tools/mod-jar/mod-jar.cmd check` cannot catch a minimum that is too high: an id given with `-Provided` carries no version, so no range is checked against it.
+- Meet the declared dependency string with Cleanroom early, as the Verification Environment Plan in `stages/6-implementation-plan.md` plans it. Use the [mod JAR check](../tools/mod-jar/README.md#check) with verified loader versions. Resolve unknown API versions before relying on a minimum. Confirm actual versions and registration at launch.
 
 ## Mod Dependency Version Constraints
 
@@ -242,6 +242,7 @@ Do not leave example values in initialized project files.
 - Player/download-facing copy states what the mod does in plain declarative sentences. It does not sell: no evocative fragments, no counts of content, no superlatives, unless the owner asks for that voice. Hyperlink every other mod the copy names.
 - Avoid repeating platform-displayed metadata such as Minecraft version, loader, or dependency fields in mod-page prose unless the information affects player understanding, installation, or compatibility decisions.
 - Use a single combined document only when the owner explicitly chooses that structure.
+- Avoid em dashes in public release copy, including descriptions, summaries and both changelogs. Use plain sentences and the [integration bullet format](../stages/8-release-presentation.md#changelog-guidance). Preserve literal names, commands and quoted text.
 
 Default colored disclaimer for a Markdown target that accepts inline styling:
 

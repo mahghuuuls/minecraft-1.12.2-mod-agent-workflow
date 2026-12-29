@@ -205,6 +205,27 @@ def inspect_folder(folder):
     return array(run_json(command,'mod-jar info',env=env))
 
 
+def add_loader_providers(lock, expected, rows, env, side):
+    """Use the verified staged bytes, independently for each side. Never change the lock."""
+    if lock['loader'] != 'cleanroom':
+        return
+    version = lock['recipe']['version']
+    catalog = read(TOOLS/'mod-jar/cleanroom-providers.json')
+    entry = catalog.get(version)
+    target = f'libraries/com/cleanroommc/cleanroom/{version}/cleanroom-{version}-universal.jar'
+    if not entry or expected.get(target) != entry['sha256']:
+        return  # Unreviewed builds still require separately verified environment declarations.
+    supplied = dict(entry['provides'])
+    consumers = {row['sha256'].lower() for row in rows}
+    needs = {dep['mod'].lower() for row in rows for dep in read_info(row, side)[1] if not dep['optional']}
+    for name, rule in entry['conditional'].items():
+        if name in env or name in needs or consumers.intersection(rule['consumers']):
+            supplied[name] = rule['version']
+    for name, api in supplied.items():
+        require(env.get(name) in (None, api), "conflicting built-in version for "+name)
+        env[name] = api
+
+
 def inspect_side(root,side,lock,expected,controls):
     rows = inspect_folder(root/side/'mods')
     mods = {p['target'].split('/')[-1]:p['artifact'] for p in lock['placements']
@@ -218,6 +239,7 @@ def inspect_side(root,side,lock,expected,controls):
             identifier(version)
     for key,value in graph.get('provided',{}).items():
         require(key in env and env[key]==value, "provided version differs from lock")
+    add_loader_providers(lock, expected, rows, env, side)
     builtin = {'minecraft':'1.12.2','forge':lock['recipe']['version'] if lock['loader']=='forge' else None,
                'fml':None,'mcp':None}
     for key,version in builtin.items():

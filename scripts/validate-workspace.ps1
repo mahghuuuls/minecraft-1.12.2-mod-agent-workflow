@@ -271,7 +271,7 @@ foreach ($record in ($issueRecords | Where-Object { $_.Status -eq 'Done' })) {
     if (-not $packSection.Success) { continue }
     if ($packSection.Groups['body'].Value -notmatch 'Applies:\s*\*{0,2}Yes') { continue }
     # Match both sealed-pack layouts, stopping before a manifest filename and rejecting placeholder names.
-    $packLayout = "(?:campaigns[/\\]|implementation[/\\]$issueIdPattern[/\\])"
+    $packLayout = "(?:campaigns[/\\]|implementation[/\\](?:CYCLE-\d{3}-)?$issueIdPattern[/\\])"
     $packPattern = "(?<base>workspace[/\\]|(?<=\()(?:\.\.[/\\])+)(?<path>validation[/\\]$packLayout[A-Za-z0-9_-][A-Za-z0-9._-]*)(?![A-Za-z0-9._-]|<)"
     $packPaths = @(foreach ($pack in [regex]::Matches($issueText, $packPattern)) {
         $packPath = 'workspace/' + $pack.Groups['path'].Value.Replace('\', '/')

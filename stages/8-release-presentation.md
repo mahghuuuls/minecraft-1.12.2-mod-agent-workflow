@@ -323,6 +323,12 @@ Platform rendering constraints are universal process guidance; punctuation and p
 
 Treat the repository changelog and the distribution-platform release changelog as separate public artifacts for different audiences.
 
+For integrations, use one bullet per affected mod in the same order in both changelogs. Lead with the bold linked mod name, then a space, an ASCII hyphen and a space. Explain what players or pack authors can now do. For an existing integration name the specific extension. Keep API identifiers and technical setup notes separate in the repository changelog. Check the rendered bullet and the copyable source against this pattern.
+
+```markdown
+- **[Mod name](verified-project-url)** - Describe the new behavior in one or two sentences.
+```
+
 ### Repository CHANGELOG.md
 
 `CHANGELOG.md` preserves useful release history for players, pack authors, and maintainers. It should lead with player-visible changes, but it may include concise technical maintenance, API, configuration, dependency, or packaging notes when they help someone understand the release or repository history.
@@ -545,9 +551,15 @@ When a release artifact is built, inspected, identified, or handed off, also pro
 <artifact-root>/release-handoff.md
 ```
 
+### Coordinated releases
+
+When publication depends on a companion release, fill in the [coordinated release section](../setup/artifact-templates/release-handoff.md#coordinated-release) before final review. Compare each tested file's SHA-256 with its approved candidate and inspect the partner's evidence manifest, setup, cases, results and limitations. Reuse matching results only for the criteria they demonstrate. Verify uncovered or affected cases when files, settings or relevant runtime conditions differ. Keep this project's own packaging and discovery checks.
+
+A project can complete its local review while a partner is still testing. Record who owns outstanding validation, approval and timing decisions. Before issuing a joint publication packet, confirm the agreed conditions for the exact pair and record each project's decision separately. If a condition remains open, identify its owner and the next check. An independent release needs no partner sign-off.
+
 ### Publication Readiness
 
-After presentation and closure approval, check the current candidate against the approved release plan. Track publication separately from workflow approval. Reassess revised unpublished candidates even when the JAR is unchanged.
+After presentation and closure approval, check the current candidate against the approved release plan. Track publication separately from workflow approval. Reassess revised unpublished candidates even when the JAR is unchanged. For linked launches check the [coordinated release record](#coordinated-releases).
 
 1. Confirm required repository actions, including owner-managed ones. Verify applicable remote branches contain the approved release and documentation revisions and any required remote tag resolves to the intended commit (peel annotated tags). Do not impose a remote, tag or push on a release that needs none.
 2. Check public destinations used by the listing and copy, including source and issue tracker where applicable. Verify linked guides and assets actually serve the approved content for this release. A successful HTTP response can still show the previous version.

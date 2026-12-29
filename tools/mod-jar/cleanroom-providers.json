@@ -1,0 +1,19 @@
+{
+  "0.7.21-alpha": {
+    "sha256": "520f08eb5230200e04ff1ff3732e4f857daef4189d212e9b8a5315c856edf794",
+    "provides": {
+      "cleanroom": "0.7.21-alpha",
+      "mixinbooter": "12.6",
+      "cleanmix": "0.10.0",
+      "configanytime": "3.0"
+    },
+    "conditional": {
+      "fermiumbooter": {
+        "version": "1.7.0",
+        "consumers": [
+          "91d421c801b0bb880e12e82b241ec7011466e16d57de0d71fee340e52ed2bb34"
+        ]
+      }
+    }
+  }
+}

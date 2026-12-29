@@ -42,6 +42,18 @@
 - Launch runtime and verified isolated shutdown or shared-instance reset:
 - For reused packaged gameplay evidence, matching JAR SHA-256 and runtime basis:
 
+## Coordinated Release
+
+Omit for independent releases. Follow [Coordinated releases](../../stages/8-release-presentation.md#coordinated-releases).
+
+| Project | Version, source revision and file | Tested and release SHA-256 | Local approval and owner |
+| --- | --- | --- | --- |
+| | | | |
+
+- Shared evidence link, manifest digest, reviewer and date:
+- Runtime and configuration, criteria covered, observed results, limits and remaining checks:
+- Joint readiness, pending decision or release order, responsible project and next check:
+
 ## Revalidation History
 
 When revalidating, append a dated entry. Record the expected release identity, canonical file state, verified recovery copy or missing original, isolated build result and hash, assigned checks, and final canonical file state. Keep the original approved artifact fields above as the comparison target.

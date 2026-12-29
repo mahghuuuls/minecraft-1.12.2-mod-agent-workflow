@@ -404,7 +404,7 @@ try {
 
 - [Evidence pack manifest](<link-base>/<pack-base>-abc1234/manifest.json), verified.
 '@
-    foreach ($packBase in @('validation/campaigns/campaign-x', 'validation/implementation/IMP-002/final')) {
+    foreach ($packBase in @('validation/campaigns/campaign-x', 'validation/implementation/IMP-002/final', 'validation/implementation/CYCLE-003-IMP-002/final')) {
         $linkBase = 'workspace'
         if ($packBase.StartsWith('validation/implementation/')) { $linkBase = '../..' }
         Write-Utf8 (Join-Path $issuesRoot 'IMP-002-second-fixture.md') ($packIssue.Replace('<link-base>', $linkBase).Replace('<pack-base>', $packBase))
@@ -416,7 +416,11 @@ try {
         Write-Utf8 $manifestPath '{ "checkpoint": "final" }'
         $manifestHash = (Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash
         Write-Utf8 (Join-Path $packRoot 'manifest.sha256') "$manifestHash  manifest.json"
-        Assert-ExitCode "verified evidence pack at $packBase" 0 (Invoke-Validator)
+        $verifiedPack = Invoke-Validator
+        Assert-ExitCode "verified evidence pack at $packBase" 0 $verifiedPack
+        if ($verifiedPack.Output -like '*IMP-002*names no pack folder*') {
+            throw "Validator skipped the evidence pack at $packBase"
+        }
 
         # A change-boundary patch and a non-pack folder beside the pack are not read as broken packs.
         $workRoot = Join-Path $testRoot 'validation/implementation/IMP-002'

@@ -339,7 +339,7 @@ try {
             Assert-Equal ($actualDependencies -join ';') 'required-after:annotationlib@[9.0,)' "Wrong annotation dependencies for $($case.Name)."
         }
     }
-    $metadataCheck = (Invoke-Tool @('check', '-Folder', $metadataFolder, '-Provided', 'presenceonly,orderedafter,orderedbefore', '-Json')) -join "`n" | ConvertFrom-Json
+    $metadataCheck = (Invoke-Tool @('check', '-Folder', $metadataFolder, '-Provided', 'presenceonly@2.0,orderedafter,orderedbefore', '-Json')) -join "`n" | ConvertFrom-Json
     Assert-Equal @($metadataCheck.problems).Count 4 'check did not use the effective dependency source for all six cases.'
     foreach ($problem in $metadataCheck.problems) {
         Assert-Contains @($problem) "MISSING 'annotationlib'" 'A resource-only presence requirement was treated as missing.'
@@ -418,7 +418,7 @@ try {
     Assert-Contains $badCheck "  VERSION 'libmod' 1.0.0 is outside [2.0,) wanted by fixturemod (fixturemod-1.2.3.jar) as required-after:libmod@[2.0,); basic comparison" 'A version outside the required range was not reported.'
     Assert-Contains $badCheck 'Problems: 2' 'The bad folder should have two problems.'
     Assert-Contains $badCheck '  mcmod.info could not be parsed in broken-info.jar' 'The broken mcmod.info note is missing.'
-    Assert-Contains $badCheck 'Result: 2 problem(s); a launch with this set fails or refuses to load' 'The failing result line is wrong.'
+    Assert-Contains $badCheck 'Result: 2 problem(s); resolve them before launch' 'The failing result line is wrong.'
 
     $badJson = (Invoke-Tool @('check', '-Folder', $badFolder, '-Json')) -join "`n" | ConvertFrom-Json
     Assert-Equal @($badJson.problems).Count 3 'JSON problems should include the missing otherlib without -Provided.'
@@ -439,6 +439,66 @@ try {
     $launcherOutput = @(& cmd.exe /d /c $launcherCommand)
     Assert-Equal $LASTEXITCODE 0 'Batch launcher failed with module autoload disabled.'
     Assert-Contains @($launcherOutput | ForEach-Object { [string]$_ }) 'Result: OK' 'Batch launcher did not run the check with module autoload disabled.'
+
+    # A presence-only declaration cannot establish a version minimum.
+    $unverified = Invoke-Tool @('check', $fixtureJar, '-Provided', 'libmod,otherlib')
+    Assert-Contains $unverified "UNVERIFIED 'libmod'" 'Unknown version passed a required range.'
+    $manual = Invoke-Tool @('check', $fixtureJar, '-Provided', 'libmod@2.0,otherlib')
+    Assert-Contains $manual 'Result: OK' 'A versioned classpath provider was not compared.'
+
+    # Use a private copy of the catalog with synthetic hashes. No real game inputs are needed.
+    $side = Join-Path $TestDirectory 'client/mods'
+    $server = Join-Path $TestDirectory 'server/mods'
+    $version = '0.7.21-alpha'
+    $target = "libraries/com/cleanroommc/cleanroom/$version/cleanroom-$version-universal.jar"
+    $loader = Join-Path $TestDirectory $target
+    foreach ($dir in @($side, $server, (Split-Path $loader))) { [IO.Directory]::CreateDirectory($dir) | Out-Null }
+    [IO.File]::WriteAllText($loader, 'synthetic loader')
+    $digest = (Get-FileHash -LiteralPath $loader).Hash
+    $manifest = @{ minecraft='1.12.2'; loader='cleanroom'; cleanroom=$version; inputs=@(@{path=$target;sha256=$digest}) }
+    [IO.File]::WriteAllText((Join-Path $TestDirectory 'runtime.json'), ($manifest | ConvertTo-Json -Depth 5))
+    $consumer = Join-Path $side 'consumer.jar'
+    Copy-Item -LiteralPath $libJar -Destination $consumer
+    Copy-Item -LiteralPath $coremodJar -Destination $server
+    $catalog = Get-Content -Raw (Join-Path (Split-Path $Tool) 'cleanroom-providers.json') | ConvertFrom-Json
+    $catalog.$version.sha256 = $digest
+    $catalog.$version.conditional.fermiumbooter.consumers = @((Get-FileHash $consumer).Hash)
+    [IO.File]::WriteAllText((Join-Path $TestDirectory 'cleanroom-providers.json'), ($catalog | ConvertTo-Json -Depth 7))
+    Copy-Item -LiteralPath $Tool -Destination $TestDirectory
+    $Tool = Join-Path $TestDirectory 'mod-jar.ps1'
+    $auto = Invoke-Tool @('check', '-Folder', $side, '-Provided', 'mixinbooter')
+    Assert-Contains $auto 'mixinbooter@12.6' 'A manual bare ID erased a reviewed version.'
+    Assert-Contains $auto 'fermiumbooter@1.7.0' 'The consumer did not activate its API.'
+    $idle = Invoke-Tool @('check', '-Folder', $server)
+    Assert-NotContains $idle 'fermiumbooter' 'Conditional provider leaked across sides.'
+    $explicit = Invoke-Tool @('check', $consumer, '-LoaderJar', $loader)
+    Assert-Contains $explicit 'fermiumbooter@1.7.0' 'Explicit preflight missed the API.'
+    $onlyClient = New-ClassBytes -ClassName 'test/ClientOnly' -Annotations @(
+        (New-ModAnnotation -ModId 'clientonly' -Version '1' -Dependencies 'required-after-client:fermiumbooter@[1.7.3,)' -UseMetadata $false -Name $null)
+    )
+    New-Jar -Path (Join-Path $server 'clientonly.jar') -Entries @{ 'test/ClientOnly.class' = $onlyClient }
+    $otherSide = Invoke-Tool @('check','-Folder',$server)
+    Assert-Contains $otherSide 'Result: OK' 'Client-only requirements affected the server.'
+    Assert-NotContains $otherSide 'fermiumbooter@1.7.0' 'Client-only requirement activated the server provider.'
+    $standalone = New-ClassBytes -ClassName 'test/Standalone' -Annotations @(
+        (New-ModAnnotation -ModId 'fermiumbooter' -Version '1.7.3' -Dependencies $null -UseMetadata $false -Name $null)
+    )
+    New-Jar -Path (Join-Path $side 'standalone.jar') -Entries @{ 'test/Standalone.class' = $standalone }
+    Assert-Contains (Invoke-Tool @('check','-Folder',$side)) "DUPLICATE mod id 'fermiumbooter'" 'Standalone duplicate passed.'
+    $needs = New-ClassBytes -ClassName 'test/Needs' -Annotations @(
+        (New-ModAnnotation -ModId 'needs' -Version '1' -Dependencies 'required-after:fermiumbooter@[1.7.3,)' -UseMetadata $false -Name $null)
+    )
+    New-Jar -Path (Join-Path $server 'needs.jar') -Entries @{ 'test/Needs.class' = $needs }
+    Assert-Contains (Invoke-Tool @('check','-Folder',$server)) "VERSION 'fermiumbooter' 1.7.0 is outside" 'Insufficient API version passed.'
+    $conflict = $false
+    try { Invoke-Tool @('check','-Folder',$side,'-Provided','fermiumbooter@1.7.3') | Out-Null }
+    catch { $conflict = $_.Exception.Message -like '*Conflicting versions*' }
+    Assert-Equal $conflict $true 'A manual declaration replaced a verified API version.'
+    [IO.File]::AppendAllText($loader, 'changed')
+    $rejected = $false
+    try { Invoke-Tool @('check','-Folder',$side) | Out-Null }
+    catch { $rejected = $_.Exception.Message -like '*does not match its reviewed runtime input*' }
+    Assert-Equal $rejected $true 'A changed loader inherited verified providers.'
 
     Write-Output 'All mod-jar tests passed.'
 }
