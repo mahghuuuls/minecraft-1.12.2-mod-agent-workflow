@@ -24,7 +24,7 @@ Apply the [packaged catalog check](mod-catalog.md#packaged-checks) before prepar
 
 ## Generated configuration preflight
 
-Before preparing a new combination of mods for a managed session, check the exact versions, their documentation and prior isolated runs for files created on first launch. Check both sides, especially server files that may appear before the client starts. Group known paths, their purpose, source and any needed private staging decisions into one request. Reuse existing authorization within its scope. Skip a separate pilot when the required inputs are already verified.
+Before preparing a new combination of mods for a managed session, check the exact versions, their documentation and prior isolated runs for files created on first launch. Check both sides, especially server files that may appear before the client starts. Also look for prepared files that a mod rewrites at start: the run then refuses `prepared input changed`, even when only trailing spaces changed. Stage such a file as the game wrote it on a second start. Group known paths, their purpose, source and any needed private staging decisions into one request. Reuse existing authorization within its scope. Skip a separate pilot when the required inputs are already verified.
 
 When defaults are unknown and likely to block a larger test, use a short first launch in an authorized disposable profile if practical. Keep the outputs as candidates. Check their contents against a trusted reference or a second independent clean run, including any differences specific to a machine or world. Stage only reviewed, authorized files with recorded hashes in a fresh profile. Do not automatically trust new files, relax input checks, or count a preparation run as gameplay evidence.
 
