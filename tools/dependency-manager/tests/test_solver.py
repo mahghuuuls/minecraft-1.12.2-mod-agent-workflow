@@ -42,6 +42,25 @@ class Solver(unittest.TestCase):
             with self.assertRaises(ValueError):
                 edge(dict(mod=name,range=spec))
 
+    def test_numeric_build_bounds(self):
+        from solver import accepts,edge
+        # Quark: RotN Edition declares autoreglib@[1.3-32,). Expected results are Forge's ComparableVersion order.
+        minimum = '[1.3-32,)'
+        self.assertEqual(minimum,edge(dict(mod='autoreglib',range=minimum))['range'])
+        for v in ('1.3-32','1.3.0-32','1.3-33','1.3.1','1.4','2'):
+            self.assertTrue(accepts(v,minimum),v)
+        for v in ('1.3','1.3-0','1.3-31','1.2.9','1.2-99','1.3-beta','1.3-32-1','1.3-',None):
+            self.assertFalse(accepts(v,minimum),v)
+        for v,spec,wanted in [('1.3-32','(1.3-32,)',False),('1.3-32','[1.3,1.3-32]',True),
+                              ('1.3-32','[1.3,1.3-32)',False),('1.3-5','[1.3,1.4)',True)]:
+            self.assertEqual(wanted,accepts(v,spec),(v,spec))
+        for spec in ('[1.3-beta,)','[-32,)','[1.3-,)','[1.3-32-1,)','[1.3-1234567890,)'):
+            with self.assertRaises(ValueError):
+                edge(dict(mod='autoreglib',range=spec))
+        need = dict(mod='lib',range=minimum)
+        self.check(graph(candidate('a',need),candidate('lib',version='1.3-32')))
+        self.check(graph(candidate('a',need),candidate('lib',version='1.3-31')),4)
+
     def test_nested_multiple_missing(self):
         result = self.check(graph(candidate('a','b'),candidate('b','c'),roots=('a','x')),2)
         self.assertEqual([['client','a','a','b','b','c'],['client','x']],

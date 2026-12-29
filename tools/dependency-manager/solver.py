@@ -14,6 +14,19 @@ def number(version):
     return parts + (0,) * (8 - len(parts))
 
 
+def release(version):
+    """Order of `1.3` and build forms like `1.3-32`, as Forge's ComparableVersion ranks them:
+    a build follows its plain version and precedes the next numeric component."""
+    if not isinstance(version, str):
+        return None
+    plain, dash, build = version.partition('-')
+    parts = number(plain)
+    if parts is None or (dash and not re.fullmatch(r'\d{1,9}', build)):
+        return None
+    return parts + (int(build or 0),)
+
+
+BOUND = r'(?:[0-9.]+(?:-\d{1,9})?)?'
 CLEANROOM_MINIMUM = re.compile(r'\[(0\.7\.\d{1,9})-alpha,\)')
 
 
@@ -28,14 +41,14 @@ def accepts(version, spec):
         return bool(actual and number(actual[1])>=number(minimum[1]))
     if re.fullmatch(r'\[[^,\[\]]+\]', spec):
         return version == spec[1:-1]
-    value = number(version)
+    value = release(version)
     if value is None or len(spec) < 4 or spec[0] not in '[(' or spec[-1] not in '])' or spec.count(',') != 1:
         return False
     lo, hi = spec[1:-1].split(',')
-    if not (lo or hi) or (lo and number(lo) is None) or (hi and number(hi) is None):
+    if not (lo or hi) or (lo and release(lo) is None) or (hi and release(hi) is None):
         return False
-    return ((not lo or value > number(lo) or (spec[0]=='[' and value==number(lo))) and
-            (not hi or value < number(hi) or (spec[-1]==']' and value==number(hi))))
+    return ((not lo or value > release(lo) or (spec[0]=='[' and value==release(lo))) and
+            (not hi or value < release(hi) or (spec[-1]==']' and value==release(hi))))
 
 
 def edge(raw):
@@ -43,7 +56,7 @@ def edge(raw):
     require(type(raw.get('optional', False)) is bool and isinstance(raw.get('range', ''), str),
             "invalid edge flags or range")
     spec = raw.get('range','')
-    require(not spec or re.fullmatch(r'\[[A-Za-z0-9_+.-]{1,160}\]|[\[(][0-9.]*,[0-9.]*[\])]',spec)
+    require(not spec or re.fullmatch(r'\[[A-Za-z0-9_+.-]{1,160}\]|[\[(]'+BOUND+','+BOUND+r'[\])]',spec)
             or (identifier(raw['mod']).lower()=='cleanroom' and CLEANROOM_MINIMUM.fullmatch(spec)),
             "nonportable or unsupported version range")
     require(raw.get('order','none') in ('before','after','none'), "invalid ordering constraint")

@@ -1,7 +1,9 @@
 """Managed operations bind one controller decision to a previously published preparation."""
 from pathlib import Path
+import hashlib
 import re
 import uuid
+import zipfile
 
 from local import locate, read
 from model import canonical, digest, fields, fingerprint, require
@@ -74,6 +76,68 @@ B:enabled=false
     return actual in [f.splitlines() for f in forms]
 
 
+CORE = 'llibrary-core-1.0.11-1.12.2.jar'
+
+
+def extracted(generated):
+    """Add the Maven path where Cleanroom unpacks the declared LLibrary child, with its embedded hash."""
+    result = dict(generated)
+    for side in ('client','server'):
+        value = generated.get(f'{side}/mods/1.12.2/{CORE}')
+        if value:
+            result[f'{side}/mods/memory_repo/net/ilexiconn/llibrary-core/1.0.11-1.12.2/{CORE}'] = value
+    return result
+
+
+def library_note(root,name,generated,files):
+    """Forge saves the manifest data it read for a library in memory_repo beside it, as <library>.meta.
+    Accept only those exact bytes: the library's own manifest, or the .meta a pinned mod JAR packs with it."""
+    side,library = name.split('/')[0],name[:-len('.meta')]
+    if not (name.startswith(side+'/mods/memory_repo/') and name.endswith('.jar.meta') and library in generated):
+        return False
+    path = root/library
+    require(path.is_file() and sha(path)==generated[library], "generated dependency changed "+library)
+    data = (root/name).read_bytes()
+    with zipfile.ZipFile(path) as jar:
+        if any(n.upper()=='META-INF/MANIFEST.MF' and jar.read(n)==data for n in jar.namelist()):
+            return True
+    for parent in files:
+        if parent.startswith(side+'/mods/') and parent.endswith('.jar') and zipfile.is_zipfile(root/parent):
+            with zipfile.ZipFile(root/parent) as jar:
+                names = set(jar.namelist())
+                for note in names:
+                    packed = note[:-len('.meta')]
+                    if (note.endswith('.jar.meta') and packed in names and jar.read(note)==data
+                            and hashlib.sha256(jar.read(packed)).hexdigest()==generated[library]):
+                        return True
+    raise ValueError("generated dependency note changed "+name)
+
+
+# LLibrary 1.7.20 writes these defaults on its first start, the same bytes on both sides. A profile cannot stage
+# them, because extra files go to config/ or scripts/ only.
+LLIBRARY_DEFAULTS = '5c8f1fa969fd1c5898afaecd4a5c8ff4c52c75307363928909beb62ccde97a01'
+
+
+def llibrary_output(root,name,generated):
+    """Accept what LLibrary writes in its own folder: its untouched default settings, and dumps of the classes
+    it changed, which it never reads. Only on a side where its core is declared."""
+    side,_,rest = name.partition('/')
+    if side not in ('client','server') or f'{side}/mods/1.12.2/{CORE}' not in generated:
+        return False
+    if rest=='llibrary/config.dat':
+        require(sha(root/name)==LLIBRARY_DEFAULTS, "changed LLibrary settings "+name)
+        return True
+    return re.fullmatch(r'llibrary/debug/[A-Za-z0-9_.$]+\.class',rest) is not None
+
+
+def line_ends_only(path,value):
+    """True when the staged and the present text differ in nothing but LF against CRLF."""
+    if path.suffix=='.jar':
+        return False
+    text = path.read_bytes().replace(b'\r\n',b'\n')
+    return value in [hashlib.sha256(d).hexdigest() for d in (text,text.replace(b'\n',b'\r\n'))]
+
+
 def installed(root,files,generated,owned=False,live_server=False,hide_chat=False,free_mouse=True):
     """Ignore only runtime outputs. Never learn a new input hash from a running game."""
     outputs = ('evidence/','client/saves/','server/runtime-test/')
@@ -93,6 +157,7 @@ def installed(root,files,generated,owned=False,live_server=False,hide_chat=False
         transient.update('server/config/'+p for p in (
             'forge.cfg','forge_early.cfg','forgeChunkLoading.cfg','fugue.cfg',
             'kirino_engine.cfg','cleanroom/compatibility.cfg'))
+    generated = extracted(generated)
     seen = {}
     for path in tree(root):
         name = path.relative_to(root).as_posix()
@@ -100,6 +165,8 @@ def installed(root,files,generated,owned=False,live_server=False,hide_chat=False
             seen[name] = sha(path)
         elif name in generated:
             require(sha(path)==generated[name], "generated dependency changed "+name)
+        elif library_note(root,name,generated,files) or llibrary_output(root,name,generated):
+            continue
         elif name=='server/usernamecache.json':
             # Forge writes this UUID-to-name map after a player joins. Pinned
             # inputs above still require their exact bytes, even at this path.
@@ -115,7 +182,10 @@ def installed(root,files,generated,owned=False,live_server=False,hide_chat=False
         if (owned and live_server and name=='server/config/devtool/devtool.cfg'
                 and seen[name]!=value and expanded_toolkit(root/name,hide_chat,free_mouse)):
             continue
-        require(seen[name]==value, "prepared input changed "+name)
+        if seen[name]!=value:
+            hint = (" (only the line ends differ: stage it as the game writes it, with CRLF on Windows)"
+                    if line_ends_only(root/name,value) else "")
+            raise ValueError("prepared input changed "+name+hint)
     return seen
 
 

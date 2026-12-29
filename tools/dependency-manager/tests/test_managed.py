@@ -1,4 +1,6 @@
 """Real supervisor with job-owned Python doubles. Never supply a runnable Java fixture."""
+import hashlib
+import io
 import json
 from pathlib import Path
 import sys
@@ -243,6 +245,105 @@ class Managed(Fixture):
                 installed(self.a,{},{})
             other.unlink()
             path.unlink()
+
+    def library(self,manifest,extra=None):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data,'w') as jar:
+            for name,value in {'META-INF/MANIFEST.MF':manifest,**(extra or {})}.items():
+                jar.writestr(name,value)
+        return data.getvalue()
+
+    def test_unpacked_llibrary_core_and_its_note(self):
+        core = 'llibrary-core-1.0.11-1.12.2.jar'
+        note = b'Manifest-Version: 1.0\r\nMaven-Artifact: net.ilexiconn:llibrary-core:1.0.11-1.12.2\r\n'
+        data = self.library(note)
+        for side in ('client','server'):
+            generated = {f'{side}/mods/1.12.2/{core}':hashlib.sha256(data).hexdigest()}
+            path = self.a/side/'mods/memory_repo/net/ilexiconn/llibrary-core/1.0.11-1.12.2'/core
+            path.parent.mkdir(parents=True)
+            path.write_bytes(data)
+            meta = path.with_name(core+'.meta')
+            meta.write_bytes(note)
+            installed(self.a,{},generated)
+            with self.assertRaisesRegex(ValueError,'unexpected runtime input'):
+                installed(self.a,{},{})
+            meta.write_bytes(note+b'x')
+            with self.assertRaisesRegex(ValueError,'generated dependency note changed'):
+                installed(self.a,{},generated)
+            meta.write_bytes(note)
+            path.write_bytes(data+b'x')
+            with self.assertRaisesRegex(ValueError,'generated dependency changed'):
+                installed(self.a,{},generated)
+            path.write_bytes(data)
+            moved = path.parent.parent/core
+            path.rename(moved)
+            with self.assertRaisesRegex(ValueError,'unexpected runtime input|generated dependency changed'):
+                installed(self.a,{},generated)
+            moved.unlink()
+            meta.unlink()
+
+    def test_llibrary_output_needs_its_core_and_default_settings(self):
+        defaults = bytes.fromhex('0a000001000c76657273696f6e436865636b0001001174616273416c7761797356697369626c650001000c746162734c6566745369646501'
+                                 '03000b616363656e74436f6c6f72ff038288080009636f6c6f724d6f646500056c6967687401000e70617472656f6e456666656374730100')
+        for side in ('client','server'):
+            declared = {f'{side}/mods/1.12.2/llibrary-core-1.0.11-1.12.2.jar':'0'*64}
+            folder = self.a/side/'llibrary'
+            (folder/'debug').mkdir(parents=True)
+            (folder/'config.dat').write_bytes(defaults)
+            (folder/'debug/net.minecraft.entity.Entity.class').write_bytes(b'dump')
+            installed(self.a,{},declared)
+            for other in ({},{f'{side}/mods/1.12.2/other.jar':'0'*64}):
+                with self.assertRaisesRegex(ValueError,'unexpected runtime input'):
+                    installed(self.a,{},other)
+            (folder/'config.dat').write_bytes(defaults[:-1]+b'x')
+            with self.assertRaisesRegex(ValueError,'changed LLibrary settings'):
+                installed(self.a,{},declared)
+            (folder/'config.dat').write_bytes(defaults)
+            for extra in ('other.dat','debug/run.jar'):
+                (folder/extra).write_bytes(b'x')
+                with self.assertRaisesRegex(ValueError,'unexpected runtime input'):
+                    installed(self.a,{},declared)
+                (folder/extra).unlink()
+            for p in sorted(folder.rglob('*'),reverse=True):
+                p.rmdir() if p.is_dir() else p.unlink()
+            folder.rmdir()
+
+    def test_note_packed_beside_a_library(self):
+        inner = self.library(b'Manifest-Version: 1.0\r\n')
+        note = b'Maven-Artifact: com.example:core:3.6.0\r\n'
+        parent = self.a/'server/mods/libraryex.jar'
+        parent.parent.mkdir(parents=True,exist_ok=True)
+        parent.write_bytes(self.library(b'ContainedDeps: core.jar\r\n',{
+            'META-INF/libraries/core.jar':inner,'META-INF/libraries/core.jar.meta':note}))
+        files = {'server/mods/libraryex.jar':hashlib.sha256(parent.read_bytes()).hexdigest()}
+        target = 'server/mods/memory_repo/com/example/core/3.6.0/core-3.6.0.jar'
+        path = self.a/target
+        path.parent.mkdir(parents=True)
+        path.write_bytes(inner)
+        meta = path.with_name(path.name+'.meta')
+        meta.write_bytes(note)
+        generated = {target:hashlib.sha256(inner).hexdigest()}
+        installed(self.a,files,generated)
+        meta.write_bytes(b'Maven-Artifact: com.example:other:1\r\n')
+        with self.assertRaisesRegex(ValueError,'generated dependency note changed'):
+            installed(self.a,files,generated)
+        meta.write_bytes(note)
+        path.unlink()
+        with self.assertRaisesRegex(ValueError,'generated dependency changed'):
+            installed(self.a,files,generated)
+
+    def test_changed_line_ends_are_named(self):
+        path = self.a/'client/config/example.cfg'
+        path.parent.mkdir(parents=True,exist_ok=True)
+        files = {'client/config/example.cfg':hashlib.sha256(b'a {\n B:x=true\n}\n').hexdigest()}
+        path.write_bytes(b'a {\n B:x=true\n}\n')
+        installed(self.a,files,{})
+        path.write_bytes(b'a {\r\n B:x=true\r\n}\r\n')
+        with self.assertRaisesRegex(ValueError,'prepared input changed .*only the line ends differ'):
+            installed(self.a,files,{})
+        path.write_bytes(b'a {\r\n B:x=false\r\n}\r\n')
+        with self.assertRaisesRegex(ValueError,'prepared input changed client/config/example.cfg$'):
+            installed(self.a,files,{})
 
     def test_generated_config_only_on_owned_live_server(self):
         cfg = self.a/'server/config'
