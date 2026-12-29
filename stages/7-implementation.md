@@ -32,6 +32,7 @@ Implementation includes coding, testing, in-game verification, defect correction
 - `tools/mod-jar/README.md` when a session loads jars copied from another instance or an issue names another mod's item ids
 - `tools/modelpreview/README.md` when the issue creates or materially revises a block model JSON with its own elements
 - `tools/save-scan/README.md` when a check must find an entity in a stopped save, or prove it is gone
+- `tools/quiet-time/README.md` when an issue needs a timed measurement
 - `tools/instance-reset/README.md` when a campaign borrows the shared test instance
 - `procedures/cross-project-agent-consultation.md` when implementation exposes an owner-authorized API-provider/API-consumer question that approved artifacts and source inspection cannot settle
 - `procedures/independent-review-brief.md` when an issue reaches **Review** or a campaign's evidence goes to its follow-up review

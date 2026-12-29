@@ -14,6 +14,9 @@ from unittest.mock import patch
 
 TOOL = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOL))
+# Its own folder: a measurement of another project must not hold these tests back (tools/quiet-time).
+QUIET = tempfile.TemporaryDirectory(prefix='cleanroom-runtime-tests-quiet-')
+os.environ['MINECRAFT_MOD_AGENT_QUIET_TIME_ROOT'] = QUIET.name
 from common import RuntimeErrorDetail, write_json  # noqa: E402
 import retire  # noqa: E402
 

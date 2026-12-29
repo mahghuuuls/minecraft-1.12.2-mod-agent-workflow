@@ -164,6 +164,7 @@ Keep headings and language stable across cards so the owner does not have to rel
 - In a logout continuity check, establish that the relevant chunks remain loaded while the player is absent. Verify the same fixture UUIDs and rebind the session operator after reconnect when needed, using the current inbox/operator identity. For an unload check, record actual unload and reload observations and distinguish them from other reset causes, such as an elapsed timeout. Keep the return inside competing deadlines when that is the control the check requires.
 
 - Before each performance reading, remove the items that killed mobs dropped and count the entities by type. Leftover drops of an earlier run add load to the next reading.
+- Performance numbers are measured in a [Quiet Time](project-defaults.md#quiet-time).
 - Keep the computer quiet while a launch whose result depends on time runs: a picture every tick, frame times, a sound or animation length, a timeout. Start no build, large copy, evidence capture, cleanup or other game until that session has ended, and check that none of yours still runs. Late pictures on a busy computer looked like a defect of the mod once. When other work did run, repeat the launch before judging a time.
 - To prove where an entity is after the game has stopped, that it exists once, or that it is gone, scan the stopped save with [`tools/save-scan`](../tools/save-scan/README.md). A look at the region files alone misses a ridden mount, which is in its rider's player file.
 

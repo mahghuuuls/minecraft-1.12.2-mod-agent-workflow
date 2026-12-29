@@ -71,6 +71,118 @@ function Get-StoreRoot {
     return Join-Path ([IO.Path]::GetTempPath()) 'minecraft-1.12.2-mod-agent-host-run'
 }
 
+# Quiet time: an agent of any checkout can ask for the computer alone for a timed measurement. A run leaves a mark
+# while it works and waits while such a request is there. The files are those of tools/quiet-time (README.md, Files);
+# this copy of the reading side keeps host-run free of Python.
+$InsideName = 'MINECRAFT_MOD_AGENT_QUIET_TIME'
+$Checkout = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
+
+function Get-QuietRoot {
+    $configured = $env:MINECRAFT_MOD_AGENT_QUIET_TIME_ROOT
+    if (-not [string]::IsNullOrWhiteSpace($configured)) { return [IO.Path]::GetFullPath($configured) }
+    return Join-Path ([Environment]::GetFolderPath('UserProfile')) '.minecraft-1.12.2-mod-agent\quiet-time'
+}
+
+function Get-Epoch { return [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() / 1000.0 }
+
+function Get-ProcessBirth {
+    # The creation time, 0 when the process is gone, -1 when Windows does not tell.
+    param([int]$ProcessId)
+    try { $process = Get-Process -Id $ProcessId -ErrorAction Stop } catch { return [long]0 }
+    try { return [long]$process.StartTime.ToFileTimeUtc() } catch { return [long]-1 }
+}
+
+function Get-QuietRequest {
+    param([string]$Root)
+    $path = Join-Path $Root 'request.json'
+    foreach ($attempt in 1..20) {
+        if (-not [IO.File]::Exists($path)) { return $null }
+        try { $text = [IO.File]::ReadAllText($path); break }
+        catch [IO.IOException] { Start-Sleep -Milliseconds 50; $text = '' }
+    }
+    # A damaged request, or one whose process ended or whose time is over, holds nobody back.
+    try {
+        $entry = $text | ConvertFrom-Json
+        if ((Get-Epoch) -ge [double]$entry.until) { return $null }
+        $birth = Get-ProcessBirth -ProcessId ([int]$entry.pid)
+        if ($birth -eq 0 -or ($birth -ne -1 -and $birth -ne [long]$entry.born)) { return $null }
+        [void]$entry.latest; [void]$entry.started; [void]$entry.checkout; [void]$entry.reason
+        return $entry
+    } catch { return $null }
+}
+
+function Test-OwnJob {
+    # Does another job of this checkout run now?
+    param([string]$Root, [string]$Besides)
+    foreach ($path in @([IO.Directory]::GetFiles((Join-Path $Root 'jobs'), '*.json'))) {
+        if ($path -eq $Besides) { continue }
+        try {
+            $entry = [IO.File]::ReadAllText($path) | ConvertFrom-Json
+            $birth = Get-ProcessBirth -ProcessId ([int]$entry.pid)
+            if ($entry.checkout -eq $Checkout -and $birth -ne 0 -and ($birth -eq -1 -or $birth -eq [long]$entry.born)) { return $true }
+        } catch { continue }
+    }
+    return $false
+}
+
+function Get-Blocker {
+    # The request this run must wait for. A development client or server passes beside another open job of its own
+    # checkout while the measurement only waits: a server ends after its client, so client and measurement would wait
+    # for each other.
+    param([string]$Root, [string]$What, [string]$Mark)
+    $wanted = Get-QuietRequest -Root $Root
+    if ($null -ne $wanted -and -not $wanted.started -and $What -match '\brun(Client|Server)\b' -and (Test-OwnJob -Root $Root -Besides $Mark)) { return $null }
+    return $wanted
+}
+
+function New-JobMark {
+    param([string]$Root, [int]$ProcessId, [string]$What)
+    $birth = Get-ProcessBirth -ProcessId $ProcessId
+    if ($birth -eq 0) { throw "Process $ProcessId has ended." }
+    $folder = Join-Path $Root 'jobs'
+    [void][IO.Directory]::CreateDirectory($folder)
+    $path = Join-Path $folder ("$ProcessId-" + [Guid]::NewGuid().ToString('N').Substring(0, 8) + '.json')
+    $entry = [ordered]@{
+        pid = $ProcessId; born = $birth; what = $What; since = (Get-Epoch)
+        checkout = $Checkout
+    }
+    [IO.File]::WriteAllText("$path.part", ($entry | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
+    [IO.File]::Move("$path.part", $path)
+    return $path
+}
+
+function Remove-JobMark {
+    param([string]$Path)
+    if (-not $Path) { return }
+    foreach ($attempt in 1..20) {
+        try { [IO.File]::Delete($Path); return } catch { Start-Sleep -Milliseconds 50 }
+    }
+}
+
+function Enter-Job {
+    # Waits for a quiet time to pass and returns the mark of this run. The order (mark, then the last look at the
+    # request) makes sure that a run and a measurement that start together see each other.
+    param([string]$Root, [string]$What)
+    [void][IO.Directory]::CreateDirectory((Join-Path $Root 'jobs'))
+    $told = $null
+    while ($true) {
+        while ($null -ne ($wanted = Get-Blocker -Root $Root -What $What -Mark '')) {
+            if ($told -ne $wanted.latest) {
+                $told = $wanted.latest
+                $time = [DateTimeOffset]::FromUnixTimeSeconds([long]$wanted.latest).LocalDateTime.ToString('HH:mm:ss')
+                Write-Host ('host-run: waiting, not broken: ' + $wanted.checkout + ' needs the computer alone (' + $wanted.reason + '), until ' + $time + ' at the latest')
+            }
+            Start-Sleep -Seconds 1
+        }
+        $mark = New-JobMark -Root $Root -ProcessId $PID -What $What
+        if ($null -eq (Get-Blocker -Root $Root -What $What -Mark $mark)) {
+            if ($null -ne $told) { Write-Host 'host-run: the quiet time is over, starting' }
+            return $mark
+        }
+        Remove-JobMark -Path $mark
+    }
+}
+
 function New-RunFolder {
     param([string]$RunLabel)
     $safeLabel = ($RunLabel -replace '[^A-Za-z0-9_-]', '-')
@@ -100,6 +212,11 @@ function Write-CommandFile {
     $lines.Add('  move /y "' + $exitPath + '.tmp" "' + $exitPath + '" >nul')
     $lines.Add('  exit /b ' + $ExitUsage)
     $lines.Add(')')
+    # The command does not inherit this environment. Without the value, a tool below it would wait for its own parent.
+    $inside = [Environment]::GetEnvironmentVariable($InsideName)
+    if ([string]::IsNullOrEmpty($inside)) { $inside = 'job' }
+    $lines.Add('set "' + $InsideName + '=' + $inside + '"')
+    if ($env:MINECRAFT_MOD_AGENT_QUIET_TIME_ROOT) { $lines.Add('set "MINECRAFT_MOD_AGENT_QUIET_TIME_ROOT=' + (Get-QuietRoot) + '"') }
     foreach ($assignment in $Assignments) {
         if ($assignment -notmatch '^[A-Za-z_][A-Za-z0-9_]*=') {
             throw "Each -Set value must look like NAME=value. Rejected: $assignment"
@@ -132,7 +249,8 @@ function Start-DetachedCommand {
         return [int]$result.ProcessId
     }
     # The Task Scheduler starts the process from its own service. The task is created once, run once, and removed.
-    $created = Invoke-Native 'schtasks.exe' @('/create', '/tn', $TaskName, '/tr', $commandLine, '/sc', 'once', '/st', '00:00', '/f')
+    # The inner quotes need a backslash, or a run folder with a space in its path is cut there.
+    $created = Invoke-Native 'schtasks.exe' @('/create', '/tn', $TaskName, '/tr', $commandLine.Replace('"', '\"'), '/sc', 'once', '/st', '00:00', '/f')
     if ($created.ExitCode -ne 0) { throw "schtasks /create failed: $($created.Lines -join ' ')" }
     $started = Invoke-Native 'schtasks.exe' @('/run', '/tn', $TaskName)
     if ($started.ExitCode -ne 0) {
@@ -178,7 +296,7 @@ function Read-Output {
 }
 
 function Invoke-HostRun {
-    param([string]$CommandLine, [string]$Directory, [int]$Timeout, [string]$Method, [string[]]$Assignments, [string]$RunLabel, [int]$Tail)
+    param([string]$CommandLine, [string]$Directory, [int]$Timeout, [string]$Method, [string[]]$Assignments, [string]$RunLabel, [int]$Tail, [switch]$Job)
     if ([string]::IsNullOrWhiteSpace($CommandLine)) { throw 'Give the command to run with -Command.' }
     if ([string]::IsNullOrWhiteSpace($Directory)) { $Directory = (Get-Location).Path }
     if (-not (Test-Path -LiteralPath $Directory -PathType Container)) { throw "Working directory not found: $Directory" }
@@ -194,6 +312,17 @@ function Invoke-HostRun {
     Write-Note ('command   ' + $CommandLine)
     Write-Note ('directory ' + $Directory)
     Write-Note ('run folder ' + $folder)
+    $mark = ''
+    $what = 'host-run ' + $CommandLine
+    $quietRoot = Get-QuietRoot
+    if ($Job) {
+        try {
+            # Work below a job or a measurement never waits: it would wait for its own parent.
+            if ([Environment]::GetEnvironmentVariable($InsideName)) { $mark = New-JobMark -Root $quietRoot -ProcessId $PID -What $what }
+            else { $mark = Enter-Job -Root $quietRoot -What $what }
+        }
+        catch { Write-Note ('quiet time is not available, starting without it: ' + $_.Exception.Message) }
+    }
     $watch = [Diagnostics.Stopwatch]::StartNew()
     $processId = Start-DetachedCommand -CommandPath $commandPath -Directory $Directory -Method $Method -TaskName $taskName
     $pidNote = ''
@@ -202,7 +331,13 @@ function Invoke-HostRun {
 
     $exitCode = $null
     $lostSince = $null
+    $markedId = 0
     while ($true) {
+        if ($mark -and $processId -gt 0 -and $markedId -eq 0) {
+            # From here the mark names the command itself, so it stays right when this waiting script is stopped.
+            $markedId = $processId
+            try { $own = $mark; $mark = New-JobMark -Root $quietRoot -ProcessId $processId -What $what; Remove-JobMark -Path $own } catch { $mark = $own }
+        }
         if (Test-Path -LiteralPath $exitPath) {
             $text = ([IO.File]::ReadAllText($exitPath)).Trim()
             if ($text -match '^-?\d+$') { $exitCode = [int]$text; break }
@@ -227,6 +362,7 @@ function Invoke-HostRun {
         Start-Sleep -Milliseconds 500
     }
     $watch.Stop()
+    Remove-JobMark -Path $mark
     if ($taskName) { Invoke-Native 'schtasks.exe' @('/delete', '/tn', $taskName, '/f') | Out-Null }
 
     $output = @(Read-Output -Path $outputPath -Tail $Tail)
@@ -249,7 +385,7 @@ switch ($Action) {
         exit $script:ResultCode
     }
     default {
-        Invoke-HostRun -CommandLine $Command -Directory $WorkingDirectory -Timeout $TimeoutSeconds -Method $Launcher -Assignments $Set -RunLabel $Label -Tail $TailLines
+        Invoke-HostRun -CommandLine $Command -Directory $WorkingDirectory -Timeout $TimeoutSeconds -Method $Launcher -Assignments $Set -RunLabel $Label -Tail $TailLines -Job
         exit $script:ResultCode
     }
 }

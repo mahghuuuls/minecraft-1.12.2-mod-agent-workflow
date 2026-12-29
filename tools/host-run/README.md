@@ -16,7 +16,7 @@ The tool is routed by `guidelines/coding-standards.md` (Running Builds And Tests
 - The command runs with the user's own account and the user's profile environment. It does not inherit the agent shell's variables; pass what the command needs with `-Set`.
 - The command has no console to read from. Use it for commands that finish on their own, such as builds, tests, and checks. The long-running exceptions are the development dedicated server (`gradlew.bat runServer`), started in the background with a timeout above the session length, where Development Dedicated Server Setup in `stages/7-implementation.md` owns how it is started, answered, and stopped, and the development client (`gradlew.bat runClient`) when Project Setup records that the agent launches it, where `guidelines/manual-validation.md` (Before The Session) owns when and how.
 - The default WMI launcher passes `Win32_ProcessStartup.ShowWindow=0` to hide its background command window. This does not suppress windows a child application explicitly opens: a development client started through `gradlew.bat runClient` opens its normal game window in front, usable by the owner (checked on Windows 11, 2026-11-10). To keep that window behind the owner's work, run `tools/cleanroom-runtime/game_window.py` beside it ([The client window](../cleanroom-runtime/README.md#the-client-window)). Other interactive apps that the owner needs to see should use their normal approved launch route. The Task Scheduler fallback retains its existing window behavior.
-- Every run has its own folder and, for the Task Scheduler launcher, its own task name. Several agents on the same computer can use the tool at the same time. Do not start two builds of the same repository at once; Gradle serializes them, and the second one waits.
+- Every run has its own folder and, for the Task Scheduler launcher, its own task name. Several agents on the same computer can use the tool at the same time. A `run` waits while another project has a [quiet time](../quiet-time/README.md) for a measurement and prints `waiting, not broken`; `-TimeoutSeconds` counts from the start of the command. Do not start two builds of the same repository at once; Gradle serializes them, and the second one waits.
 - A timeout stops the whole command tree with `taskkill /T /F`. Choose `-TimeoutSeconds` above the longest expected build.
 
 ## Commands
@@ -45,7 +45,7 @@ Starts `cmd.exe /d /c echo host-run probe ok` through the selected launcher and 
 | `-Set NAME=value [NAME=value ...]` | Environment variables for the command only. Give several assignments after one `-Set`, each as its own word: `-Set "A=1" "B=2"`. A repeated `-Set` is refused through `host-run.cmd` (`ParameterAlreadyBound`), and a comma list arrives there as one value. |
 | `-Label <text>` | A word for the run folder name, for example `release-build`. |
 | `-TailLines <n>` | Print only the last `n` output lines. The output file keeps everything. |
-| `-Quiet` | Print only the final exit line. |
+| `-Quiet` | Print only the final exit line, and the lines about a wait for a quiet time. |
 
 The tool prints, prefixed with `host-run:`, the command, the working directory, the run folder, and the launcher with the process id, then the captured output, then one line `host-run: exit <code> after <n> s; output <path>`. Its own exit code is the command's exit code.
 

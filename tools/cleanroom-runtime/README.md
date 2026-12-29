@@ -93,6 +93,8 @@ py -3 ./tools/cleanroom-runtime/runtime.py run --root C:/work/example/workspace/
 
 Each server `start` rewrites `server/server.properties`, including the profile's world type and seed. Minecraft reads those only when it creates the world folder `server/runtime-test`. An existing world, from an earlier launch or a `level.dat` placed there before the first server start, keeps the seed and type stored in its own `level.dat`; the tool never writes into the world folder. The `server-configured` event in `events.json` records the world settings, `existingWorld`, and for an existing world its `levelDatSha256`, so the evidence shows which world a session used.
 
+Every command of this tool waits while another project has a [quiet time](../quiet-time/README.md) for a measurement. It prints `waiting, not broken` to the error output, and the session deadline counts from the start.
+
 When the recorded Java launch path needs `host-run`, use its finite-command wrapper. A session started from the agent's own shell that stops after post-init with `failed to create a child event loop` or `UnixDomainSockets ... Invalid argument: connect` hit the loopback restriction: run it again through `host-run`. On Windows call `py -3`, not `python`, which may be the Microsoft Store alias. Choose its timeout above the session deadline plus four times `stopSeconds` and another 20 seconds for both cleanup paths. Quote paths with spaces according to [Host Run](../host-run/README.md#quoting).
 
 ```powershell

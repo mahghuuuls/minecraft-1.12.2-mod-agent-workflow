@@ -11,7 +11,9 @@ TOOL = str(Path(__file__).resolve().parent)
 if sys.path[:1] != [TOOL]:
     sys.path.insert(0, TOOL)
 
+sys.path.append(str(Path(TOOL).parent / 'quiet-time'))
 from common import read_json  # noqa: E402
+from quiet_time import job  # noqa: E402
 
 
 def main():
@@ -41,18 +43,20 @@ def main():
     try:
         if platform.system() != 'Windows':
             raise ValueError('Windows x64 and CPython 3.11+ are required')
-        if args.action == 'prepare':
-            from prepare import prepare
-            result = prepare(args.profile, args.workspace, args.name)
-        elif args.action == 'refresh':
-            from refresh import refresh
-            result = refresh(args.root, args.jar, args.from_sha256, args.sha256)
-        elif args.action == 'retire':
-            from retire import retire
-            result = retire(args.mode, args.root, args.pack, args.records, args.log, args.reason, args.sha256)
-        else:
-            from session import Session
-            result = Session(args.root, read_json(args.plan)).run()
+        plan = read_json(args.plan) if args.action == 'run' else {}
+        with job('cleanroom-runtime ' + args.action):  # waits while another project measures times
+            if args.action == 'prepare':
+                from prepare import prepare
+                result = prepare(args.profile, args.workspace, args.name)
+            elif args.action == 'refresh':
+                from refresh import refresh
+                result = refresh(args.root, args.jar, args.from_sha256, args.sha256)
+            elif args.action == 'retire':
+                from retire import retire
+                result = retire(args.mode, args.root, args.pack, args.records, args.log, args.reason, args.sha256)
+            else:
+                from session import Session
+                result = Session(args.root, plan).run()
         print(json.dumps(result), flush=True)
         return 1 if result.get('status') == 'failed' else 0
     except Exception as exc:

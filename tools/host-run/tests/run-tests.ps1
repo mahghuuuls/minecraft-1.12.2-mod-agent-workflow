@@ -10,7 +10,7 @@ Import-Module Microsoft.PowerShell.Management -ErrorAction Stop
 $Tool = Join-Path (Split-Path -Parent $PSScriptRoot) 'host-run.ps1'
 $Launcher = Join-Path (Split-Path -Parent $PSScriptRoot) 'host-run.cmd'
 $TestDirectory = Join-Path ([IO.Path]::GetTempPath()) ('minecraft-host-run-' + [Guid]::NewGuid().ToString('N'))
-$StoreRoot = Join-Path $TestDirectory 'store'
+$StoreRoot = Join-Path $TestDirectory 'run store'  # a user name can have a space, so the run folder can too
 
 function Assert-Equal {
     param($Actual, $Expected, [string]$Message)
@@ -57,6 +57,8 @@ function Get-LaunchedProcessId {
 try {
     New-Item -ItemType Directory -Path $TestDirectory -Force | Out-Null
     $env:MINECRAFT_MOD_AGENT_HOST_RUN_ROOT = $StoreRoot
+    # Quiet time has its own store here and its own tests in tools/quiet-time.
+    $env:MINECRAFT_MOD_AGENT_QUIET_TIME_ROOT = Join-Path $TestDirectory 'quiet'
 
     # 1. The probe starts a command through WMI and reports success.
     $probe = Invoke-Tool @('probe', '-WorkingDirectory', $TestDirectory)
@@ -151,7 +153,7 @@ try {
     Write-Output 'All host-run tests passed.'
 }
 finally {
-    Remove-Item Env:MINECRAFT_MOD_AGENT_HOST_RUN_ROOT -ErrorAction SilentlyContinue
+    Remove-Item Env:MINECRAFT_MOD_AGENT_HOST_RUN_ROOT, Env:MINECRAFT_MOD_AGENT_QUIET_TIME_ROOT -ErrorAction SilentlyContinue
     if ([IO.Directory]::Exists($TestDirectory)) {
         $resolved = [IO.Path]::GetFullPath($TestDirectory)
         $temporaryRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar

@@ -83,7 +83,25 @@ One project may run independent test sessions at the same time. Do not serialize
 
 - Give each session its own runtime. Never start a second session in a runtime that is in use, and never take a lock that another session holds.
 - Keep the approved process counts, heap limits and ports. Reduce the number of sessions when memory, processor or disk runs short.
-- Run timed measurements alone, without another game, server or build beside them. When something overlapped, repeat the affected measurement.
+- Run timed measurements alone, without another game, server or build beside them, also of other projects. See [Quiet Time](#quiet-time). When something overlapped, repeat the affected measurement.
+
+### Quiet Time
+
+A timed measurement whose number goes into a record or a decision, such as tick times, frame times or a build time, runs through [`tools/quiet-time`](../tools/quiet-time/README.md). Builds, servers and games that any project starts with `tools/host-run` or `tools/cleanroom-runtime` then wait until it is over. Everything else runs beside other projects as usual: a quiet time is not for ordinary tests, builds or a faster finish.
+
+When you measure:
+
+- Run `quiet_time.py status` first. While it waits for a free computer, the tool holds back every project, so do not ask while a long job is open, such as a session with the owner.
+- Prepare everything first: jars, runtimes, plans and the script that runs the measurement. Only the measurement itself belongs in the quiet time, and `--minutes` is its expected length with a small reserve.
+- Start the tool in the background, so the end of a shell call does not stop it in the middle.
+- Look at the processor load before the first timing and keep it in the evidence. The tool does not see the owner's own games, a build started directly or another way, or a checkout with an older workflow. When such work runs, wait or ask the owner; do not stop it.
+- When the tool gives up because a job did not end, go on with other work and try again when `status` shows that this job is gone. Tell the owner which project and job it was when it happens again.
+
+When your job waits:
+
+- `waiting, not broken` is not an error. Do not start the job again, and do not go around the tool with another launch path or its environment variable.
+- Start long jobs in the background, so the wait does not end with your shell call. Continue with work that needs no build or game, and start no large copy.
+- A development server or client that stays open keeps others from measuring. Stop it when you do not use it.
 
 ## Test Instance
 

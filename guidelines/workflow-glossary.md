@@ -50,6 +50,10 @@ Owner: `AGENTS.md`
 `workspace/documentation/glossary.md`, holding the vocabulary of the mod being built. Distinct from this file, which holds the vocabulary of the workflow itself.
 Owner: `guidelines/process-control.md`
 
+**Quiet Time**
+A limited time in which one timed measurement has the computer alone, while builds, servers and games that any project starts with the workflow's tools wait.
+Owner: `guidelines/project-defaults.md`
+
 **Standing Authorization**
 A bounded, revocable permission covering a defined series of future actions without separate approval for each action. Its scope can include reusable stage transitions or a named group of implementation issues.
 Owner: `guidelines/process-control.md` for stage transitions and named issue groups; `guidelines/collaboration-guidelines.md` for Git and external actions.

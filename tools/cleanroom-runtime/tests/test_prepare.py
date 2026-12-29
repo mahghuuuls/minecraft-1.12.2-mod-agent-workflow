@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -11,6 +12,9 @@ from unittest.mock import patch
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+# Its own folder: a measurement of another project must not hold these tests back (tools/quiet-time).
+QUIET = tempfile.TemporaryDirectory(prefix='cleanroom-runtime-tests-quiet-')
+os.environ['MINECRAFT_MOD_AGENT_QUIET_TIME_ROOT'] = QUIET.name
 from common import read_json, sha256, write_json, RuntimeErrorDetail
 from prepare import prepare, MAIN, CLIENT_TWEAKER, SERVER_TWEAKER
 from refresh import refresh
