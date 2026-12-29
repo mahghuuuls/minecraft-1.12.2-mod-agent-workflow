@@ -229,6 +229,21 @@ class Managed(Fixture):
         with self.assertRaisesRegex(ValueError,'unexpected runtime input'):
             installed(self.a,{},{})
 
+    def test_crafttweaker_log_is_a_narrow_exception(self):
+        for side in ('client','server'):
+            path = self.a/side/'crafttweaker.log'
+            path.parent.mkdir(exist_ok=True)
+            path.write_text('[INITIALIZATION][CLIENT][INFO] CraftTweaker: Building registry')
+            installed(self.a,{},{})
+            with self.assertRaisesRegex(ValueError,'prepared input changed'):
+                installed(self.a,{side+'/crafttweaker.log':'0'*64},{})
+            other = path.parent/'crafttweaker.log.old'
+            other.write_text('x')
+            with self.assertRaisesRegex(ValueError,'unexpected runtime input'):
+                installed(self.a,{},{})
+            other.unlink()
+            path.unlink()
+
     def test_generated_config_only_on_owned_live_server(self):
         cfg = self.a/'server/config'
         cfg.mkdir(parents=True,exist_ok=True)

@@ -82,6 +82,8 @@ def installed(root,files,generated,owned=False,live_server=False,hide_chat=False
                                     'config/devtool/client-inbox','config/devtool/results'))
     transient = {'server/server.properties','server/ops.json','server/usercache.json',
                  'server/banned-ips.json','server/banned-players.json','server/whitelist.json'}
+    # CraftTweaker writes its script log in the game folder at every start and never reads it.
+    transient.update(side+'/crafttweaker.log' for side in ('client','server'))
     if owned:
         transient.update(['active.lock','client/config/devtool/local-join.secret',
                           'server/config/devtool/local-join.secret'])
