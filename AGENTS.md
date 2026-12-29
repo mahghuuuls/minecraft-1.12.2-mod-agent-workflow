@@ -37,7 +37,7 @@ During a mod project, the agent may:
 - Maintain `workspace/documentation/dependency-references.md` when dependency source repositories are used as reference material.
 - Modify mod source only in the active repository under `workspace/project/`.
 - Treat `workspace/template/` as disposable source material.
-- Fast-forward the outer process repository to its published remote with the owner's authorization, as the Workflow Repository Update Check in `guidelines/process-control.md` describes.
+- Fast-forward the outer process repository to its published remote with the owner's authorization, as the Workflow Repository Update Check in `guidelines/process-control.md` describes. Owner defaults can give it as a standing authorization.
 
 During a mod project, the agent must not:
 
@@ -198,6 +198,8 @@ An unmarked restatement is a defect, because a partial copy reads as a complete 
 Every bullet inside a marked block must appear verbatim in the named canonical section. `scripts/validate-process.ps1` enforces this, so a copy that drifts from its source fails validation rather than quietly becoming a second and weaker version of the rule. Add stage-specific commentary and examples outside the marked block, never inside it.
 
 ## Execution
+
+At the start of a session, on every resume and before each new stage, checkpoint, issue or campaign, read **Workflow repository updates** in the local owner defaults. When it is `Automatic`, check for workflow updates and apply them without asking, under [Automatic Updates](guidelines/process-control.md#automatic-updates).
 
 Complete or carry forward Project Setup, then resume or obtain approval for the applicable workflow. Follow one checkpoint or stage at a time, keep authoritative status in `project-status.md`, refresh `project-state.md` only for resume/handoff needs, maintain the project glossary and dependency reference registry when relevant, and record workflow feedback when relevant. Apply [Stage Transition Preferences](guidelines/process-control.md#stage-transition-preferences) to ordinary stage boundaries and the [Approval Lifecycle](guidelines/process-control.md#approval-lifecycle) to record their authorization basis. Stop at checkpoints that require explicit owner approval.
 

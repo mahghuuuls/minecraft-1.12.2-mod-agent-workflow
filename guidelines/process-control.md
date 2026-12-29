@@ -4,7 +4,7 @@ This file is the authoritative source for workflow and stage status, approvals, 
 
 ## Local Owner Defaults
 
-Read the owner-designated local `owner-defaults.md` during Project Setup, before planning a new Change Cycle, and whenever the owner asks to refresh their defaults. If the owner shares one local file across projects, use that file directly. Record its absolute path as `owner_defaults_path` in the ignored `workspace/project.properties` so future sessions can find it.
+Read the owner-designated local `owner-defaults.md` during Project Setup, before planning a new Change Cycle, at the moments for [Automatic Updates](#automatic-updates), and whenever the owner asks to refresh their defaults. If the owner shares one local file across projects, use that file directly. Record its absolute path as `owner_defaults_path` in the ignored `workspace/project.properties` so future sessions can find it.
 
 When no owner-designated local file is recorded or supplied, use:
 
@@ -65,12 +65,32 @@ A workflow may skip a reusable stage only when its routing rules allow it and th
 Before presenting the selection of a new mod-development workflow (Initial Development, Existing Mod Assessment, or a new Change Cycle), and first thing when entering Process Maintenance mode, check whether the workflow repository itself has updates. The same workflow repository is used from several mod projects, so another checkout may have pushed process changes since this one was last pulled, and a cycle started on old rules repeats mistakes the new rules fix.
 
 1. In the outer process repository, run `git status`, then `git fetch`, then `git log --oneline HEAD..@{upstream}`. A fetch only reads the remote; it changes no file.
-2. When the remote holds commits this checkout lacks, list them with the files they touch, and recommend updating before the workflow starts. Updating changes process files, so ask the owner first. Update only by fast-forward (`git pull --ff-only`), and only when the checkout has no uncommitted changes to versioned process files and no commits of its own that the remote lacks. Otherwise report that state instead, and leave the merge to the owner or to Process Maintenance mode.
+2. When the remote holds commits this checkout lacks, list them with the files they touch, and recommend updating before the workflow starts. Updating changes process files, so ask the owner first, unless their defaults set [automatic updates](#automatic-updates). Update only by fast-forward (`git pull --ff-only`), and only when the checkout has no uncommitted changes to versioned process files and no commits of its own that the remote lacks. Otherwise report that state instead, and leave the merge to the owner or to Process Maintenance mode.
 3. After an update, read the changed files the workflow will use (`AGENTS.md`, the core guidelines, the selected workflow, and its first stage) before continuing, as they are on disk now. In a mod project, reread the [local owner defaults](#local-owner-defaults) and compare them with the test instance, Toolkit pin and launch paths in `project-setup.md`. Use the update diff to compare the previous and updated workflow defaults with the approved setup as well. Report differences before planning or staging an affected launch, even when owner defaults and Project Setup agree with the previous workflow default. Carry forward the approved project-specific choice until the owner approves a Project Setup amendment; a newer Toolkit release follows [Changing The Pinned Version](agent-diagnostics-toolkit.md#changing-the-pinned-version) instead. Complete any required amendment before the affected launch, including mid-cycle.
 4. When the owner declines, continue on the current checkout. In Process Maintenance mode the owner's request to enter the mode is the authorization for the fast-forward in step 2 (`workflows/process-maintenance.md`, Sequence step 1).
 5. When the fetch fails, for example with no network or no upstream branch, say so in one line and continue. The check never blocks a workflow.
 
 For a mod-development workflow, record the result with the workflow selection in `project-status.md`: up to date, updated to `<revision>`, declined with the number of commits behind, or not checked and why.
+
+#### Automatic Updates
+
+The [local owner defaults](#local-owner-defaults) can set **Workflow repository updates** to `Automatic` or `Ask first`. `Automatic` is the owner's standing authorization for the fast-forward of step 2 in every project that uses those defaults. The agent then finds and applies updates itself: it does not ask, wait for a reminder or offer the update as a choice. Without the setting, treat it as `Ask first`.
+
+**When to check.** With `Automatic`, run steps 1 to 3 at each of these moments, before other work:
+
+- at the start of a session, and when work resumes after a pause, a handoff or a context summary
+- before entering a stage, a checkpoint, an implementation issue or a validation campaign
+- after a workflow or cycle closes, and at the moments named at the top of this section
+
+One check covers moments that fall together. When nothing is new, continue without mentioning it.
+
+**What to do with an update.**
+
+1. Fast-forward at once. Let a build, test game or review agent that this project started finish first, because it can read the workflow's files and tools. During an active validation campaign, update when the campaign closes, before the next step.
+2. Follow **On request during a workflow** below for reading the changed files, applying them from the next step onward and keeping approved work. Give the owner one or two lines: the old and new revision, and what changes for this project. Then continue with the work in the same turn.
+3. In [Refresh a Running Project](#refresh-a-running-project), review the local defaults file, and leave the private backup to a refresh the owner requests. Do this review also when no commit is new but the file's SHA-256 differs from the last reviewed one.
+
+**What stays with the owner.** The setting covers only the fast-forward. A decision that a new rule raises, such as a Project Setup amendment or a change to approved work, is asked as usual, and work that does not depend on it continues. When the checkout cannot fast-forward, because of uncommitted process edits or commits the remote lacks, change nothing, report it once in one line and continue. An owner instruction to stay on the current revision wins over the setting.
 
 **On request during a workflow.** The owner can ask for this check at any point of an active mod workflow, for example after a workflow update was pushed from another project. The request authorizes the fast-forward of step 2. Then:
 
@@ -80,7 +100,7 @@ For a mod-development workflow, record the result with the workflow selection in
 - For a newer Toolkit release, whether or not the request names it, follow [Changing The Pinned Version](agent-diagnostics-toolkit.md#changing-the-pinned-version).
 - Record the result in the current workflow entry of `project-status.md` with its date, and give the owner a short summary of what changed for this project.
 
-A fast-forward update is not a process edit. It brings the checkout to the published workflow and is allowed during mod development with the owner's authorization; changing process files remains Process Maintenance mode.
+A fast-forward update is not a process edit. It brings the checkout to the published workflow and is allowed during mod development with the owner's authorization, given for one update or as the standing [automatic setting](#automatic-updates); changing process files remains Process Maintenance mode.
 
 #### Refresh a Running Project
 

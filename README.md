@@ -156,6 +156,8 @@ To update the workflow, run this from the outer checkout.
 git pull --ff-only
 ```
 
+To let agents do this without asking you, set **Workflow repository updates** to `Automatic` in your [owner defaults](setup/owner-defaults-template.md). An agent checks when it works, so a quiet chat updates when you next write to it.
+
 Project files stay in the ignored `workspace/` directory. To suggest improvements, share relevant entries from `workspace/documentation/workflow-feedback.md` after reviewing them for private information. Maintainers can use [Process Maintenance](workflows/process-maintenance.md).
 
 </details>

@@ -147,6 +147,7 @@ How the owner wants the agent's messages shaped. These are about reading and cop
 
 ## Git Workflow Preferences
 
+- Workflow repository updates ([Automatic Updates](../guidelines/process-control.md#automatic-updates); default: ask first): Automatic | Ask first
 - Routine mod-repository Git policy (see `guidelines/collaboration-guidelines.md`): Automatic | Ask
 - Preferred push cadence: Each completed checkpoint | Stage completion | Release-ready handoff
 - Explicit restrictions or deferrals:
