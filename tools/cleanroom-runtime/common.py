@@ -99,6 +99,9 @@ def bounded(value, low, high, label):
     return value
 
 
+# Chunks of land each side shows or sends when a profile names none. A runtime prepared before the choice existed has these too.
+DEFAULT_VIEW_DISTANCE = {'client': 6, 'server': 4}
+
 # Vanilla 1.12.2 world types the dedicated server accepts by name without extra generator settings.
 # Minecraft silently falls back to DEFAULT for an unknown name, so the tool refuses one instead.
 WORLD_TYPES = ('FLAT', 'DEFAULT', 'LARGEBIOMES', 'AMPLIFIED')

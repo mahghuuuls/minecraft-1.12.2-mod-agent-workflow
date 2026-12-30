@@ -112,13 +112,18 @@ print(json.dumps({p.relative_to(root).as_posix():contained_dependencies(p) for p
     require(sorted(actual)==sorted(wanted), "bundled dependency parent or target mismatch")
 
 
+def view_distance(profile):
+    return dict(client=profile.get('clientViewDistance',6),server=profile.get('serverViewDistance',4))
+
+
 def controls(root,profile,cp):
     cfg = ('client {\n B:allowActions=true\n B:requestChannel=true\n B:applyOnJoin=false\n'
            ' B:dismissTutorial=true\n'+(' B:hideChatHistory=true\n' if profile['hideChatHistory'] else '')+
            (' B:leaveMouseAlone=true\n' if profile['leaveMouseAlone'] else '')+
            '}\ninbox {\n B:enabled=true\n B:openOnLocalJoin=true\n B:localJoinOperator=false\n'
            '}\njoin {\n B:enabled=false\n}\n')
-    expect = {'client/options.txt':'pauseOnLostFocus:false\nfullscreen:false\nrenderDistance:6\nmaxFps:60\n'
+    expect = {'client/options.txt':'pauseOnLostFocus:false\nfullscreen:false\nrenderDistance:'
+                                   +str(view_distance(profile)['client'])+'\nmaxFps:60\n'
                                    'soundCategory_master:0.0\nmipmapLevels:0\n',
               'server/eula.txt':'# Recorded owner acceptance: see runtime.json authorization.\neula=true\n'}
     for side in SIDES:
@@ -153,7 +158,8 @@ def staged(root,profile,cp,expected,generated,manifest_hash):
     clean = profile['loader']=='cleanroom'
     assert_fields = dict(schema=1,root=str(root),minecraft='1.12.2',loader=profile['loader'],
                          cleanroom=profile.get('cleanroom'),forge=profile.get('forge'),
-                         javaMajor=25 if clean else 8,argFile=clean,playerUuid=str(player_uuid(profile['player'])))
+                         javaMajor=25 if clean else 8,argFile=clean,playerUuid=str(player_uuid(profile['player'])),
+                         viewDistance=view_distance(profile))
     for key in ('authorization','player','java','world','protectedRoots'):
         assert_fields[key] = profile[key]
     for key,value in assert_fields.items():

@@ -167,6 +167,7 @@ class Prepare(Fixture):
         data = json.loads(profile.read_bytes())
         self.assertFalse(data['authorization']['clientLaunch'])
         self.assertFalse(data['authorization']['serverLaunch'])
+        self.assertNotIn('clientViewDistance',data)
         self.assertEqual([str(self.libs)],data['libraryRoots'])
         self.assertEqual(str(self.assets),data['assets'])
         self.assertFalse(list((self.a/'workspace/dependency-manager/work').glob('*/view/libraries')))
@@ -188,7 +189,10 @@ class Prepare(Fixture):
 
     def test_cleanroom(self):
         self.ready('cleanroom',extra=True)
+        self.settings.update(clientViewDistance=16,serverViewDistance=12)
         receipt = self.prepare()
+        self.assertIn('\nrenderDistance:16\n',(self.dest/'client/options.txt').read_text())
+        self.assertEqual(dict(client=16,server=12),json.loads((self.dest/'runtime.json').read_bytes())['viewDistance'])
         self.assertIn('+Fugue-0.25.5.jar',receipt['inspection']['client']['mods'])
         self.assertNotIn('+café.jar',receipt['inspection']['server']['mods'])
         self.assertIn('server/config/custom.cfg',receipt['files'])
@@ -268,6 +272,15 @@ class Prepare(Fixture):
         self.settings['mods']['client/mods/+café.jar']['fixture'] = '2.0'
         self.assertIn('unexpected mod IDs',self.prepare(4))
 
+    def test_view_distance_of_one_side_and_out_of_range(self):
+        self.ready()
+        self.settings['serverViewDistance'] = 2
+        self.prepare(4)
+        self.assertFalse(self.dest.exists())
+        self.settings['serverViewDistance'] = 12
+        self.prepare()
+        self.assertEqual(dict(client=6,server=12),json.loads((self.dest/'runtime.json').read_bytes())['viewDistance'])
+
     def test_staged_drift(self):
         self.ready()
         original = staging.import_runtime
@@ -284,11 +297,13 @@ class Prepare(Fixture):
                 i = lines.index('"-cp"\n')+1
                 lines[i] = '"'+ ';'.join(reversed(lines[i].strip('"\n').split(';'))) +'"\n'
                 args.write_text(''.join(lines))
-            elif name in ('manifest','extra-input','missing-input'):
+            elif name in ('manifest','view','extra-input','missing-input'):
                 path = root/'runtime.json'
                 data = json.loads(path.read_bytes())
                 if name=='manifest':
                     data['authorization']['clientLaunch'] = True
+                elif name=='view':
+                    data['viewDistance']['server'] = 5
                 elif name=='extra-input':
                     data['inputs'].append(dict(path='libraries/extra.jar',sha256='a'*64))
                 else:
@@ -303,7 +318,7 @@ class Prepare(Fixture):
             for name,reason in [('extra','surprise.jar'),('missing','client/mods/agenttesttoolkit'),
                                 ('extra-input','libraries/extra.jar'),('missing-input','server/mods/agenttesttoolkit'),
                                 ('order','argument drift'),
-                                ('manifest','control drift'),('natives-native.dll','DLL drift'),
+                                ('manifest','control drift'),('view','control drift viewDistance'),('natives-native.dll','DLL drift'),
                                 ('client-options.txt','control or argument'),('assets-indexes-1.12.json','byte drift')]:
                 with self.subTest(name=name):
                     target = name

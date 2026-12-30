@@ -195,12 +195,12 @@ class Provision(Fixture):
         self.provision(replay=result['inventoryDigest'],code=5)
 
     def test_newer_toolkit_on_cleanroom(self):
-        self.setup_recipe(toolkit='1.16.0')
-        self.assertIn('server/mods/agenttesttoolkit-1.16.0.jar',self.evidence(self.a,self.provision())['paths'])
+        self.setup_recipe(toolkit='1.17.0')
+        self.assertIn('server/mods/agenttesttoolkit-1.17.0.jar',self.evidence(self.a,self.provision())['paths'])
 
     def test_newer_toolkit_on_forge(self):
-        self.setup_recipe('forge','1.16.0')
-        self.assertIn('server/mods/agenttesttoolkit-1.16.0.jar',self.evidence(self.a,self.provision())['paths'])
+        self.setup_recipe('forge','1.17.0')
+        self.assertIn('server/mods/agenttesttoolkit-1.17.0.jar',self.evidence(self.a,self.provision())['paths'])
 
     def test_unqualified_toolkit(self):
         # A version that is only part of a qualified one is not qualified.

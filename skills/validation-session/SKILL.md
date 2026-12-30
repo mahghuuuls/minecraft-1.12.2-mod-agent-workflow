@@ -138,6 +138,9 @@ With toolkit 1.16.0 picture a building from a list of places (`devtool tour`), c
 held items before and after (`blocks`, `item`), keep land working with no player near
 (`land hold`), and measure the server (`phase`) (same guideline, Other Capabilities To Plan
 Around, Pictures And Recordings).
+With toolkit 1.17.0 let the owner answer several places inside the game (`devtool walk`) instead of
+one card a place, and tell them to press F9 at anything that looks wrong (same guideline, Asking
+The Owner In The Game).
 
 **Ask for one thing only: what the logs cannot hold.** Visual layout, animation, colour, sound,
 whether an input felt right, real multi-client behaviour, an environment whose files you cannot

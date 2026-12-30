@@ -19,7 +19,7 @@ def operation_id(value):
 
 
 def expanded_toolkit(path,hide_chat,free_mouse):
-    """Toolkit 1.13.0 to 1.16.0 rewrite their own file during server startup. Match
+    """Toolkit 1.13.0 to 1.17.0 rewrite their own file during server startup. Match
     every effective line, including defaults and section order. Never update pins."""
     expected = """arena {
 B:ceiling=true
@@ -73,6 +73,8 @@ B:enabled=false
              [expected,newer,mouse(newer,'false')])
     # 1.16.0 adds the list of other mods' commands, first in its section. Only the empty default is accepted.
     forms.append(forms[-1].replace('inbox {','inbox {\nS:allowedCommands <\n>'))
+    # 1.17.0 adds the key of the "look at this" mark. Only its default is accepted.
+    forms.append(re.sub('(B:leaveMouseAlone=.*)',r'\1\nS:lookKey=auto',forms[-1]))
     return actual in [f.splitlines() for f in forms]
 
 

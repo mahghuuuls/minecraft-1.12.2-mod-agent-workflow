@@ -439,8 +439,18 @@ B:enabled=false
             cfg.write_text(text)
             with self.assertRaisesRegex(ValueError,'prepared input changed'):
                 installed(self.a,files,{},True,True,True)
-        cfg.write_text(latest.replace('MouseAlone=true','MouseAlone=false'))
-        installed(self.a,files,{},True,True,True,False)
+        # Toolkit 1.17.0 adds the key of the "look at this" mark, and only its default is accepted.
+        look = latest.replace('MouseAlone=true\n','MouseAlone=true\nS:lookKey=auto\n')
+        cfg.write_text(look)
+        installed(self.a,files,{},True,True,True)
+        for text in (look.replace('lookKey=auto','lookKey=F7'),look.replace('<\n','<\nop\n'),
+                     newer.replace('MouseAlone=true\n','MouseAlone=true\nS:lookKey=auto\n')):
+            cfg.write_text(text)
+            with self.assertRaisesRegex(ValueError,'prepared input changed'):
+                installed(self.a,files,{},True,True,True)
+        for text in (latest,look):
+            cfg.write_text(text.replace('MouseAlone=true','MouseAlone=false'))
+            installed(self.a,files,{},True,True,True,False)
         # With the mouse setting off nothing is staged, and Toolkit 1.15.0 and later write their default.
         line = 'B:leaveMouseAlone=true\n'
         for text in (approved.replace(line,''),newer.replace(line,''),newer.replace('MouseAlone=true','MouseAlone=false')):

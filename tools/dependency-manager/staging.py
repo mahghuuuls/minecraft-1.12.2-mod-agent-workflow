@@ -20,7 +20,8 @@ def control_settings(store,revision):
     if not policy or not store.binding:
         raise Approval("supply a pinned provision record and separate preparation settings")
     fields(policy,['checkout','name','revision','authorization','protectedRoots','heapMiB',
-                   'player','clientQueryResult','hideChatHistory','mods','provided'],['world','jvmArgs','projectJar','leaveMouseAlone'])
+                   'player','clientQueryResult','hideChatHistory','mods','provided'],['world','jvmArgs','projectJar','leaveMouseAlone',
+                    'clientViewDistance','serverViewDistance'])
     if 'projectJar' in policy:
         key = identifier(policy['projectJar'])
         require(key not in store.binding['inputs'] and not store.borrowed(key)
@@ -106,6 +107,8 @@ def build_profile(store,lock,files,base,roles,work,metrics):
                    assets=receipt['assets'],libraryRoots=receipt['libraryRoots'],
                    protectedRoots=list(dict.fromkeys(policy['protectedRoots']+list(map(str,store.roots.values()))
                                   +[str(store.home)]+([str(store.shared)] if store.shared else []))))
+    # Absent stays absent, so a profile from before this choice keeps its digest. The importer checks the range.
+    profile.update({key:policy[key] for key in ('clientViewDistance','serverViewDistance') if key in policy})
     fields(profile['world'],['type','seed'])
     profile[lock['loader']] = lock['recipe']['version']
     def pin(t):

@@ -543,6 +543,18 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(self.manifest['world'], configured['world'])
         self.assertEqual(self.manifest['world'], json.loads((Path(result['evidence']) / 'runtime.json').read_text())['world'])
 
+    def test_view_distance_of_the_manifest_reaches_the_server_settings(self):
+        for recorded, wanted in ((None, 4), ({'client': 16, 'server': 12}, 12)):
+            with self.subTest(recorded=recorded):
+                if recorded:
+                    self.manifest['viewDistance'] = recorded
+                    write_json(self.root / 'runtime.json', self.manifest)
+                result = self.session([{'action': 'start', 'side': 'server', 'timeout': 3}])
+                self.assertEqual('passed', result['status'], result['errors'])
+                properties, configured = self.server_world(result)
+                self.assertIn(f'\nview-distance={wanted}\n', properties)
+                self.assertEqual(wanted, configured['viewDistance'])
+
     def mod_world(self, kind):
         self.manifest['world'] = {'type': kind, 'modded': True, 'seed': None}
         write_json(self.root / 'runtime.json', self.manifest)

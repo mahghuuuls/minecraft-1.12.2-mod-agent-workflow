@@ -96,6 +96,12 @@ An independent review then found that the removal used `os.walk`, which on Pytho
 - Real server runs (Cleanroom 0.7.21-alpha, Java 25.0.3, Toolkit 1.16.0, dedicated server only): a bundle with `"result": true` passed at once. A bundle without it, once with no failed command and once with one, stopped the step about 5 seconds after its end, with the counts and the missing setting in the error; the step timeout was 60 seconds. A bundle with `"result": true` and a failed command failed as before. Every server shut down with exit code 0.
 - Not checked in a real run: a result file that comes after the bundle's end in the log. The fake child covers a delay of half a second.
 
+## View distances and Toolkit 1.17.0 (2026-12-30)
+
+- View distances, real runs with Toolkit 1.17.0: with `clientViewDistance` 16 and `serverViewDistance` 12 (Cleanroom 0.7.21-alpha with Java 25 and Forge 14.23.5.2864 with Java 8), the server settings had `view-distance=12`, the client kept `renderDistance:16`, a chunk 10 chunks from the player loaded, and a picture with `land=` over it was saved with 529 chunks (23 by 23, one less than the server's distance on each side). With the defaults on Cleanroom the same wait ended after its 400 ticks with `cause=beyondViewDistance reach=4`.
+- Dependency manager, real runs: one paired and one single-player session with Toolkit 1.17.0 on each loader completed, with every criterion passed. Both paired ones had client 12 and server 10. Each ran `client distance`, a light count and a waited picture, and the Toolkit's rewritten settings file was accepted.
+- Not checked in a real run: distances above 16, and their need of memory.
+
 ## Limits
 
 The project-JAR refresh has automated Windows coverage through preparation, the refresh CLI, and the next bounded session with a test child. Tests exercise single- and two-side placement, prior-build retention, session ownership, running-Java detection, pin and inventory drift, embedded-dependency changes, a session holding an obsolete manifest, and an interrupted installation. Real Minecraft startup after refresh and campaign disk and timing measurements remain unverified.

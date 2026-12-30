@@ -120,6 +120,7 @@ class PrepareTests(unittest.TestCase):
                 jar.writestr('version.txt', data)
         self.cfg['mods'] = [{**self.pin(old), 'sides': list(sides)}]
         self.cfg['authorization']['serverLaunch'] = True
+        self.cfg['serverViewDistance'] = 9
         return Path(self.invoke()['root']), candidate, sha256(old), sha256(candidate)
 
     def test_refresh_cli_updates_both_sides_and_preserves_history(self):
@@ -145,6 +146,8 @@ class PrepareTests(unittest.TestCase):
             result = Session(root, plan).run()
         self.assertEqual('passed', result['status'], result)
         self.assertEqual(current, read_json(Path(result['evidence']) / 'runtime.json')['immutable']['server/mods/example.jar'])
+        self.assertEqual({'client': 6, 'server': 9}, read_json(root / 'runtime.json')['viewDistance'])
+        self.assertIn('\nview-distance=9\n', (root / 'server/server.properties').read_text())
 
     def test_refresh_checks_previous_inventory_and_active_owner(self):
         root, candidate, previous, current = self.prepare_builds()
@@ -391,6 +394,23 @@ class PrepareTests(unittest.TestCase):
                 write_json(self.profile, self.cfg)
                 with self.assertRaisesRegex(RuntimeErrorDetail, 'allowedCommands'):
                     prepare(self.profile, self.workspace, 'wrong-commands')
+
+    def test_view_distances_are_the_profiles_or_the_defaults(self):
+        root = Path(self.invoke()['root'])
+        self.assertIn('\nrenderDistance:6\n', (root / 'client/options.txt').read_text())
+        self.assertEqual({'client': 6, 'server': 4}, read_json(root / 'runtime.json')['viewDistance'])
+        self.cfg.update(clientViewDistance=16, serverViewDistance=12)
+        write_json(self.profile, self.cfg)
+        root = Path(prepare(self.profile, self.workspace, 'far')['root'])
+        self.assertIn('\nrenderDistance:16\n', (root / 'client/options.txt').read_text())
+        self.assertEqual({'client': 16, 'server': 12}, read_json(root / 'runtime.json')['viewDistance'])
+        for name, wrong in (('clientViewDistance', 1), ('clientViewDistance', 33), ('clientViewDistance', '8'), ('clientViewDistance', True),
+                            ('serverViewDistance', 2), ('serverViewDistance', 33), ('serverViewDistance', 8.0), ('serverViewDistance', None)):
+            with self.subTest(name=name, wrong=wrong):
+                write_json(self.profile, {**self.cfg, name: wrong})
+                with self.assertRaisesRegex(RuntimeErrorDetail, name):
+                    prepare(self.profile, self.workspace, 'wrong-view')
+                self.assertFalse((self.workspace / 'runtime/wrong-view').exists())
 
     def test_hide_chat_history_must_be_a_boolean(self):
         self.cfg['hideChatHistory'] = 'yes'

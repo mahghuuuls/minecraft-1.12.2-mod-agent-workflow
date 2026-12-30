@@ -10,7 +10,7 @@ import urllib.parse
 import uuid
 import zipfile
 
-from common import (bounded, inside, plain_path, read_json, relative, require,
+from common import (DEFAULT_VIEW_DISTANCE, bounded, inside, plain_path, read_json, relative, require,
                     separate, sha256, verify_file, world_settings, write_json)
 
 MC = '1.12.2'
@@ -191,6 +191,11 @@ def prepare(profile_path, workspace, name):
             and all(isinstance(c, str) and re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.:-]{0,63}', c) for c in allowed_commands)
             and len({c.lower() for c in allowed_commands}) == len(allowed_commands),
             'allowedCommands must be a list of up to 32 different command names, without the slash')
+    # The land a picture can show ends at the smaller of the two. The limits are the game's own.
+    view = {'client': cfg.get('clientViewDistance', DEFAULT_VIEW_DISTANCE['client']),
+            'server': cfg.get('serverViewDistance', DEFAULT_VIEW_DISTANCE['server'])}
+    for side, low in (('client', 2), ('server', 3)):
+        require(type(view[side]) is int and low <= view[side] <= 32, f'{side}ViewDistance must be a whole number of chunks, {low}..32')
     extra_jvm = jvm_properties(cfg.get('jvmArgs', []))
     # The server applies these only when it creates the world; an existing level.dat keeps its own seed and type.
     world = world_settings(cfg.get('world'))
@@ -392,7 +397,7 @@ def prepare(profile_path, workspace, name):
         game = root / side
         (game / 'config/devtool').mkdir(parents=True, exist_ok=True)
         (game / 'config/devtool/devtool.cfg').write_text('client {\n B:allowActions=true\n B:requestChannel=true\n B:applyOnJoin=false\n B:dismissTutorial=true\n' + (' B:hideChatHistory=true\n' if hide_chat else '') + (' B:leaveMouseAlone=true\n' if free_mouse else '') + '}\ninbox {\n B:enabled=true\n B:openOnLocalJoin=true\n B:localJoinOperator=false\n' + (' S:allowedCommands <\n' + ''.join(f'  {c}\n' for c in allowed_commands) + ' >\n' if allowed_commands else '') + '}\njoin {\n B:enabled=false\n}\n', encoding='utf-8')
-    (root / 'client/options.txt').write_text('pauseOnLostFocus:false\nfullscreen:false\nrenderDistance:6\nmaxFps:60\nsoundCategory_master:0.0\nmipmapLevels:0\n', encoding='utf-8')
+    (root / 'client/options.txt').write_text('pauseOnLostFocus:false\nfullscreen:false\nrenderDistance:' + str(view['client']) + '\nmaxFps:60\nsoundCategory_master:0.0\nmipmapLevels:0\n', encoding='utf-8')
     (root / 'server/eula.txt').write_text('# Recorded owner acceptance: see runtime.json authorization.\neula=true\n', encoding='utf-8')
     player_uuid = str(uuid.UUID(bytes=hashlib.md5(('OfflinePlayer:' + player).encode()).digest(), version=3))
     common = ['-Xms256M', f'-Xmx{heap}M', '-Dfile.encoding=UTF-8', *extra_jvm]
@@ -406,7 +411,7 @@ def prepare(profile_path, workspace, name):
     immutable = {e['path']: e['sha256'] for e in entries.values() if not e['path'].startswith(('client/config/', 'server/config/', 'client/scripts/', 'server/scripts/'))}
     for path in [*root.glob('*.args'), *(root / 'natives').glob('*.dll')]:
         immutable[path.relative_to(root).as_posix()] = sha256(path)
-    manifest = {'schema': 1, 'root': str(root), 'minecraft': MC, 'loader': loader, 'cleanroom': cfg.get('cleanroom'), 'forge': cfg.get('forge'), 'javaMajor': major, 'argFile': arg_file, 'java': cfg['java'], 'player': player, 'playerUuid': player_uuid, 'world': world, 'authorization': auth, 'protectedRoots': list(map(str, protected)), 'inputs': list(entries.values()), 'immutable': immutable, 'allowedGenerated': generated}
+    manifest = {'schema': 1, 'root': str(root), 'minecraft': MC, 'loader': loader, 'cleanroom': cfg.get('cleanroom'), 'forge': cfg.get('forge'), 'javaMajor': major, 'argFile': arg_file, 'java': cfg['java'], 'player': player, 'playerUuid': player_uuid, 'world': world, 'viewDistance': view, 'authorization': auth, 'protectedRoots': list(map(str, protected)), 'inputs': list(entries.values()), 'immutable': immutable, 'allowedGenerated': generated}
     write_json(root / 'profile.json', cfg)
     write_json(root / 'runtime.json', manifest)
     (root / 'preparing.json').unlink()

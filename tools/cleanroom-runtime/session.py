@@ -14,7 +14,7 @@ import time
 import uuid
 import zlib
 
-from common import (FLAT_GENERATOR, bounded, check_tree, patient, plain_path, read_json, relative, require,
+from common import (DEFAULT_VIEW_DISTANCE, FLAT_GENERATOR, bounded, check_tree, patient, plain_path, read_json, relative, require,
                     separate, sha256, verify_file, world_settings, write_json)
 from fixtures import LaunchFixture, validate_start_fixture
 from windows_job import Job
@@ -434,6 +434,7 @@ class Session:
         self.manifest = read_manifest(self.root)
         # Runtimes prepared before the world option have no entry and keep the flat world.
         self.world = world_settings(self.manifest.get('world'))
+        self.view_distance = self.manifest.get('viewDistance', DEFAULT_VIEW_DISTANCE)['server']
         require(self.manifest['authorization'].get('toolkitActions') is True and self.manifest['authorization'].get('eulaAccepted') is True, 'Recorded runtime authorization missing')
         if any(s['action'] == 'start' and s['side'] == 'client' for s in plan['steps']):
             require(self.manifest['authorization'].get('clientLaunch') is True, 'Graphical client launch has not been authorized')
@@ -471,7 +472,7 @@ class Session:
         world = f'level-type={kind}\ngenerator-settings=' + (FLAT_GENERATOR if kind == 'FLAT' else '') + '\n'
         if seed is not None:
             world += f'level-seed={seed}\n'
-        text = f'server-ip=127.0.0.1\nserver-port={self.port}\nonline-mode=false\nlevel-name=runtime-test\n{world}spawn-protection=0\nmax-players=2\nview-distance=4\ngamemode=1\nmax-tick-time=60000\nenable-rcon=false\nenable-query=false\n'
+        text = f'server-ip=127.0.0.1\nserver-port={self.port}\nonline-mode=false\nlevel-name=runtime-test\n{world}spawn-protection=0\nmax-players=2\nview-distance={self.view_distance}\ngamemode=1\nmax-tick-time=60000\nenable-rcon=false\nenable-query=false\n'
         (self.root / 'server/server.properties').write_text(text, encoding='utf-8')
         write_json(self.root / 'server/ops.json', [{'uuid': self.player_uuid, 'name': self.player, 'level': 4, 'bypassesPlayerLimit': False}])
         require('eula=true' in (self.root / 'server/eula.txt').read_text(), 'Runtime EULA file no longer records acceptance')
@@ -483,7 +484,7 @@ class Session:
             self.new_mod_world = level
         elif self.world.get('modded'):
             existing['existingWorldType'] = generator_name(level)
-        self.record('server-configured', port=self.port, bind='127.0.0.1', world=self.world, **existing)
+        self.record('server-configured', port=self.port, bind='127.0.0.1', world=self.world, viewDistance=self.view_distance, **existing)
         # Without this, a second session would accept the DEFAULT world that a failed first one left.
         if 'existingWorldType' in existing:
             self.check_world_type(existing['existingWorldType'], 'existing')
