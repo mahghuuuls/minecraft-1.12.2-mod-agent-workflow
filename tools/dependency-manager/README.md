@@ -200,7 +200,7 @@ Standard Forge 14.23.5.2864 uses Java 8. The adapter checks the client version a
 
 ## Optional dependency graph
 
-Fugue declares a lower bound such as `[0.7.3-alpha,)` for the Cleanroom provider. The solver accepts this form only for Cleanroom, comparing numeric patch levels in the 0.7 alpha series. A bound may also carry a numeric build, as in `[1.3-32,)`: like Forge, the solver ranks `1.3-32` after `1.3` and before `1.3.1`. Other qualifier ranges remain unsupported.
+Fugue declares a lower bound such as `[0.7.3-alpha,)` for the Cleanroom provider. The solver accepts this form only for Cleanroom, comparing numeric patch levels in the 0.7 alpha series. A bound may also carry a numeric build, as in `[1.3-32,)` or `[1.12.2-1.7.4,)`. Like Forge, the solver compares the numeric components before the hyphen first, then the build components, ignoring trailing zeros in each group. Each group allows up to eight components of one to nine digits. This ranks `1.3-32` after `1.3` and before `1.3.1`, and `1.12.2-1.10.0` after `1.12.2-1.7.4`. Other qualifier ranges remain unsupported.
 
 Use `graph.client` and/or `graph.server` for reviewed candidate sets. Each contains roots (required edges), candidates, optional loader-provided ID to version map `provided`, exact mod ID to SHA-256 map `pins` and search `limit` (default 1024 states, maximum 4096). Each edge has a mod ID in `mod` and can specify `range`, `optional` and relative order (before, after or none). Use exact [version] or a single numeric interval like [1.2,2). Unknown versions are null. The planner compares up to eight numeric components and blocks ambiguous or unsupported choices. Packs require exact pins. Optional dependencies constrain already selected providers only.
 

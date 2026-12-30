@@ -61,6 +61,29 @@ class Solver(unittest.TestCase):
         self.check(graph(candidate('a',need),candidate('lib',version='1.3-32')))
         self.check(graph(candidate('a',need),candidate('lib',version='1.3-31')),4)
 
+    def test_dotted_build_bounds(self):
+        from solver import accepts,edge
+        minimum = '[1.12.2-1.7.4,)'
+        need = dict(mod='lib', range=minimum, optional=True, order='after')
+        self.assertEqual(minimum, edge(need)['range'])
+        for v in ('1.12.2-1.7.4', '1.12.2-1.7.4.0', '1.12.2.0-1.7.4',
+                  '1.12.2-1.10.0', '1.12.2-2', '1.12.2.1'):
+            self.assertTrue(accepts(v, minimum), v)
+        for v in ('1.12.2', '1.12.2-1.7.3', '1.12.2-1.7.4-beta', '1.12.2-1..8', None):
+            self.assertFalse(accepts(v, minimum), v)
+        self.assertFalse(accepts('1.12.2-1.7.4', '(1.12.2-1.7.4,)'))
+        self.assertFalse(accepts('1.12.2-1.7.4', '[1.12.2-1.7,1.12.2-1.7.4)'))
+        for bad in ('1..7', '.1', '1.', '1.7-alpha', '1.1234567890', '1.2.3.4.5.6.7.8.9'):
+            with self.assertRaisesRegex(ValueError, 'range for lib'):
+                edge(dict(need, range=f'[1.12.2-{bad},)'))
+        a = candidate('a', need)
+        self.check(graph(a))
+        self.check(graph(candidate('a', dict(need, optional=False))), 2)
+        for version, code in [('1.12.2-1.7.3', 4), ('1.12.2-1.7.4', 0), ('1.12.2-1.8', 0)]:
+            result = self.check(graph(a, candidate('lib', version=version), roots=('a','lib')), code)
+            if not code:
+                self.assertEqual(['lib','a'], result['decisions']['client']['order'])
+
     def test_nested_multiple_missing(self):
         result = self.check(graph(candidate('a','b'),candidate('b','c'),roots=('a','x')),2)
         self.assertEqual([['client','a','a','b','b','c'],['client','x']],

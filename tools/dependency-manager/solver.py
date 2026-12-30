@@ -7,8 +7,11 @@ from inspection import identities, normalize
 from model import array, digest, fields, finding, identifier, require, validate_input
 
 
+NUMBER = r'[0-9]{1,9}(?:\.[0-9]{1,9}){0,7}'
+
+
 def number(version):
-    if not isinstance(version, str) or not re.fullmatch(r'\d{1,9}(?:\.\d{1,9}){0,7}', version):
+    if not isinstance(version, str) or not re.fullmatch(NUMBER, version):
         return None
     parts = tuple(map(int, version.split('.')))
     return parts + (0,) * (8 - len(parts))
@@ -21,12 +24,14 @@ def release(version):
         return None
     plain, dash, build = version.partition('-')
     parts = number(plain)
-    if parts is None or (dash and not re.fullmatch(r'\d{1,9}', build)):
+    # Forge compares a numeric hyphen suffix as a nested list, ignoring trailing zeros.
+    suffix = number(build if dash else '0')
+    if parts is None or suffix is None:
         return None
-    return parts + (int(build or 0),)
+    return parts, suffix
 
 
-BOUND = r'(?:[0-9.]+(?:-\d{1,9})?)?'
+BOUND = rf'(?:{NUMBER}(?:-{NUMBER})?)?'
 CLEANROOM_MINIMUM = re.compile(r'\[(0\.7\.\d{1,9})-alpha,\)')
 
 
@@ -58,7 +63,7 @@ def edge(raw):
     spec = raw.get('range','')
     require(not spec or re.fullmatch(r'\[[A-Za-z0-9_+.-]{1,160}\]|[\[(]'+BOUND+','+BOUND+r'[\])]',spec)
             or (identifier(raw['mod']).lower()=='cleanroom' and CLEANROOM_MINIMUM.fullmatch(spec)),
-            "nonportable or unsupported version range")
+            f"nonportable or unsupported version range for {identifier(raw['mod'])}: {spec[:160]!r}")
     require(raw.get('order','none') in ('before','after','none'), "invalid ordering constraint")
     return dict(mod=identifier(raw['mod']).lower(), range=raw.get('range',''),
                 order=raw.get('order','none'), optional=raw.get('optional',False))
