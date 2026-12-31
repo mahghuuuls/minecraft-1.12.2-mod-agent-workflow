@@ -589,15 +589,29 @@ A Decision issue has no commit checkpoint. Do not invent one; the repository cha
 
 ## Handling Discoveries
 
+### Mid-cycle assessment
+
+During active mod work, assess an unexpected compatibility report, defect, usability issue or configuration gap before recommending deferral. This includes earlier-version behavior and reports from another project, even after implementation review. Start the assessment automatically, using the current issue, intake or ledger. It creates no new stage. Absence from the issue list, the source of the report and the timing of a review do not establish that a change belongs in another cycle.
+
+1. Establish the impact. What fails for whom, under which versions and settings? Compare the report with approved behavior, supported versions and the closest working case. Separate observations, code inspection and inference. For an idea, identify the unmet need without inventing a failure.
+2. Investigate enough to judge the change. Inspect the relevant code or contract and run the smallest useful authorized check. For a suspected defect, retain a reproduction or direct causal evidence when available. Respect existing restrictions on launches, private files, partner contact and edits.
+3. Compare the smallest reliable correction with waiting. Identify the affected code, configuration, dependencies, architecture, API and public claims. Name the regression checks, reviews, builds and partner tests to repeat, what evidence remains usable and the cost to players of waiting. Base the estimate on the behavior and verification work, not the apparent size of a patch.
+
+| Finding | Action |
+| --- | --- |
+| Existing functionality defect | When the approved contract requires the behavior and the implementation authorization covers the correction, fix it in this cycle and report it without asking again. Follow the normal issue, regression and review requirements. A new issue or changed plan still follows [Planning Problem](#planning-problem). |
+| Small compatibility extension or related improvement | Recommend inclusion when the change is local, the existing design fits and regression work is bounded. Show the exact addition, acceptance checks and cost of including it now. Obtain approval before expanding support or another commitment. Use a [bounded revision](../guidelines/process-control.md#bounded-backward-revision-bundle) when eligible. |
+| Substantial scope expansion | Recommend a separate cycle when the work introduces a distinct capability, architectural change or substantial independent validation. Explain the specific reason, the impact of waiting and the work needed to resume. Never use this route to skip a release blocker. |
+
+If evidence or permission is missing, record the uncertainty, next check and who can resolve it. Keep the report unconfirmed. Tell the owner before release review if the uncertainty could affect a support claim or release decision. Stop affected work when it challenges an approved decision. An unconfirmed report alone does not block unrelated work.
+
+For example, if an alternate accessory inventory appears to lose all accessory bonuses, compare its declared slots with the inventory it returns. Use the supported inventory as a control. Check equipping and removing items, slot-specific bonuses and unrelated bonuses. If the alternate provider falls outside the support promise, a localized adapter change can warrant a small amendment. A new inventory model may justify separate work. A warning alone establishes neither conclusion.
+
 ### Defects Found During The Work
 
-When work in a workflow finds a defect of the mod that the current issue does not cover (in a test, a review, a campaign, a page check, or old code that was read), ask the owner as soon as it is confirmed: fix it in this release, or later. A defect that older versions have too is asked about the same way. Do not put it on a later list alone, and do not mention it only in a status text.
+Apply the [mid-cycle assessment](#mid-cycle-assessment) first. A defect blocking an approved requirement stops affected work until corrected or the owning decision is revised. For confirmed defects beyond existing authorization and proposed extensions, ask the owner promptly to include or defer, grouping related findings. Give the recommendation and costs of both choices. Continue independent work. Resolve the required decision before entering Release Presentation or, if already there, before the next affected release approval, build or handoff.
 
-- Ask one short question for each defect, or one for a group found together. Say what a player or user notices, the recommendation, and the cost of each choice (issues, launches, new review).
-- Recommend this release when nothing is published yet and the fix is small: the same fix after the final build repeats the build, the discovery launch and the records.
-- Continue unrelated work while the question is open. Do not start Release Presentation, and do not make a final build, with an unanswered one.
-- A blocking defect is corrected as the current issue or campaign requires; it needs no choice, only a report.
-- **In this release:** follow [Planning Problem](#planning-problem) to add the issue. **Later:** record the owner's answer and date with the entry on the later list.
+Record the evidence, classification, reason and decision in the same record. For deferral, retain the owner's answer and date, affected versions, evidence and next check. For inclusion, update the affected artifacts and issue before implementation. Follow [Backward Transitions](../guidelines/process-control.md#backward-transitions) when approved decisions are challenged. Recheck affected results under [Coordinated releases](8-release-presentation.md#coordinated-releases) and [Pre-publication revisions](8-release-presentation.md#pre-publication-revisions) where applicable. Never silently replace a shared, approved or uploaded build.
 
 ### Requirement Problem
 
@@ -915,7 +929,7 @@ The Implementation stage is complete when:
 - Required client, server, multiplayer, compatibility, and performance verification is complete or has accepted waivers.
 - All implementation validation questions are resolved or recorded as accepted limitations.
 - No release-blocking defects remain.
-- Every other defect found during the work has the owner's answer: in this release or later ([Defects Found During The Work](#defects-found-during-the-work)).
+- Findings have the evidence, disposition and any required owner decision under [Handling Discoveries](#handling-discoveries).
 - The code matches the approved architecture.
 - Approved documents reflect any accepted changes made during implementation.
 - Current public files and canonical artifacts do not materially contradict the completed implementation; discovered mismatches have followed the backward-transition or owning release-copy route.

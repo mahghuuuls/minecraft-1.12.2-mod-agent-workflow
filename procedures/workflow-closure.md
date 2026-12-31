@@ -4,6 +4,8 @@ Initial Development and Change Cycle invoke this final checkpoint after their la
 
 ## Prepare the closure briefing
 
+Route new findings before closure through [Handling Discoveries](../stages/7-implementation.md#handling-discoveries). Recheck affected decisions before delivering the handoff.
+
 | Closing work | Outcome to prepare |
 | --- | --- |
 | Initial Development | Prepare the proposed baseline and release handoff for review. |

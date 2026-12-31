@@ -31,6 +31,7 @@ The final repository URL, directory name, and empty-repository creation may be d
 
 - Establish intended behavior rather than inferring it from nonexistent code.
 - Execute every reusable stage in order.
+- Route unexpected findings during development through [Mid-cycle assessment](../stages/7-implementation.md#mid-cycle-assessment).
 - Do not create the project repository contents before Project Initialization.
 - Use `workspace/documentation/` as `<artifact-root>`.
 - Treat the approved release artifact and handoff as the end of agent-managed release work.

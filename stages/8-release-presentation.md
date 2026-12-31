@@ -103,6 +103,7 @@ When Release Presentation returns to Implementation while release materials are 
 
 Act as a release documentation editor.
 
+- Apply [Handling Discoveries](7-implementation.md#handling-discoveries) to findings received during release review, including reports against a candidate. If a change is included, identify affected approvals and follow [Pre-publication revisions](#pre-publication-revisions) and [Coordinated releases](#coordinated-releases) as applicable.
 - Use concise, plain player-facing language.
 - Apply the approved public-copy preferences from Project Setup, including brevity, punctuation restrictions, disclosure wording, and placement of validation notes.
 - Read and use approved glossary terms when present.

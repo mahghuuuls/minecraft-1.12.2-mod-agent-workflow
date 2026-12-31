@@ -35,6 +35,7 @@ If the repository has no approved baseline, use Existing Mod Assessment first.
 
 Act as a change-impact coordinator before acting as an implementer.
 
+- For unexpected findings during an active cycle, follow [Mid-cycle assessment](../stages/7-implementation.md#mid-cycle-assessment), including findings reported by companion projects.
 - Reread the authoritative [local owner defaults](../guidelines/process-control.md#local-owner-defaults) before planning this cycle.
 - Verify the baseline version and release source revision before planning the change. When a later approved copy-only commit is present, check its documented scope against the diff and retain the release revision for artifact identity.
 - Treat a reported defect as a claim to confirm, not as an established fact, before proposing any route.
@@ -90,7 +91,7 @@ When another release occurred while the cycle was parked, compare its baseline w
 
 ## Reported Defect Confirmation
 
-For a new report against an approved baseline, investigate before opening a Change Cycle. Record the report under a **Defect intake** heading in `workspace/documentation/project-status.md` with a stable report reference (an issue URL or a local date and short name), affected version, evidence and outcome. Keep the active workflow, branch and release baseline intact during triage. If a cycle is already active, use its intake or issue for a report in scope. An unrelated report can wait at intake until the active cycle closes.
+For a new report against an approved baseline, investigate before opening a Change Cycle. Record the report under a **Defect intake** heading in `workspace/documentation/project-status.md` with a stable report reference (an issue URL or a local date and short name), affected version, evidence and outcome. Keep the active workflow, branch and release baseline intact during triage. If a cycle is already active, use [Handling Discoveries](../stages/7-implementation.md#handling-discoveries) to decide whether the report belongs in it. Reuse the evidence there. A separate report can remain at intake without opening a parallel cycle.
 
 This applies to any report of incorrect behavior, whoever reported it. It does not apply to a feature request, enhancement, or refactor, where there is nothing to reproduce.
 

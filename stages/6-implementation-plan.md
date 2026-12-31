@@ -545,6 +545,8 @@ After the plan and manual-validation decisions are complete, prepare and record 
 
 ## Process
 
+When a [mid-cycle assessment](7-implementation.md#mid-cycle-assessment) adds work, amend the affected issues, dependencies, acceptance checks and campaign coverage. Identify any completed checks that must be repeated and explain which results can carry forward.
+
 1. Read all required input documents.
 2. Extract requirements, architectural components, and implementation risks.
 3. Identify the smallest useful end-to-end behavior.

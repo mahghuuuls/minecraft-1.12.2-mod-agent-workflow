@@ -93,6 +93,10 @@ Ask the agent to show the results for someone outside the team too. A test with 
 
 If all you want is a clearer sentence on the mod page, say so. A [wording-only correction](../workflows/change-cycle.md#public-copy-corrections) can skip a new build when it describes approved behavior and changes nothing inside the JAR. Promising support for a new mod or runtime needs its own review.
 
+## What if a related problem turns up during the update?
+
+The agent checks the impact on players, what the mod already promises and what testing a fix would require. A correction covered by your approval can proceed in the current update. If a small change would support another mod, you can decide whether to add it after seeing the work and retesting involved. If the agent recommends waiting, it should explain why and preserve the evidence. See [Mid-cycle assessment](../stages/7-implementation.md#mid-cycle-assessment).
+
 ## Leave a useful record for next time
 
 At the end of the update, review what changed, what was tested and any remaining limitations. The agent records a summary and updates the approved project records. You decide when to publish.
