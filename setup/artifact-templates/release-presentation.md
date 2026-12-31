@@ -69,7 +69,7 @@
 
 ## Platform Listing Packet
 
-- Summary field:
+- Summary field (exact text and source, with reason for any proposed change under [Existing listing summary](../../stages/8-release-presentation.md#existing-listing-summary)):
 - Main category:
 - Additional categories (with one reason each):
 - Source URL:

@@ -104,6 +104,16 @@ try {
     }
     Assert-CleanupWarning 'unfinished placeholder' ($closedInitial.Replace('## Stage Routing', "- Validation cleanup: TBD`n`n## Stage Routing")) $true
 
+    Write-Utf8 (Join-Path $documentationRoot 'project-state.md') ($state.Replace('Initial Development', 'None. Latest cycle approved.'))
+    Write-Utf8 (Join-Path $documentationRoot 'project-status.md') $closedInitial
+    $closedSnapshot = Invoke-Validator
+    Assert-ExitCode 'closed workflow with no active work' 0 $closedSnapshot
+    if ($closedSnapshot.Output -like '*Resume snapshot may be stale*') { throw 'Closed workflow flagged as active' }
+    Write-Utf8 (Join-Path $documentationRoot 'project-status.md') $status
+    $activeSnapshot = Invoke-Validator
+    if ($activeSnapshot.Output -notlike '*Resume snapshot may be stale*') { throw 'Missed active workflow mismatch' }
+    Write-Utf8 (Join-Path $documentationRoot 'project-state.md') $state
+
     # Stage-status cells: an exact status may lead a date and a note; Not Applicable needs none;
     # only the active stage table fails on another word, earlier record tables warn.
     $statusWithCycle = @'
@@ -404,9 +414,9 @@ try {
 
 - [Evidence pack manifest](<link-base>/<pack-base>-abc1234/manifest.json), verified.
 '@
-    foreach ($packBase in @('validation/campaigns/campaign-x', 'validation/implementation/IMP-002/final', 'validation/implementation/CYCLE-003-IMP-002/final')) {
+    foreach ($packBase in @('validation/campaigns/campaign-x', 'validation/implementation/IMP-002/final', 'validation/implementation/CYCLE-003-IMP-002/final', 'validation/CYCLE-004-example/IMP-002/final')) {
         $linkBase = 'workspace'
-        if ($packBase.StartsWith('validation/implementation/')) { $linkBase = '../..' }
+        if (-not $packBase.StartsWith('validation/campaigns/')) { $linkBase = '../..' }
         Write-Utf8 (Join-Path $issuesRoot 'IMP-002-second-fixture.md') ($packIssue.Replace('<link-base>', $linkBase).Replace('<pack-base>', $packBase))
         Assert-ExitCode "missing evidence pack at $packBase" 1 (Invoke-Validator)
 
@@ -433,11 +443,45 @@ try {
         Remove-Item -LiteralPath (Join-Path $workRoot 'save-after-a') -Recurse -Force
         Remove-Item -LiteralPath (Join-Path $workRoot 'imp-002.patch') -Force
 
+        Write-Utf8 (Join-Path $packRoot 'manifest.sha256') "bad-$manifestHash  manifest.json"
+        Assert-ExitCode "malformed hash at $packBase" 1 (Invoke-Validator)
+        Write-Utf8 (Join-Path $packRoot 'manifest.sha256') "$manifestHash  manifest.json"
         Write-Utf8 $manifestPath '{ "checkpoint": "final", "changed": true }'
         Assert-ExitCode "changed manifest at $packBase" 1 (Invoke-Validator)
         Remove-Item -LiteralPath $manifestPath
         Assert-ExitCode "missing manifest at $packBase" 1 (Invoke-Validator)
     }
+
+    # A real cycle issue links four levels up to workspace. Test the unsuffixed reviewed folder.
+    Write-Utf8 $manifestPath '{ "checkpoint": "final" }'
+    $cycleIssues = Join-Path $documentationRoot 'cycles/CYCLE-004-example/issues'
+    New-Item -ItemType Directory -Path $cycleIssues -Force | Out-Null
+    $cycleIssue = Join-Path $cycleIssues 'IMP-044-example.md'
+    $cyclePack = 'validation/CYCLE-004-example/IMP-044/reviewed'
+    $cycleFolder = Join-Path $testRoot $cyclePack
+    New-Item -ItemType Directory -Path $cycleFolder -Force | Out-Null
+    $cycleManifest = Join-Path $cycleFolder 'manifest.json'
+    Write-Utf8 $cycleManifest '{}'
+    $cycleHash = (Get-FileHash -LiteralPath $cycleManifest -Algorithm SHA256).Hash
+    Write-Utf8 (Join-Path $cycleFolder 'manifest.sha256') "$cycleHash  manifest.json"
+    $cycleText = $packIssue.Replace('IMP-002', 'IMP-044').Replace('<link-base>', '../../../..').Replace('<pack-base>-abc1234', $cyclePack)
+    Write-Utf8 $cycleIssue $cycleText
+    $cycleResult = Invoke-Validator
+    Assert-ExitCode 'cycle reviewed relative manifest' 0 $cycleResult
+    if ($cycleResult.Output -like '*IMP-044*names no pack folder*') { throw 'Skipped reviewed cycle pack' }
+    Write-Utf8 $cycleIssue ($cycleText.Replace('../../../../validation', '../../../validation'))
+    Assert-ExitCode 'cycle link outside workspace validation' 1 (Invoke-Validator)
+    Write-Utf8 $cycleIssue ($cycleText.Replace('../../../../validation', 'D:/other/workspace/validation'))
+    $foreign = Invoke-Validator
+    Assert-ExitCode 'other workspace cycle manifest' 0 $foreign
+    if ($foreign.Output -notlike '*IMP-044*names no pack folder*') { throw 'Accepted another workspace as local evidence' }
+    foreach ($other in @('validation/CYCLE-004-example/IMP-043/reviewed', 'validation/CYCLE-005-example/IMP-044/reviewed')) {
+        Write-Utf8 $cycleIssue ($cycleText.Replace($cyclePack, $other))
+        $unrelated = Invoke-Validator
+        Assert-ExitCode "unrelated evidence $other" 0 $unrelated
+        if ($unrelated.Output -notlike '*IMP-044*names no pack folder*') { throw "Accepted unrelated pack $other" }
+    }
+    Remove-Item -LiteralPath $cycleIssue
 
     Write-Utf8 (Join-Path $issuesRoot 'IMP-002-second-fixture.md') @'
 # IMP-002: Second Fixture

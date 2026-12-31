@@ -68,7 +68,7 @@ workspace/documentation/project-baseline.md
 
 Start from `setup/artifact-templates/project-baseline.md`. The template is the authoritative baseline structure; omit existing-project assessment fields that do not apply.
 
-Do not claim or independently verify publication unless the project owner provides evidence or requests verification.
+Do not claim or independently verify publication unless the project owner provides evidence or requests verification. On that trigger follow [Public file verification](../stages/8-release-presentation.md#public-file-verification) for the upload check and any agreed companion notification.
 
 ## Completion Criteria
 

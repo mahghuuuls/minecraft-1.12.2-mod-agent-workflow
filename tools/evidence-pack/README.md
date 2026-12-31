@@ -24,6 +24,8 @@ The launcher applies `ExecutionPolicy Bypass` only to that child process; it doe
 
 The `IMP-014/final-abc123` layout above is for a per-issue pack. A campaign pack goes directly into `workspace/validation/campaigns/<campaign>/`, the folder named in the campaign's issues and resolved by `scripts/validate-workspace.ps1`; see Evidence Packs in `stages/7-implementation.md`.
 
+For a change cycle, the validator also accepts `workspace/validation/implementation/CYCLE-003-IMP-014/final/` and `workspace/validation/CYCLE-003-example/IMP-014/reviewed/`. Use the issue's own ID and the matching cycle folder. Link the sealed manifest from the issue with a workspace path or a relative Markdown link. Leave existing packs in place.
+
 ## Specification
 
 ```json

@@ -272,6 +272,12 @@ When a visual explains a feature more clearly than prose alone, place an authent
 
 Decide which passages need illustrations before assigning the remaining images to the gallery. An image already chosen for the gallery can move inline when it answers a question there. Compare the gallery selection with the inline illustrations, including crops of the same scene, and omit duplicates. A different view of the same feature belongs in the gallery when it demonstrates something the inline illustration does not.
 
+### Existing listing summary
+
+For an existing listing, carry forward the published summary verbatim. Check the live field against the last publication record and any later owner correction. A previous draft or preview alone cannot establish what was published. When the field is unavailable, use the last confirmed wording and flag the gap. If no confirmed wording exists, resolve it at materials review.
+
+Unless the owner requests a rewrite, propose a replacement only when the existing summary is inaccurate, misleading or materially incomplete. Show the current and proposed text together and explain the specific misunderstanding the change would prevent. A new version, optional integration or style preference alone does not warrant a rewrite. Apply the length and voice guidance to new wording. Preserve the owner's final choice in the listing packet and record any later publication correction for the next cycle.
+
 ### Independent Mod Page Review
 
 Review new or materially revised agent-managed player-facing copy, including the player-facing portion of an approved combined document. A revision is material when it changes what readers can reasonably conclude or do, such as understanding the mod's purpose, defaults, setup, compatibility, integration, or route to essential documentation. Carry forward unchanged approved pages, including pages approved before this review was introduced, after confirming and recording why their claims are still accurate and useful in the current reader-visible context. For nonmaterial edits to approved copy, apply the normal copy checks and record why the edits are nonmaterial. For owner-managed or deferred copy, provide only the review help the owner explicitly assigns.
@@ -502,7 +508,7 @@ When the icon decision carries forward, keep two planned owner prompts after sta
 6. Draft or update repository-facing README content when agent-managed.
 7. Review agent-managed player/download-facing mod-page copy under [Mod Page Copy Guidance](#mod-page-copy-guidance). Draft, update, or carry it forward as appropriate, including the default AI usage disclaimer unless the owner opts out.
 8. Draft or update repository `CHANGELOG.md` when agent-managed, then draft the separate distribution-platform release changelog for its narrower player audience. For a first public release, default the platform text to `Initial release`.
-9. Prepare a CurseForge-style summary or description only as reusable public copy, not as platform-field research.
+9. Apply [Existing listing summary](#existing-listing-summary) before drafting a summary. Prepare reusable public copy for new listings.
 10. Add high-level configuration and player-facing multiplayer/client/server notes when applicable.
 11. Check the route from the mod page to setup instructions and apply [Introductory setup examples](#introductory-setup-examples) where relevant.
 12. Record the applicable [screenshot path](#screenshot-paths) and [review existing screenshots](#review-existing-screenshots) before proposing changes.
@@ -553,7 +559,7 @@ When a release artifact is built, inspected, identified, or handed off, also pro
 
 ### Coordinated releases
 
-When publication depends on a companion release, fill in the [coordinated release section](../setup/artifact-templates/release-handoff.md#coordinated-release) before final review. Compare each tested file's SHA-256 with its approved candidate and inspect the partner's evidence manifest, setup, cases, results and limitations. Reuse matching results only for the criteria they demonstrate. Verify uncovered or affected cases when files, settings or relevant runtime conditions differ. Keep this project's own packaging and discovery checks.
+For coordinated builds, carry the [project handoff](../procedures/cross-project-agent-consultation.md#project-handoff) into the [coordinated release section](../setup/artifact-templates/release-handoff.md#coordinated-release) before final review. Compare each tested file's SHA-256 with its approved candidate. Inspect authorized evidence for the partner's manifest, setup, cases, results and limitations. Distinguish a partner's report from evidence checked locally. Reuse matching results only for the criteria they demonstrate. Verify uncovered or affected cases when files, settings or relevant runtime conditions differ. Keep this project's own packaging and discovery checks.
 
 A project can complete its local review while a partner is still testing. Record who owns outstanding validation, approval and timing decisions. Before issuing a joint publication packet, confirm the agreed conditions for the exact pair and record each project's decision separately. If a condition remains open, identify its owner and the next check. An independent release needs no partner sign-off.
 
@@ -588,8 +594,16 @@ A platform app installs what the listing names, so a required mod that the listi
 
 - **Before the packet:** compare the required projects on the newest public file with the required dependencies in the metadata of the release JAR. Leave out the loader and Minecraft, which the listing states in their own fields.
 - **In the packet:** name every required project and its relation type, including those that stay the same. Mark each one that the public page lacks. Never write only that the relations are unchanged.
-- **After the owner reports the publication:** open the page of the new file, not only the project page, and compare its file name, size, changelog and required projects with the packet. Report a difference with the exact steps to correct it. A relation can be added by editing the file, without a new upload.
-- A public page can be a saved older copy for some minutes, also after a normal reload. Before reporting something as missing, open an address the site has not saved, such as the file list with another page size. If it is still missing, say when you looked and check again later.
+- **After upload:** follow [Public file verification](#public-file-verification). A relation can be added by editing the file, without a new upload.
+
+### Public file verification
+
+When the owner reports an upload or requests verification, check the official project file list and the individual file page. Use an owner-supplied file ID or link immediately, even if the list or a metadata feed still shows an older version. Confirm the file belongs to the intended project. A verified direct public file can precede a listing refresh.
+
+1. If results look stale, check a fresh listing view such as another page size. Retry automatically during the current follow-up, once after about 30 seconds and again after about two minutes if still needed. Honor platform backoff. Use the intervals for independent cleanup or other authorized work. Stop early on confirmation. If still inconclusive, record the time, links, observed status and next check. Report visibility as unconfirmed and ask for a file ID if useful. Do not infer rejection, request another upload or promise background monitoring.
+2. Check public access without author privileges. Compare the exact filename, version, game, loader, release type, size, changelog and required relations with the packet. Use the official download for that file to compare byte count and SHA-256 against the approved handoff without running or replacing anything. A rounded display size or a matching name cannot prove identity. When no trusted digest exists or access is unavailable, report the listing and the unverified bytes separately.
+3. Record the owner report, public URL and file ID, time, download result, hash comparison and any differences in the [handoff](../setup/artifact-templates/release-handoff.md#public-file-verification). Update the baseline and cycle summary when applicable. A hash mismatch blocks claims that the tested binary is public. Explain how to correct each difference and recheck the affected fields. For an uploaded binary that needs changing, use ordinary change impact analysis under [Pre-publication revisions](#pre-publication-revisions). Preserve [release cleanup](../procedures/cleanup-validation-workspace.md#release-cleanup) timing even during platform review.
+4. Once the public file matches, follow the [project handoff](../procedures/cross-project-agent-consultation.md#project-handoff) for any agreed notification. A public download establishes availability only. Each project retains its own release decision.
 
 ### Publication Packet
 

@@ -270,9 +270,13 @@ foreach ($record in ($issueRecords | Where-Object { $_.Status -eq 'Done' })) {
     $packSection = [regex]::Match($issueText, '(?ms)^## Evidence Pack\s*$(?<body>.*?)(?=^## |\z)')
     if (-not $packSection.Success) { continue }
     if ($packSection.Groups['body'].Value -notmatch 'Applies:\s*\*{0,2}Yes') { continue }
-    # Match both sealed-pack layouts, stopping before a manifest filename and rejecting placeholder names.
-    $packLayout = "(?:campaigns[/\\]|implementation[/\\](?:CYCLE-\d{3}-)?$issueIdPattern[/\\])"
-    $packPattern = "(?<base>workspace[/\\]|(?<=\()(?:\.\.[/\\])+)(?<path>validation[/\\]$packLayout[A-Za-z0-9_-][A-Za-z0-9._-]*)(?![A-Za-z0-9._-]|<)"
+    # Shared campaigns have no issue ID. A reference to another issue's pack is supporting evidence only.
+    $ownId = [regex]::Escape($record.Id)
+    $cycle = 'CYCLE-\d{3}-[A-Za-z0-9][A-Za-z0-9_-]*'
+    $scopeName = Split-Path -Leaf $record.Scope
+    if ($scopeName -cmatch "^$cycle$") { $cycle = [regex]::Escape($scopeName) }
+    $packLayout = "(?:campaigns[/\\]|implementation[/\\](?:CYCLE-\d{3}-)?$ownId[/\\]|$cycle[/\\]$ownId[/\\])"
+    $packPattern = "(?<base>(?<![A-Za-z0-9_.:/\\-])workspace[/\\]|(?<=\()(?:\.\.[/\\])+)(?<path>validation[/\\]$packLayout[A-Za-z0-9_-][A-Za-z0-9._-]*)(?![A-Za-z0-9._-]|<)"
     $packPaths = @(foreach ($pack in [regex]::Matches($issueText, $packPattern)) {
         $packPath = 'workspace/' + $pack.Groups['path'].Value.Replace('\', '/')
         if ($pack.Groups['base'].Value.StartsWith('..')) {
@@ -298,7 +302,7 @@ foreach ($record in ($issueRecords | Where-Object { $_.Status -eq 'Done' })) {
         })
     }
     if ($packPaths.Count -eq 0) {
-        Add-ValidationWarning "Done issue $($record.Id) says its evidence pack applies but names no pack folder under workspace/validation/campaigns or workspace/validation/implementation: $($record.Path)"
+        Add-ValidationWarning "Done issue $($record.Id) says its evidence pack applies but names no pack folder under workspace/validation in a campaign, implementation or matching cycle layout: $($record.Path)"
         continue
     }
     foreach ($packPath in $packPaths) {
@@ -314,9 +318,13 @@ foreach ($record in ($issueRecords | Where-Object { $_.Status -eq 'Done' })) {
         }
         $recordedHashFile = Join-Path $packDirectory 'manifest.sha256'
         if (Test-Path -LiteralPath $recordedHashFile -PathType Leaf) {
-            $recorded = ([regex]::Match((Get-Content -Raw -LiteralPath $recordedHashFile), '[A-Fa-f0-9]{64}')).Value
+            $recorded = [regex]::Match([string](Get-Content -Raw -LiteralPath $recordedHashFile), '^\s*(?<hash>[A-Fa-f0-9]{64})(?:[ \t]+\*?manifest\.json)?\s*$').Groups['hash'].Value
+            if (-not $recorded) {
+                Add-ValidationError "Evidence pack named by $($record.Id) has an invalid manifest.sha256: $packPath"
+                continue
+            }
             $actual = (Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash
-            if ($recorded -and $recorded.ToUpperInvariant() -ne $actual.ToUpperInvariant()) {
+            if ($recorded -ne $actual) {
                 Add-ValidationError "Evidence pack named by $($record.Id) has a manifest that no longer matches its recorded hash: $packPath"
             }
         }
@@ -473,6 +481,15 @@ if (Test-Path -LiteralPath $statePath -PathType Leaf) {
             $stateValue = Get-BulletValue $stateText $pair[0]
             $statusValue = Get-CurrentBulletValue $currentStatusText $pair[1]
             if ([string]::IsNullOrWhiteSpace($stateValue) -or [string]::IsNullOrWhiteSpace($statusValue)) { continue }
+            # An approved workflow can remain in the ledger after the snapshot reports no active work.
+            if ($pair[0] -eq 'Active workflow' -and $stateValue -match '^None(?:[.,\s]|$)') {
+                $workflowHeader = [regex]::Match($currentStatusText, '(?ms)^##[ \t]+(?:Active )?Workflow[ \t]*\r?$(.*?)(?=^#|\z)').Value
+                if ($workflowHeader -and $currentStatusText -notmatch '(?m)^##\s+Active Cycle\b') {
+                    $workflowStatus = Get-BulletValue $workflowHeader 'Workflow status'
+                    if (-not $workflowStatus) { $workflowStatus = Get-BulletValue $workflowHeader 'Status' }
+                    if ($workflowStatus -match '^Approved\b') { continue }
+                }
+            }
             if ($pair[0] -in @('Active repository', 'Artifact root')) {
                 try {
                     $stateComparable = Resolve-ProcessPath $stateValue

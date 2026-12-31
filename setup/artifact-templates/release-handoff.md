@@ -44,15 +44,26 @@
 
 ## Coordinated Release
 
-Omit for independent releases. Follow [Coordinated releases](../../stages/8-release-presentation.md#coordinated-releases).
+Omit for independent releases. Follow [Project handoff](../../procedures/cross-project-agent-consultation.md#project-handoff) and [Coordinated releases](../../stages/8-release-presentation.md#coordinated-releases). Keep one row per build, including superseded candidates.
 
-| Project | Version, source revision and file | Tested and release SHA-256 | Local approval and owner |
-| --- | --- | --- | --- |
-| | | | |
+| Project and role | Candidate or final, version, revision, filename | Original SHA-256 and receipt | Tested counterpart and result | Local decision and owner |
+| --- | --- | --- | --- | --- |
+| | | | | |
 
-- Shared evidence link, manifest digest, reviewer and date:
+- Local grant record per private transfer (sender to recipient, exact build, purpose, operations, authorization reference and limits):
+- Shared evidence link, manifest digest, reviewer, date and basis (inspected or partner-reported):
 - Runtime and configuration, criteria covered, observed results, limits and remaining checks:
 - Joint readiness, pending decision or release order, responsible project and next check:
+- Notification permission, recipient, channel, delivery status and date:
+
+## Public File Verification
+
+Complete after upload under [Public file verification](../../stages/8-release-presentation.md#public-file-verification).
+
+- Owner report and date, official listing, project ID, direct file URL and ID:
+- Check time, public visibility, retry results and outstanding checks:
+- Public filename, byte count, SHA-256 and comparison with the approved and tested files:
+- Release fields, changelog, relations, owner changes to listing copy and any correction:
 
 ## Revalidation History
 
