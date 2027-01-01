@@ -38,7 +38,7 @@ RESERVE = 1 << 28
 # What Gradle and RetroFuturaGradle write. Anything else under build/ was put there by someone and stays.
 BUILD_OUTPUT = ('classes', 'generated', 'reports', 'resources', 'rfg', 'test-results', 'tmp')
 ARCHIVE_NAME = re.compile(r'(\d{4,})-.+\.zip')
-FAILURES = (RuntimeErrorDetail, OSError, ValueError, KeyError, zipfile.BadZipFile, zlib.error, subprocess.SubprocessError)
+FAILURES = (RuntimeErrorDetail, OSError, ValueError, KeyError, zipfile.BadZipFile, EOFError, RuntimeError, zlib.error, subprocess.SubprocessError)
 
 
 class NoSpace(RuntimeErrorDetail):
@@ -68,11 +68,11 @@ def scan(folder):
                 if is_link(info):
                     problems.append(f'link or junction: {shown}')
                     continue
-                if entry.name == '.git':
+                if entry.name.casefold() == '.git':
                     problems.append(f'Git checkout: {shown}')
-                elif entry.name == 'manifest.sha256':
+                elif entry.name.casefold() == 'manifest.sha256':
                     problems.append(f'sealed evidence pack: {shown}')
-                elif entry.name in LOCKS:
+                elif entry.name.casefold() in LOCKS:
                     problems.append(f'lock: {shown}')
                 if stat.S_ISDIR(info.st_mode):
                     folders.append(shown)
@@ -144,7 +144,7 @@ def check_held(values, held, checked):
             for value in wanted:
                 try:
                     good = member_digest(archive, 'o/' + value) == value
-                except (OSError, zipfile.BadZipFile, zlib.error):
+                except (OSError, zipfile.BadZipFile, EOFError, RuntimeError, zlib.error):
                     good = False
                 if good:
                     checked.add(value)
@@ -270,6 +270,60 @@ def remove(folder, files, folders):
         patient(os.rmdir, path)
 
 
+def compression(item):
+    """Keep generated font variants recoverable, even when their hashes differ."""
+    name = item.replace('\\', '/').lower()
+    if name.endswith(STORED):
+        return zipfile.ZIP_STORED
+    if name.endswith('.bin') and 'mcttf_fonts' in name.split('/')[:-1] and zipfile.bz2 is not None:
+        return zipfile.ZIP_BZIP2
+    return zipfile.ZIP_DEFLATED
+
+
+def inventory(workspace):
+    """Report retained workspace files by purpose. Never select files for removal."""
+    groups = defaultdict(lambda: [0, 0])
+    pending = [(long(workspace), ())]
+    problems = []
+    skipped = 0
+    while pending:
+        folder, parts = pending.pop()
+        try:
+            with os.scandir(folder) as entries:
+                for entry in entries:
+                    info = entry.stat(follow_symlinks=False)
+                    if is_link(info):
+                        skipped += 1
+                        continue
+                    if stat.S_ISDIR(info.st_mode):
+                        pending.append((entry.path, parts + (entry.name,)))
+                        continue
+                    area = '/'.join(parts[:2]) or '(workspace root)'
+                    if parts[:2] == ('validation', 'cleanup'):
+                        area = '/'.join(parts[:3])
+                    elif parts[:1] == ('inputs',):
+                        area = 'inputs'
+                    suffix = os.path.splitext(entry.name)[1].lower()
+                    if suffix in ('.out', '.log'):
+                        area += ' [logs]'
+                    elif suffix == '.jar':
+                        area += ' [JARs]'
+                    elif suffix == '.zip':
+                        area += ' [ZIPs]'
+                    groups[area][0] += info.st_size
+                    groups[area][1] += 1
+        except OSError as exc:
+            problems.append(f'{folder}: {exc}')
+
+    print('Logical workspace bytes by folder and file type (includes retained and protected files)')
+    for area, (size, count) in sorted(groups.items(), key=lambda pair: (-pair[1][0], pair[0])):
+        print(f'{size:>16}  {count:>8} files  {area}')
+    print(f'Total scanned: {sum(row[0] for row in groups.values())} bytes. Links skipped: {skipped}.')
+    for problem in problems:
+        print('INCOMPLETE', problem)
+    return 3 if problems else 0
+
+
 def write_archive(store, folder, name, known, folders, held, checked):
     """One new zip with the folder's map and every content the store lacks, read back before it counts."""
     base = long(folder)
@@ -290,7 +344,7 @@ def write_archive(store, folder, name, known, folders, held, checked):
         with zipfile.ZipFile(part, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
             for value, item in fresh.items():
                 entry = zipfile.ZipInfo('o/' + value)
-                entry.compress_type = zipfile.ZIP_STORED if item.lower().endswith(STORED) else zipfile.ZIP_DEFLATED
+                entry.compress_type = compression(item)
                 entry.file_size = known[item][1]
                 with open(os.path.join(base, item.replace('/', os.sep)), 'rb') as stream, archive.open(entry, 'w') as out:
                     shutil.copyfileobj(stream, out, BLOCK)
@@ -457,8 +511,8 @@ def plan(workspace, also, keep, accept):
     for path, reason in skipped + busy:
         print(f'KEEP    {path.relative_to(workspace).as_posix()}: {reason}')
     need, free = sum(unique.values()), shutil.disk_usage(workspace).free
-    print(f'Would remove {gb(total)}. The archives need about {gb(need)} or less '
-          f'(estimated from file names and sizes). The drive has {gb(free)} free.')
+    print(f'Would remove {gb(total)} in logical files. Rough archive estimate: {gb(need)} '
+          f'from file names and sizes. Actual storage can be higher or lower. The drive has {gb(free)} free.')
     if free < need + RESERVE:
         print('WARNING: space is short. Small folders go first and free space for the rest; some folders may stay.')
     return 0
@@ -585,12 +639,12 @@ def verify(store):
                         continue
                     try:
                         good = member_digest(archive, name) == name[2:]
-                    except (OSError, zipfile.BadZipFile, zlib.error):
+                    except (OSError, zipfile.BadZipFile, EOFError, RuntimeError, zlib.error):
                         good = False
                     distinct[name[2:]] = good
                     if not good:
                         bad.append(f'{path.name}: damaged content {name[2:]}')
-        except (OSError, ValueError, KeyError, zipfile.BadZipFile, zlib.error) as exc:
+        except (OSError, ValueError, KeyError, zipfile.BadZipFile, EOFError, RuntimeError, zlib.error) as exc:
             bad.append(f'{path.name}: cannot be read ({exc})')
     for archive, files in maps.items():
         bad += [f'{archive}: no good copy of {name}' for name, item in files.items() if not distinct.get(item[0])]
@@ -602,6 +656,71 @@ def verify(store):
         print('BAD', item)
     print(f'{len(archives(store))} archives, {len(distinct)} distinct files, {len(bad)} problems')
     return 3 if bad else 0
+
+
+def selective(workspace, spec, pin):
+    """Only remove classified loose copies with an independent, byte-verified recovery witness."""
+    raw = Path(spec).read_bytes()
+    fingerprint = hashlib.sha256(raw).hexdigest()
+    require(pin is None or pin == fingerprint, 'selection changed since preview')
+    plan = json.loads(raw)
+    require(plan['checkpoint'] in ('issue', 'implementation', 'submission', 'no-release'), 'bad checkpoint')
+    for key in ('ownership', 'references', 'recovery'):
+        require(isinstance(plan[key], str) and plan[key].strip(), f'missing {key} review')
+    require(plan['workspace'] == str(workspace), 'selection belongs to another workspace')
+    require(isinstance(plan['files'], list) and plan['files'], 'empty selection')
+    processes = list_processes()
+    units, rows, seen = set(), [], set()
+    for row in plan['files']:
+        name = row['path']
+        require(isinstance(name, str) and re.fullmatch(r'[^:\\]+', name), 'invalid path')
+        path = named(workspace, name)
+        require(path.relative_to(workspace).as_posix() == name and path not in seen, 'duplicate or indirect target')
+        seen.add(path)
+        area = next((workspace / a for a in AREAS if inside(path, workspace / a)), None)
+        require(area and len(path.relative_to(area).parts) >= 3, f'outside disposable areas: {name}')
+        unit = area / path.relative_to(area).parts[0]
+        require(unit.name.casefold() not in ('.git', 'release', 'releases', 'protected', 'shared')
+                and not unit.name.casefold().endswith(ASIDE) and path.name.lower() not in
+                ('manifest.json', 'manifest.sha256', 'session.lock', 'level.dat', 'level.dat_old'),
+                f'protected record: {name}')
+        require(row['kind'] in ('duplicate', 'regenerated') and isinstance(row['reason'], str) and row['reason'].strip(), 'missing classification')
+        require(isinstance(row['witness'], str) and re.fullmatch(r'[^:\\]+', row['witness']), 'invalid witness')
+        witness = named(workspace, row['witness'])
+        require(witness.relative_to(workspace).as_posix() == row['witness'], 'indirect witness')
+        require(any(inside(witness, workspace / base) for base in
+                    ('dependencies', 'dependency-manager', 'validation/implementation', 'validation/campaigns',
+                     'validation/release', 'validation/cleanup')), 'witness must survive disposal')
+        require(path.is_file() and witness.is_file() and not path.samefile(witness)
+                and os.lstat(path).st_nlink == 1, 'missing or linked copy')
+        require(path.resolve() == path and witness.resolve() == witness, 'indirect path')
+        units.add(unit)
+        rows.append((path, witness, (row['sha256'], row['bytes'])))
+
+    def idle(processes):
+        for unit in units:
+            problems = scan(unit)[2]
+            why = refusal(unit, problems, processes, set())
+            require(not why, f'{unit}: {why}')
+
+    def check(path, witness, expected):
+        for item in (path, witness):
+            require(plain_path(item) == item and identity(item)[:2] == expected, f'changed file: {item}')
+        require(os.lstat(path).st_nlink == 1, 'linked file')
+
+    idle(processes)
+    for path, witness, expected in rows:
+        check(path, witness, expected)
+        print(f'{path} ({expected[1]} bytes) <- {witness}')
+    print(f'{len(rows)} files, {sum(r[2][1] for r in rows)} logical bytes. Selection SHA-256 {fingerprint}')
+    if pin is not None:
+        idle(list_processes())
+        for path, witness, expected in rows:
+            check(path, witness, expected)
+            path.unlink()
+            print(f'Removed {path}')
+            require(identity(witness)[:2] == expected, f'recheck failed: {witness}')
+    return 0
 
 
 def main(argv=None):
@@ -616,9 +735,15 @@ def main(argv=None):
                              help='folder, relative to the workspace, whose lock was inspected and is stale')
         if name == 'apply':
             command.add_argument('--reason', required=True)
+    command = commands.add_parser('selective', help='preview verified loose copies or apply the exact selection')
+    command.add_argument('--workspace', required=True)
+    command.add_argument('--spec', required=True)
+    command.add_argument('--apply-sha256')
     command = commands.add_parser('restore')
     command.add_argument('--archive', required=True)
     command.add_argument('--to', required=True, help='new folder to create')
+    command = commands.add_parser('inventory', help='read-only breakdown of retained workspace files')
+    command.add_argument('--workspace', required=True)
     command = commands.add_parser('verify')
     command.add_argument('--workspace', required=True)
     args = parser.parse_args(argv)
@@ -629,6 +754,10 @@ def main(argv=None):
         if args.command == 'restore':
             return restore(args.archive, args.to)
         workspace = workspace_path(args.workspace)
+        if args.command == 'selective':
+            return selective(workspace, args.spec, args.apply_sha256)
+        if args.command == 'inventory':
+            return inventory(workspace)
         if args.command == 'verify':
             return verify(workspace / ARCHIVES)
         if args.command == 'plan':

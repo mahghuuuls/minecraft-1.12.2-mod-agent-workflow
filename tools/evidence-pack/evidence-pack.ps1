@@ -6,7 +6,8 @@ param(
 
     [string]$Spec,
 
-    [string]$Manifest
+    [string]$Manifest,
+    [string]$RequiredIssue
 )
 
 Set-StrictMode -Version 2.0
@@ -16,8 +17,8 @@ $ErrorActionPreference = 'Stop'
 # is launched through the batch wrapper. Load both dependencies explicitly.
 # Utility provides JSON and hashing commands; Management provides filesystem,
 # location, and object-construction commands used throughout the tool.
-Import-Module Microsoft.PowerShell.Utility -ErrorAction Stop
-Import-Module Microsoft.PowerShell.Management -ErrorAction Stop
+Import-Module ([IO.Path]::Combine($PSHOME, 'Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1')) -ErrorAction Stop
+Import-Module ([IO.Path]::Combine($PSHOME, 'Modules/Microsoft.PowerShell.Management/Microsoft.PowerShell.Management.psd1')) -ErrorAction Stop
 $Utf8NoBom = New-Object Text.UTF8Encoding($false)
 
 function Get-OptionalProperty {
@@ -694,6 +695,13 @@ function Invoke-Verify {
 
     if ([string]::IsNullOrWhiteSpace($ManifestPath)) { throw 'verify requires -Manifest <path>.' }
     $loaded = Read-ManifestWithIntegrity $ManifestPath
+    if ($RequiredIssue -or $loaded.Data.PSObject.Properties['compact'] -or (Split-Path $loaded.Root -Leaf) -like 'compact-*') {
+        $python = if ($env:WORKFLOW_PYTHON) { $env:WORKFLOW_PYTHON } else { 'python' }
+        $options = @('-I', '-B', (Join-Path $PSScriptRoot 'compact.py'), 'check', $ManifestPath)
+        if ($RequiredIssue) { $options += @('--issue', $RequiredIssue) }
+        & $python @options
+        if ($LASTEXITCODE -ne 0) { throw 'Compact pack coverage or lineage check failed.' }
+    }
     $expectedPaths = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
     $expectedPaths.Add('manifest.json') | Out-Null
     $expectedPaths.Add('manifest.sha256') | Out-Null

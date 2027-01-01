@@ -495,6 +495,7 @@ Before creating a commit, or requesting permission when the owner chose an ask p
 
 - Inspect the active mod repository status, and confirm with `git status --ignored` or `git check-ignore` that no file the change created is ignored.
 - Account for each stopped installation under [Retiring completed runtimes](../procedures/cleanup-validation-workspace.md#retiring-completed-runtimes), including any group retained for later checks.
+- At issue completion and again at Implementation approval, apply the [selective retention checkpoints](../procedures/cleanup-validation-workspace.md#release-cleanup). Preserve release and review inputs through submission.
 - Summarize the completed code change in repository terms.
 - Summarize verification evidence and remaining limitations.
 - Confirm that no unrelated files are included.

@@ -298,7 +298,7 @@ foreach ($record in ($issueRecords | Where-Object { $_.Status -eq 'Done' })) {
     if ($sealedPaths.Count -gt 0) {
         $packPaths = @($packPaths | Where-Object {
             $directory = Resolve-ProcessPath $_
-            -not (Test-Path -LiteralPath $directory -PathType Container) -or (Test-Path -LiteralPath (Join-Path $directory 'manifest.json') -PathType Leaf)
+            (Split-Path $directory -Leaf) -like 'compact-*' -or -not (Test-Path -LiteralPath $directory -PathType Container) -or (Test-Path -LiteralPath (Join-Path $directory 'manifest.json') -PathType Leaf)
         })
     }
     if ($packPaths.Count -eq 0) {
@@ -314,6 +314,23 @@ foreach ($record in ($issueRecords | Where-Object { $_.Status -eq 'Done' })) {
         $manifest = Join-Path $packDirectory 'manifest.json'
         if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) {
             Add-ValidationError "Evidence pack named by $($record.Id) has no manifest.json: $packPath"
+            continue
+        }
+        if ((Split-Path $packDirectory -Leaf) -like 'compact-*' -or (Get-Content -Raw -LiteralPath $manifest) -match '"compact"\s*:') {
+            try {
+                & (Join-Path $processRoot 'tools/evidence-pack/evidence-pack.ps1') verify -Manifest $manifest -RequiredIssue $record.Id | Out-Null
+                $digest = (Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash
+                $utf8Issue = Get-Content -Raw -Encoding UTF8 -LiteralPath $record.Path
+                if ($utf8Issue -notmatch "(?im)^[- *]*Compact SHA-256:\s*$digest\s*$") { throw 'Missing compact digest pin in issue.' }
+                $criteria = [regex]::Match($utf8Issue, '(?ms)^## Acceptance Criteria\s*$(?<body>.*?)(?=^## |\z)').Groups['body'].Value
+                $data = Get-Content -Raw -Encoding UTF8 -LiteralPath $manifest | ConvertFrom-Json
+                $covered = @($data.compact.checks | Where-Object { $_.issue -eq $record.Id } | ForEach-Object { $_.expected }) -join ' '
+                if (-not $criteria.Trim() -or ($criteria.Trim() -replace '\s+', ' ') -cne ($covered.Trim() -replace '\s+', ' ')) {
+                    throw 'Compact checks must cover the full Acceptance Criteria section in order.'
+                }
+            } catch {
+                Add-ValidationError "Invalid compact evidence for $($record.Id) in $packPath. $_"
+            }
             continue
         }
         $recordedHashFile = Join-Path $packDirectory 'manifest.sha256'

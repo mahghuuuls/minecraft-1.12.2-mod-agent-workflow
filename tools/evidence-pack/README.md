@@ -24,7 +24,7 @@ The launcher applies `ExecutionPolicy Bypass` only to that child process; it doe
 
 The `IMP-014/final-abc123` layout above is for a per-issue pack. A campaign pack goes directly into `workspace/validation/campaigns/<campaign>/`, the folder named in the campaign's issues and resolved by `scripts/validate-workspace.ps1`; see Evidence Packs in `stages/7-implementation.md`.
 
-For a change cycle, the validator also accepts `workspace/validation/implementation/CYCLE-003-IMP-014/final/` and `workspace/validation/CYCLE-003-example/IMP-014/reviewed/`. Use the issue's own ID and the matching cycle folder. Link the sealed manifest from the issue with a workspace path or a relative Markdown link. Leave existing packs in place.
+For a change cycle, the validator also accepts `workspace/validation/implementation/CYCLE-003-IMP-014/final/` and `workspace/validation/CYCLE-003-example/IMP-014/reviewed/`. Use the issue's own ID and the matching cycle folder. Link the sealed manifest from the issue with a workspace path or a relative Markdown link. Keep originals until [compact evidence](#compact-evidence) review and supersession are complete.
 
 ## Specification
 
@@ -158,3 +158,39 @@ The tests cover clean capture, Git provenance, declared runtime sources (recorde
 They also require complete Git commit/tree object IDs, reject truncated identities during verification, and exercise the batch launcher with PowerShell module autoload disabled.
 
 The installation tests cover grouped capture, failed attempts, lock and path checks, and destination conflicts. The [runtime retirement tests](../cleanroom-runtime/tests/test_retire.py) also run the real packager against disposable fixtures and check that retirement refuses evidence added after capture.
+
+## Compact evidence
+
+After full verification and review, prepare a separate JSON spec outside the pack. Use Python 3.12+ and PowerShell 7. Set `WORKFLOW_PYTHON` to the absolute interpreter path for subsequent verification if `python` is unavailable. Setting it also enables the compact tests in `tests/run-tests.ps1`.
+
+```powershell
+python -I tools/evidence-pack/compact.py create path/to/final/manifest.json --spec reviewed.json
+```
+
+Example with one criterion. Replace every value with actual reviewed facts. Use a precise retained excerpt or small original record for each result. Retain scripts, decisive configs, measurements, approvals, limitations and necessary images. Record versions, hashes and setup steps directly or cite retained files with that information. Extract excerpts before sealing the full pack, with the original path, digest and line range. For existing packs retain the full supporting file if needed.
+
+```json
+{
+  "sourceManifestSha256": "<verified 64 hex digest>",
+  "criteria": {"IMP-001": ["startup"]},
+  "retain": ["checks/startup.txt", "checks/recipe.md"],
+  "checks": [
+    {"issue": "IMP-001", "criterion": "startup", "expected": "1. Start the server.",
+     "observed": "Reached Done at line 43.", "evidence": ["checks/startup.txt"]}
+  ],
+  "environment": "Dedicated server, exact host and JVM in checks/recipe.md",
+  "dependencies": "Loader and artifact hashes in checks/recipe.md",
+  "configuration": "Default, see checks/recipe.md",
+  "reproduce": "Run the launch sequence in checks/recipe.md",
+  "review": "Reviewer and disposition",
+  "limitations": "Startup only",
+  "waivers": "None",
+  "performance": "No performance criterion",
+  "regression": "Repeat with the previous release",
+  "lessons": "No failed retries"
+}
+```
+
+List each owning issue and its complete ordered criteria. The concatenated `expected` fields must reproduce the Acceptance Criteria section including list markers, ignoring whitespace. Each check needs retained proof. Creation verifies the full source and new sibling before publishing `compact-<original>`. It preserves the original manifest, source and runtime identities, inspected JARs and JUnit reports. The original manifest is historical metadata. Its file list does not promise replay.
+
+After the [supersession review](../../procedures/cleanup-validation-workspace.md#evidence-supersession), cite the new folder under Evidence Pack with `Applies: Yes` and add a standalone `- Compact SHA-256: <new digest>` line to each owning issue. Run the normal verify command and workspace validator. The validator compares the issue text and pin, checks lineage and validates retained bytes. It cannot decide if observations prove the claim. Never overwrite an original or edit a sealed pack.

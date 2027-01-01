@@ -133,6 +133,37 @@ try {
     Assert-Equal $LASTEXITCODE 0 'Batch launcher failed with module autoload disabled.'
     Assert-Equal ($launcherOutput -join "`n" -like '*Evidence pack verified: fixture-final*') $true 'Batch launcher did not verify the pack with module autoload disabled.'
 
+    if ($env:WORKFLOW_PYTHON) {
+        $spec = Join-Path $TestDirectory 'compact.json'
+        $compact = Join-Path $TestDirectory 'evidence/compact-final-fixture/manifest.json'
+        $plan = @{
+            sourceManifestSha256 = Get-Sha256 $manifestPath
+            criteria = @{ 'IMP-001' = @('startup') }
+            retain = @('runtime/dedicated-server.log')
+            checks = @(@{ issue = 'IMP-001'; criterion = 'startup'; expected = 'start'; observed = 'started'
+                          evidence = @('runtime/dedicated-server.log') })
+            environment = 'fixture'; dependencies = 'none'; configuration = 'default'; reproduce = 'run tests'
+            review = 'fixture'; limitations = 'synthetic'; waivers = 'none'; performance = 'not applicable'
+            regression = 'fixture'; lessons = 'keep startup log'
+        }
+        Write-Utf8 $spec ($plan | ConvertTo-Json -Depth 8)
+        $creator = Join-Path (Split-Path -Parent $Tool) 'compact.py'
+        & $env:WORKFLOW_PYTHON -I -B $creator create $manifestPath --spec $spec | Out-Null
+        Assert-Equal $LASTEXITCODE 0 'Compact creation failed.'
+        & $Tool verify -Manifest $compact -RequiredIssue IMP-001 | Out-Null
+        $rejected = $false
+        try { & $Tool verify -Manifest $compact -RequiredIssue IMP-002 2>$null | Out-Null }
+        catch { $rejected = $true }
+        Assert-Equal $rejected $true 'Uncovered issue accepted.'
+        $damaged = Join-Path (Split-Path -Parent $compact) 'runtime/dedicated-server.log'
+        [IO.File]::AppendAllText($damaged, 'changed')
+        $rejected = $false
+        try { & $Tool verify -Manifest $compact 2>$null | Out-Null }
+        catch { $rejected = $true }
+        Assert-Equal $rejected $true 'Changed retained proof accepted.'
+        & $Tool verify -Manifest $manifestPath | Out-Null
+    }
+
     $validManifestBytes = [IO.File]::ReadAllBytes($manifestPath)
     $validHashBytes = [IO.File]::ReadAllBytes((Join-Path $outputDirectory 'manifest.sha256'))
     $invalidIdentityManifest = [IO.File]::ReadAllText($manifestPath) | ConvertFrom-Json

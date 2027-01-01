@@ -68,7 +68,7 @@ Run this in each project after a workflow release, a Toolkit release or a change
 
 ### `free-space`
 
-Confirmed upload normally triggers the procedure automatically. You can also request it directly. It follows **Maximum recoverable cleanup** in `procedures/cleanup-validation-workspace.md`: old test games and staging folders go into archives that hold each distinct file once, and the folders are removed. Your call is the approval, so the agent does not come back with a list. An archived test game can be restored.
+Request this skill for maximum recoverable cleanup. It archives old test installations with deduplication and verifies recovery. Ordinary submission uses selective retention under [Release cleanup](../procedures/cleanup-validation-workspace.md#release-cleanup).
 
 **Failure it remedies:** test installations that stay after their campaign. Each one repeats the same libraries, assets and mods.
 

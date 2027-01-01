@@ -414,6 +414,16 @@ try {
 
 - [Evidence pack manifest](<link-base>/<pack-base>-abc1234/manifest.json), verified.
 '@
+    # A legacy manifest and matching sidecar cannot stand in for a compact replacement.
+    $compactBase = 'validation/implementation/IMP-002/compact-final'
+    $compactRoot = Join-Path $testRoot "$compactBase-abc1234"
+    New-Item -ItemType Directory -Path $compactRoot -Force | Out-Null
+    Write-Utf8 (Join-Path $issuesRoot 'IMP-002-second-fixture.md') ($packIssue.Replace('<link-base>', 'workspace').Replace('<pack-base>', $compactBase))
+    $stub = Join-Path $compactRoot 'manifest.json'
+    Write-Utf8 $stub '{ "checkpoint": "final" }'
+    Write-Utf8 (Join-Path $compactRoot 'manifest.sha256') "$((Get-FileHash -LiteralPath $stub -Algorithm SHA256).Hash)  manifest.json"
+    Assert-ExitCode 'compact replacement without coverage' 1 (Invoke-Validator)
+
     foreach ($packBase in @('validation/campaigns/campaign-x', 'validation/implementation/IMP-002/final', 'validation/implementation/CYCLE-003-IMP-002/final', 'validation/CYCLE-004-example/IMP-002/final')) {
         $linkBase = 'workspace'
         if (-not $packBase.StartsWith('validation/campaigns/')) { $linkBase = '../..' }

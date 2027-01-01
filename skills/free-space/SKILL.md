@@ -1,6 +1,6 @@
 ---
 name: free-space
-description: Recover disk space in one mod project after confirmed release upload or an explicit maximum recovery request. Archive old test folders, remove rebuildable output and verify recovery.
+description: Recover disk space in one mod project only on an explicit maximum recovery request. Archive old test folders, remove rebuildable output and verify recovery.
 license: MIT
 ---
 
@@ -11,7 +11,7 @@ Follow **Maximum recoverable cleanup** in `procedures/cleanup-validation-workspa
 Find the outer checkout containing `procedures/` and `workspace/`, then read that section and `tools/space-saver/README.md`. If the checkout lacks them, run the Workflow Repository Update Check in `guidelines/process-control.md` first.
 
 1. Measure the project first. Name what the work in progress or another project still uses, and keep only that.
-2. Run the plan, inspect each folder it keeps, and add other old test copies and superseded evidence packs. Search the related projects' records for these folders and read the result. Only then run apply.
+2. Run the plan, inspect each folder it keeps, and consider other old test copies only after the retention and evidence supersession checks. Search the related projects' records for these folders and read the result. Only then run apply.
 3. Compress the large text evidence that stays.
 4. Verify the archives and the workspace, then record the result.
 

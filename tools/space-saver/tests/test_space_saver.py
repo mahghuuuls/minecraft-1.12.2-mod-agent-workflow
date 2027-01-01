@@ -52,6 +52,93 @@ class SpaceSaverTest(unittest.TestCase):
     def apply(self, *extra):
         return self.run_tool('apply', '--reason', 'test', *extra)
 
+    def test_selective_preview_and_guards(self):
+        name = 'runtime/one/mods/big.jar'
+        target = self.work / name
+        witness = self.file('dependencies/input.jar', target.read_bytes())
+        row = dict(path=name, kind='duplicate', reason='retired run', witness='dependencies/input.jar',
+                   sha256=space_saver.digest(target), bytes=target.stat().st_size)
+        plan = dict(workspace=str(self.work), checkpoint='submission', ownership='test', references='none',
+                    recovery='verified copy', files=[row])
+        spec = self.root / 'selection.json'
+
+        def run(apply=True):
+            spec.write_text(json.dumps(plan))
+            args = ['--apply-sha256', space_saver.digest(spec)] if apply else []
+            return self.run_tool('selective', '--spec', str(spec), *args)
+
+        self.assertEqual(0, run(False), self.out.getvalue())
+        self.assertTrue(target.exists())
+        self.assertNotEqual(0, self.run_tool('selective', '--spec', str(spec), '--apply-sha256', 'bad'))
+        for bad in ('validation/release/out.jar', 'runtime/one/../one/mods/big.jar', 'runtime/one/manifest.json'):
+            self.file(bad, target.read_bytes())
+            row['path'] = bad
+            self.assertNotEqual(0, run())
+        row['path'] = name
+        for guard in ('active.lock', 'ACTIVE.LOCK', 'manifest.sha256', '.git'):
+            lock = self.file('runtime/one/' + guard)
+            self.assertNotEqual(0, run())
+            lock.unlink()
+        witness.write_bytes(b'changed')
+        self.assertNotEqual(0, run())
+        witness.write_bytes(target.read_bytes())
+        self.assertEqual(0, run(), self.out.getvalue())
+        self.assertFalse(target.exists())
+        self.assertTrue(witness.exists())
+        self.assertTrue((self.work / 'runtime/two/mods/big.jar').exists())
+
+    def test_inventory_is_read_only_and_counts_retained_groups(self):
+        self.file('dependency-manager/evidence/run/view/client/mods/one.jar', b'x' * 321)
+        self.file('validation/cleanup/old/data.zip', b'y' * 912)
+        self.file('inputs/job/launch.out', b'z' * 765)
+        before = tree(self.work)
+        self.assertEqual(0, self.run_tool('inventory'))
+        self.assertEqual(before, tree(self.work))
+        output = self.out.getvalue()
+        self.assertIn('dependency-manager/evidence [JARs]', output)
+        self.assertIn('validation/cleanup/old [ZIPs]', output)
+        self.assertIn('inputs [logs]', output)
+        self.assertIn(f'Total scanned: {sum(len(item[0]) for item in before.values())} bytes', output)
+
+    def test_inventory_flags_incomplete_measurement(self):
+        with patch.object(os, 'scandir', side_effect=PermissionError('unreadable')):
+            self.assertEqual(3, self.run_tool('inventory'))
+        self.assertIn('INCOMPLETE', self.out.getvalue())
+
+    def test_font_cache_compression_preserves_distinct_variants(self):
+        for name in ('one', 'two'):
+            self.file(f'runtime/{name}/cache/kirino/mcttf_fonts/font.bin',
+                      b'font-data' * 32768 + name.encode())
+        expected = tree(self.work / 'runtime')
+        self.assertEqual(0, self.apply(), self.out.getvalue())
+        self.assertEqual(0, self.run_tool('verify'))
+        for path in space_saver.archives(self.store):
+            record = space_saver.read_map(path)
+            key = record['files']['cache/kirino/mcttf_fonts/font.bin'][0]
+            with zipfile.ZipFile(path) as archive:
+                entry = archive.getinfo('o/' + key)
+                codec = zipfile.ZIP_BZIP2 if zipfile.bz2 else zipfile.ZIP_DEFLATED
+                self.assertEqual(codec, entry.compress_type)
+                self.assertLess(entry.compress_size, entry.file_size)
+            self.assertEqual(0, self.run_tool('restore', '--archive', str(path),
+                                             '--to', str(self.root / 'trial' / record['folder'])))
+        self.assertEqual(expected, tree(self.root / 'trial/runtime'))
+        self.assertEqual(zipfile.ZIP_DEFLATED, space_saver.compression('unknown.bin'))
+        self.assertEqual(zipfile.ZIP_STORED, space_saver.compression('mods/example.jar'))
+        with patch.object(zipfile, 'bz2', None):
+            self.assertEqual(zipfile.ZIP_DEFLATED, space_saver.compression('mcttf_fonts/font.bin'))
+
+    def test_plan_does_not_promise_a_bound_for_same_name_and_size(self):
+        self.file('runtime/one/variant.bin', b'first')
+        self.file('runtime/two/variant.bin', b'other')
+        self.assertEqual(0, self.run_tool('plan'))
+        self.assertIn('higher or lower', self.out.getvalue())
+        self.assertEqual(0, self.apply())
+        self.assertEqual(0, self.run_tool('verify'))
+        keys = {space_saver.read_map(p)['files']['variant.bin'][0]
+                for p in space_saver.archives(self.store)}
+        self.assertEqual(2, len(keys))
+
     def test_plan_changes_nothing(self):
         before = tree(self.work)
         self.assertEqual(0, self.run_tool('plan'))
