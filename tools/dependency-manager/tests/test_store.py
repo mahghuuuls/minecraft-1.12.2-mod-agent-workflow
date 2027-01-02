@@ -1,6 +1,7 @@
 import contextlib
 import hashlib
 import io
+import os
 import json
 from pathlib import Path
 import subprocess
@@ -36,6 +37,9 @@ class Fixture(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
+        registry = patch.dict(os.environ, {'MINECRAFT_MOD_AGENT_DISK_ROOT': str(self.root/'disk')})
+        registry.start()
+        self.addCleanup(registry.stop)
         self.a,self.b,self.shared,self.src = [self.root/d for d in ('a','b','shared','sources')]
         for path in (self.a,self.b,self.shared,self.src):
             path.mkdir()

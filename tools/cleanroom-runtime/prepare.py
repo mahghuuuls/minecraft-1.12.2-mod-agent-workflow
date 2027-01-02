@@ -6,6 +6,7 @@ import json
 import platform
 import re
 import shutil
+import time
 import urllib.parse
 import uuid
 import zipfile
@@ -377,44 +378,50 @@ def prepare(profile_path, workspace, name):
     for path in protected:
         separate(root, path)
     # No destination writes happen until every source, identity and boundary passed.
-    root.mkdir(parents=True)
-    write_json(root / 'preparing.json', {'schema': 1, 'profile': str(profile_path)})
-    for entry in entries.values():
-        dest = root / entry['path']
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(entry['source'], dest)
-        require(sha256(dest) == entry['sha256'], f'Input changed during copy: {entry["source"]}')
-    for item in set(native_jars):
-        with zipfile.ZipFile(root / item) as z:
-            for member in z.infolist():
-                if member.filename.lower().endswith('.dll'):
-                    target = root / 'natives' / relative(Path(member.filename).name)
-                    target.parent.mkdir(exist_ok=True)
-                    data = z.read(member)
-                    require(not target.exists() or target.read_bytes() == data, f'Native collision: {target.name}')
-                    target.write_bytes(data)
-    for side in ('client', 'server'):
-        game = root / side
-        (game / 'config/devtool').mkdir(parents=True, exist_ok=True)
-        (game / 'config/devtool/devtool.cfg').write_text('client {\n B:allowActions=true\n B:requestChannel=true\n B:applyOnJoin=false\n B:dismissTutorial=true\n' + (' B:hideChatHistory=true\n' if hide_chat else '') + (' B:leaveMouseAlone=true\n' if free_mouse else '') + '}\ninbox {\n B:enabled=true\n B:openOnLocalJoin=true\n B:localJoinOperator=false\n' + (' S:allowedCommands <\n' + ''.join(f'  {c}\n' for c in allowed_commands) + ' >\n' if allowed_commands else '') + '}\njoin {\n B:enabled=false\n}\n', encoding='utf-8')
-    (root / 'client/options.txt').write_text('pauseOnLostFocus:false\nfullscreen:false\nrenderDistance:' + str(view['client']) + '\nmaxFps:60\nsoundCategory_master:0.0\nmipmapLevels:0\n', encoding='utf-8')
-    (root / 'server/eula.txt').write_text('# Recorded owner acceptance: see runtime.json authorization.\neula=true\n', encoding='utf-8')
-    player_uuid = str(uuid.UUID(bytes=hashlib.md5(('OfflinePlayer:' + player).encode()).digest(), version=3))
-    common = ['-Xms256M', f'-Xmx{heap}M', '-Dfile.encoding=UTF-8', *extra_jvm]
-    query = {'server': 'cancel', 'client': None if client_query == 'none' else client_query}
-    for side in ('client', 'server'):
-        cp = server_cp if side == 'server' else list(dict.fromkeys(client_cp))
-        args = common + ([] if query[side] is None else ['-Dfml.queryResult=' + query[side]]) + ['-Djava.library.path=' + str(root / 'natives'), '-cp', ';'.join(str(root / p) for p in cp), *launch[side]]
-        if side == 'client':
-            args += ['--username', player, '--version', version_name, '--gameDir', str(root / 'client'), '--assetsDir', str(root / 'assets'), '--assetIndex', '1.12', '--uuid', player_uuid.replace('-', ''), '--accessToken', '0', '--userType', 'legacy', '--width', '960', '--height', '540']
-        java_args(root / (side + '.args'), args)
-    immutable = {e['path']: e['sha256'] for e in entries.values() if not e['path'].startswith(('client/config/', 'server/config/', 'client/scripts/', 'server/scripts/'))}
-    for path in [*root.glob('*.args'), *(root / 'natives').glob('*.dll')]:
-        immutable[path.relative_to(root).as_posix()] = sha256(path)
-    manifest = {'schema': 1, 'root': str(root), 'minecraft': MC, 'loader': loader, 'cleanroom': cfg.get('cleanroom'), 'forge': cfg.get('forge'), 'javaMajor': major, 'argFile': arg_file, 'java': cfg['java'], 'player': player, 'playerUuid': player_uuid, 'world': world, 'viewDistance': view, 'authorization': auth, 'protectedRoots': list(map(str, protected)), 'inputs': list(entries.values()), 'immutable': immutable, 'allowedGenerated': generated}
-    write_json(root / 'profile.json', cfg)
-    write_json(root / 'runtime.json', manifest)
-    (root / 'preparing.json').unlink()
-    launched = [side for side in ('client', 'server') if auth.get(side + 'Launch')]
-    warnings = patch_mod_warnings(root, launched) if loader == 'cleanroom' else []
-    return {'status': 'prepared', 'root': str(root), 'inputs': len(entries), 'manifestSha256': sha256(root / 'runtime.json'), 'warnings': warnings}
+    from disk_budget import Budget
+    copied = sum(Path(e['source']).stat().st_size for e in entries.values())
+    with Budget('prepare', [(root, copied + 64 * 1024**2)], runtime=root, watch=root) as budget:
+        budget.data.update(inputBytes=copied, inputs=len(entries))
+        root.mkdir(parents=True)
+        write_json(root / 'preparing.json', {'schema': 1, 'profile': str(profile_path)})
+        copy_started = time.monotonic()
+        for entry in entries.values():
+            dest = root / entry['path']
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(entry['source'], dest)
+            require(sha256(dest) == entry['sha256'], f'Input changed during copy: {entry["source"]}')
+        budget.data['copyVerifySeconds'] = time.monotonic() - copy_started
+        for item in set(native_jars):
+            with zipfile.ZipFile(root / item) as z:
+                for member in z.infolist():
+                    if member.filename.lower().endswith('.dll'):
+                        target = root / 'natives' / relative(Path(member.filename).name)
+                        target.parent.mkdir(exist_ok=True)
+                        data = z.read(member)
+                        require(not target.exists() or target.read_bytes() == data, f'Native collision: {target.name}')
+                        target.write_bytes(data)
+        for side in ('client', 'server'):
+            game = root / side
+            (game / 'config/devtool').mkdir(parents=True, exist_ok=True)
+            (game / 'config/devtool/devtool.cfg').write_text('client {\n B:allowActions=true\n B:requestChannel=true\n B:applyOnJoin=false\n B:dismissTutorial=true\n' + (' B:hideChatHistory=true\n' if hide_chat else '') + (' B:leaveMouseAlone=true\n' if free_mouse else '') + '}\ninbox {\n B:enabled=true\n B:openOnLocalJoin=true\n B:localJoinOperator=false\n' + (' S:allowedCommands <\n' + ''.join(f'  {c}\n' for c in allowed_commands) + ' >\n' if allowed_commands else '') + '}\njoin {\n B:enabled=false\n}\n', encoding='utf-8')
+        (root / 'client/options.txt').write_text('pauseOnLostFocus:false\nfullscreen:false\nrenderDistance:' + str(view['client']) + '\nmaxFps:60\nsoundCategory_master:0.0\nmipmapLevels:0\n', encoding='utf-8')
+        (root / 'server/eula.txt').write_text('# Recorded owner acceptance: see runtime.json authorization.\neula=true\n', encoding='utf-8')
+        player_uuid = str(uuid.UUID(bytes=hashlib.md5(('OfflinePlayer:' + player).encode()).digest(), version=3))
+        common = ['-Xms256M', f'-Xmx{heap}M', '-Dfile.encoding=UTF-8', *extra_jvm]
+        query = {'server': 'cancel', 'client': None if client_query == 'none' else client_query}
+        for side in ('client', 'server'):
+            cp = server_cp if side == 'server' else list(dict.fromkeys(client_cp))
+            args = common + ([] if query[side] is None else ['-Dfml.queryResult=' + query[side]]) + ['-Djava.library.path=' + str(root / 'natives'), '-cp', ';'.join(str(root / p) for p in cp), *launch[side]]
+            if side == 'client':
+                args += ['--username', player, '--version', version_name, '--gameDir', str(root / 'client'), '--assetsDir', str(root / 'assets'), '--assetIndex', '1.12', '--uuid', player_uuid.replace('-', ''), '--accessToken', '0', '--userType', 'legacy', '--width', '960', '--height', '540']
+            java_args(root / (side + '.args'), args)
+        immutable = {e['path']: e['sha256'] for e in entries.values() if not e['path'].startswith(('client/config/', 'server/config/', 'client/scripts/', 'server/scripts/'))}
+        for path in [*root.glob('*.args'), *(root / 'natives').glob('*.dll')]:
+            immutable[path.relative_to(root).as_posix()] = sha256(path)
+        manifest = {'schema': 1, 'root': str(root), 'minecraft': MC, 'loader': loader, 'cleanroom': cfg.get('cleanroom'), 'forge': cfg.get('forge'), 'javaMajor': major, 'argFile': arg_file, 'java': cfg['java'], 'player': player, 'playerUuid': player_uuid, 'world': world, 'viewDistance': view, 'authorization': auth, 'protectedRoots': list(map(str, protected)), 'inputs': list(entries.values()), 'immutable': immutable, 'allowedGenerated': generated}
+        write_json(root / 'profile.json', cfg)
+        write_json(root / 'runtime.json', manifest)
+        (root / 'preparing.json').unlink()
+        launched = [side for side in ('client', 'server') if auth.get(side + 'Launch')]
+        warnings = patch_mod_warnings(root, launched) if loader == 'cleanroom' else []
+        return {'status': 'prepared', 'root': str(root), 'inputs': len(entries), 'manifestSha256': sha256(root / 'runtime.json'), 'warnings': warnings}

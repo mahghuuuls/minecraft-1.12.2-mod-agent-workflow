@@ -1,6 +1,6 @@
 # Implementation
 
-For agent-executable packaged Cleanroom checks selected by the approved verification plan, follow [Isolated Cleanroom Validation](../procedures/isolated-cleanroom-validation.md). Preserve this stage's issue criteria, evidence labels and review checkpoints. The dedicated-server development instructions below govern the development runtime; the isolated runner has its own console and separate game directories.
+For agent-executable packaged Cleanroom checks selected by the approved verification plan, follow [Isolated Cleanroom Validation](../procedures/isolated-cleanroom-validation.md). Use [disk budgets and queues](../tools/cleanroom-runtime/README.md#disk-budgets-and-queues) across validation campaigns, including parallel agents and evidence capture. Preserve this stage's issue criteria, evidence labels and review checkpoints. The dedicated-server development instructions below govern the development runtime; the isolated runner has its own console and separate game directories.
 
 ## Purpose
 

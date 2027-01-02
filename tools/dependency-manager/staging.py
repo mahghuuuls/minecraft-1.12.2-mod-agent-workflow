@@ -1,7 +1,6 @@
 """Offline adapter for a locked, independently provisioned Minecraft 1.12.2 runtime."""
 from pathlib import Path
 import re
-import shutil
 import sys
 import uuid
 
@@ -204,44 +203,50 @@ def prepare_locked(store,prior,preview,metrics):
     check_paths(root,[p['target'] for p in lock['placements']]+list(generated))
     count = sum(lock['artifacts'][p['artifact']]['bytes'] for p in lock['placements']
                 if roles.get(p['target'])!='installer')
-    require(shutil.disk_usage(workspace).free>=count, "insufficient staging space")
-    operation = uuid.uuid4().hex
-    work = directory(store.home/'evidence'/operation,True)
-    metrics['operationId'] = operation
-    profile,expected = build_profile(store,lock,files,base,roles,work,metrics)
-    for side in SIDES:
-        arguments(root,profile,cp,side)
-    profile_file = work/'profile.json'
-    publish_bytes(profile_file,canonical(profile),before_publish=live,publication=store.publication)
-    with writer(store.home/'preparations'/(name+'.lock')),store.publication():
+    sys.path.append(str(TOOLS/'cleanroom-runtime'))
+    from disk_budget import Budget
+    with Budget('staging', [(store.home, count + 16 * 1024**2)], runtime=root) as budget:
+        budget.data['inputBytes'] = count
+        operation = uuid.uuid4().hex
+        work = directory(store.home/'evidence'/operation,True)
+        metrics['operationId'] = operation
+        profile,expected = build_profile(store,lock,files,base,roles,work,metrics)
+        # All aliases are on disk. Only the receipt/inspection allowance remains here.
+        budget.data['viewBytes'] = metrics.get('viewBytes',0)
+        budget.progress(count, store.home)
+        for side in SIDES:
+            arguments(root,profile,cp,side)
+        profile_file = work/'profile.json'
+        publish_bytes(profile_file,canonical(profile),before_publish=live,publication=store.publication)
+        with writer(store.home/'preparations'/(name+'.lock')),store.publication():
+            live()
+            require(not root.exists(), "runtime name already in use")
+            result = import_runtime(profile_file,workspace,name)
+        require(result.get('status')=='prepared' and result['root']==str(root), "unexpected importer result")
+        metrics['stagedBytes'] = count
+        manifest = result['manifestSha256']
         live()
-        require(not root.exists(), "runtime name already in use")
-        result = import_runtime(profile_file,workspace,name)
-    require(result.get('status')=='prepared' and result['root']==str(root), "unexpected importer result")
-    metrics['stagedBytes'] = count
-    manifest = result['manifestSha256']
-    live()
-    hashes = staged(root,profile,cp,expected,generated,manifest)
-    require(result['inputs']==len(expected), "inconsistent importer input count")
-    check_children(root,lock)
-    inspections = {s:inspect_side(root,s,lock,expected,controls) for s in SIDES}
-    grants = {key:store.grant_digest(key) for key in store.sharing.used} if store.sharing else {}
-    receipt = dict(schema=1,status='prepared',operationId=operation,revision=revision,policyDigest=store.policy_digest,
-                   refreshScope=refresh_scope(store),profileName=lock['profile'],
-                   recipeDigest=lock['recipeDigest'],bindingDigest=store.binding_hash,
-                   inventoryDigest=store.binding['inventoryDigest'],profileDigest=fingerprint(profile),
-                   manifestSha256=manifest,root=str(root),files=hashes,inspection=inspections,grants=grants,
-                   viewBytes=metrics.get('viewBytes',0),stagedBytes=count)
-    with writer(pointer(store).with_suffix('.lock')),writer(store.profile(lock['profile'])/'writer.lock'):
-        live()
-        require(sha(profile_file)==fingerprint(profile), "preparation profile changed")
-        require({p.relative_to(root).as_posix():sha(p) for p in tree(root)}==hashes, "post-inspection drift")
-        binding(store,lock,files)
-        for item in files.values():
-            require(store.lookup(item)[0], "source no longer available")
-        publish_ready(store,work,receipt,live)
-    return dict(operationId=operation,receiptDigest=fingerprint(receipt),manifestSha256=manifest,
-                revision=revision,placements=len(expected),generatedCount=len(generated))
+        hashes = staged(root,profile,cp,expected,generated,manifest)
+        require(result['inputs']==len(expected), "inconsistent importer input count")
+        check_children(root,lock)
+        inspections = {s:inspect_side(root,s,lock,expected,controls) for s in SIDES}
+        grants = {key:store.grant_digest(key) for key in store.sharing.used} if store.sharing else {}
+        receipt = dict(schema=1,status='prepared',operationId=operation,revision=revision,policyDigest=store.policy_digest,
+                       refreshScope=refresh_scope(store),profileName=lock['profile'],
+                       recipeDigest=lock['recipeDigest'],bindingDigest=store.binding_hash,
+                       inventoryDigest=store.binding['inventoryDigest'],profileDigest=fingerprint(profile),
+                       manifestSha256=manifest,root=str(root),files=hashes,inspection=inspections,grants=grants,
+                       viewBytes=metrics.get('viewBytes',0),stagedBytes=count)
+        with writer(pointer(store).with_suffix('.lock')),writer(store.profile(lock['profile'])/'writer.lock'):
+            live()
+            require(sha(profile_file)==fingerprint(profile), "preparation profile changed")
+            require({p.relative_to(root).as_posix():sha(p) for p in tree(root)}==hashes, "post-inspection drift")
+            binding(store,lock,files)
+            for item in files.values():
+                require(store.lookup(item)[0], "source no longer available")
+            publish_ready(store,work,receipt,live)
+        return dict(operationId=operation,receiptDigest=fingerprint(receipt),manifestSha256=manifest,
+                    revision=revision,placements=len(expected),generatedCount=len(generated))
 
 
 def pointer(store):

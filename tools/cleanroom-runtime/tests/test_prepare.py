@@ -15,10 +15,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # Its own folder: a measurement of another project must not hold these tests back (tools/quiet-time).
 QUIET = tempfile.TemporaryDirectory(prefix='cleanroom-runtime-tests-quiet-')
 os.environ['MINECRAFT_MOD_AGENT_QUIET_TIME_ROOT'] = QUIET.name
+os.environ['MINECRAFT_MOD_AGENT_DISK_ROOT'] = str(Path(QUIET.name) / 'disk')
 from common import read_json, sha256, write_json, RuntimeErrorDetail
-from prepare import prepare, MAIN, CLIENT_TWEAKER, SERVER_TWEAKER
+from prepare import prepare as prepare_runtime, MAIN, CLIENT_TWEAKER, SERVER_TWEAKER
 from refresh import refresh
 from session import Ownership, Session, read_manifest
+
+
+def prepare(profile, workspace, name):
+    # Independent profile fixtures are prepared for inspection, not a shared execution queue.
+    with patch.dict(os.environ, {'MINECRAFT_MOD_AGENT_SLOT': name}):
+        return prepare_runtime(profile, workspace, name)
 
 
 class PrepareTests(unittest.TestCase):

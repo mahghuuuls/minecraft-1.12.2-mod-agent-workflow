@@ -600,11 +600,27 @@ class Session:
             self.record('owner-wait-released', side=side, contains=step['contains'])
 
     def run(self):
+        from disk_budget import Budget, GROWTH
         check_tree(self.root)
+        need = int(os.environ.get(GROWTH, 1024**3))
+        require(need > 0, 'Session growth estimate must be positive')
+        with Budget('session', [(self.root, need)], runtime=self.root, watch=self.root) as budget:
+            budget.data['reuse'] = (self.root / 'evidence').is_dir()
+            result = self.supervise(budget)
+            budget.failed = result['status'] != 'passed'
+            for event in self.events:
+                if event['event'] == 'ready':
+                    budget.data['readySeconds'] = (datetime.datetime.fromisoformat(event['time']).timestamp()
+                                                   - budget.data['started'])
+                    break
+            return result
+
+    def supervise(self, budget):
         ownership = Ownership(self.root, self.evidence)
         errors = []
         self.job = None
         try:
+            budget.started_session()
             self.evidence.mkdir(parents=True)
             require(read_manifest(self.root) == self.manifest, 'Runtime changed before session acquired ownership; retry with the intended build')
             write_json(self.evidence / 'plan.json', self.plan)

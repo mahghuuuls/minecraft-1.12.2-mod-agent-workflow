@@ -1,5 +1,7 @@
 # Evidence Pack Tool
 
+For a validation campaign, budget the output and temporary copies before capture and record capture duration using [campaign measurements](../cleanroom-runtime/README.md#campaign-measurements). Preserve the source until capture and verification succeed. A low disk warning grants no permission to discard evidence.
+
 This dependency-free PowerShell tool captures a mechanically consistent evidence checkpoint for a Minecraft 1.12.2 mod project. It ties files, selected runtime installations, JUnit totals, JAR inventory and SHA-256 identities to one Git commit and tree.
 
 The tool does not decide whether an acceptance criterion passed, assign `observed` / `inspected` / `inferred` labels, interpret logs, update issue status, or replace independent review. Those responsibilities remain in `stages/7-implementation.md`.

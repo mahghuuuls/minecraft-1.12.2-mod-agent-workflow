@@ -12,6 +12,52 @@ Prepare cached, hash-pinned Minecraft 1.12.2 Cleanroom or standard Forge files i
 
 This version imports existing files. It does not install Java, download Minecraft, authenticate accounts, migrate Gradle templates or launch an owner's pack. Missing or changed inputs produce errors before destination creation. It uses a local offline identity on a server bound to `127.0.0.1`; it is not an online multiplayer launcher. The client needs a logged-in graphical Windows session. A selected mod may perform its own downloads or write user-level caches; this tool is an isolation convention for game directories, not a sandbox for untrusted mod code.
 
+## Disk budgets and queues
+
+Before staging, give each campaign a unique project and run identifier. Carry it through the preparation, session, capture and retirement processes, including any host-run environment. Check every local drive that will grow, including temporary storage. Use the same Windows account for cooperating agents.
+
+```powershell
+$env:MINECRAFT_MOD_AGENT_CAMPAIGN = 'example-imp014-attempt2'
+$disk = './tools/cleanroom-runtime/disk_budget.py'
+py -3 -I -B $disk status --drive C:/
+```
+
+### Admission
+
+The registry in `%USERPROFILE%\.minecraft-1.12.2-mod-agent\disk` serializes decisions across participating checkouts. Each operation claims its drives together. For each drive, subtract live outstanding growth and the proposed growth from current free bytes. A watched operation reduces its outstanding claim by observed net allocation above its start, down to zero. Unwatched drives keep the whole claim until exit. Disk usage already includes retained files. A process lock releases on exit or crash. The next registry access clears abandoned claims. Check interrupted jobs for surviving children, incomplete output and runtime locks before resuming. Never clear runtime locks based on a disk lease. Reserve `MINECRAFT_MOD_AGENT_DISK_ROOT` overrides for disposable tests only.
+
+Use the most restrictive applicable row. Respect stricter owner limits. These thresholds use drive capacity and decimal GB.
+
+| Projected free after reservations | Action |
+| --- | --- |
+| Above 15% and above 20 GB | Run one session and prepare at most one waiting installation per approved execution slot. |
+| At or below 15% | Conserve space. Stop prefetch. Reuse compatible installations and retire eligible groups before any more preparation. The guard refuses preparation during a participating session on that drive. |
+| At or below 10% | Also serialize preparation across checkouts on that drive. Defer optional downloads, large captures and archives. Estimate the next required operation again. |
+| At or below 5% or at or below 20 GB | Critical. Refuse new budgeted growth, tell the owner the drive, free bytes, outstanding and requested bytes, and preserve safe shutdown. Run only eligible recovery or cleanup. Check again before resuming. |
+
+The default slot covers one workspace runtime directory. Keep the same `MINECRAFT_MOD_AGENT_SLOT` throughout preparation and execution. Use another stable slot name only for genuine, independently approved parallel execution capacity. A successful preparation occupies the waiting place until the session owns that installation or it is retired. A refused launch still requires inspection. Do not create slots per test, stage a matrix up front or use stopped installations as a second queue. Keep reusable profiles and work still required for review, reproduction or comparison. Follow [retirement rules](../../procedures/cleanup-validation-workspace.md#retiring-completed-runtimes) at group boundaries and on pressure. No disk warning authorizes extra deletion.
+
+Direct preparation covers input bytes plus 64 MiB. Managed preparation also reserves a separate staging allowance on the store drive. Sessions reserve 1 GiB by default. Set `MINECRAFT_MOD_AGENT_SESSION_BYTES` to a positive estimate for the whole plan including worlds, snapshots, logs and shutdown margin. Raise it before large scenarios. Admission is cooperative. Other accounts, unwrapped tools, legacy checkouts and unexpected growth can still consume space. The monitor warns on critical free space during a job. It never kills a running JVM.
+
+### Campaign measurements
+
+Wrap other substantial writers such as evidence capture, build, archive, refresh and acquisition with `run`. Repeat `--need PATH BYTES` for each output and scratch drive. Use a conservative peak estimate including temporary copies. Give `--watch` an operation-owned output directory so unrelated growth cannot release a reservation early. The wrapper executes the argument list after `--` and returns the child exit code. For example, replace the illustrative estimate, paths and spec with the campaign's own values.
+
+```powershell
+py -3 -I -B $disk run --label capture --need workspace 536870912 --watch workspace/validation/campaigns/imp014 -- powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/evidence-pack/evidence-pack.ps1 capture -Spec workspace/validation/specs/IMP-014-final.json
+```
+
+For a whole campaign, start the measurement before the first staging operation. Run the existing driver under the following wrapper. Zero additional bytes applies only to a driver whose growing children each reserve their own space. Budget any other writes separately. For interactive work, wrap each uninterrupted group and record gaps between groups. Always check the exit status before proceeding.
+
+```powershell
+py -3 -I -B $disk run --label campaign --need workspace 0 --watch workspace -- powershell.exe -NoProfile -File ./campaign-driver.ps1
+py -3 -I -B $disk report --campaign $env:MINECRAFT_MOD_AGENT_CAMPAIGN --summary
+```
+
+Without `--summary` the report gives operation records from local `metrics.jsonl`. Save the relevant summary with the campaign. Compare each watched start, sampled peak and end, minimum free by drive, prepared input and retired logical bytes, reuse count, copy including hash verification, time to first ready, total session, capture and retirement durations. The remaining session time includes test actions and shutdown. Managed staging includes its child preparation. Use campaign elapsed time for wall time and keep nested durations and overlapping peaks separate. Missing envelopes mean no whole-campaign measurement. Flag crashes, sample errors and missing intervals.
+
+Sampling runs at entry, roughly every five seconds and exit. Allocation estimates round each file's compressed size to 4 KiB and skip reparse entries. Small files, hard links, other allocation units and short peaks limit accuracy. Use actual drive free space for admission. Avoid overlapping scans with sensitive timings and record any monitoring overhead.
+
 ## Prepare A Profile
 
 Start with [profile.example.json](examples/profile.example.json), or [profile.forge.example.json](examples/profile.forge.example.json) for standard Forge. Replace its paths and hashes with verified local inputs. Keep the completed profile under the project's ignored workspace. The example deliberately does not grant consent.
@@ -198,6 +244,23 @@ Both modes refuse, and remove nothing, when any check fails:
 `apply` checks that the folder is this tool's runtime before it writes its own `active.lock` there, and holds that lock from its checks to the removal, so no session or refresh can start in between. It then copies `runtime.json` and `profile.json` to the records folder through a temporary file renamed into place, so a failed copy leaves no partial record, and reads them back. It removes every file and folder of the runtime (read-only files too), reading each entry just before it removes or enters it: a link or junction that appeared after the checks stops the removal there, and is neither entered nor removed. It then runs the pack's `verify` again. Its log entry gives the path, the reason, the files and bytes removed, the `runtime.json` SHA-256, where the pack keeps the evidence and both verification results. When the evidence-pack tool is not beside this one, the result and the log say that the pack was not verified, so verify it by hand. A pack that no longer verifies after the removal makes the command fail; the log records it. A removal that stops partway logs an incomplete entry and leaves `active.lock` in the folder for inspection. When the log entry cannot be written after the removal, the command says on stderr and in its result (`logError`) that the runtime was removed but the entry is missing, and fails; add the entry by hand. Exit zero means `plan` found every check passed, or `apply` removed the runtime with no failed verification; exit one means a refusal or a failure.
 
 World saves, logs and configurations outside `evidence/` go with the runtime. Copy anything there that a later step needs into the pack or the staging folder first. `retire` never touches a folder without this tool's manifest, such as a development client folder. Those stay under the procedure's rules.
+
+### Retire a batch
+
+Prefer `retire-batch` for 2 to 64 eligible sibling installations with **one sealed owning pack**. Pass each exact root separately. Use the same records, log and reason rules as single retirement. Example from the checkout root, with project-specific paths substituted before use.
+
+```powershell
+$group = @('--root','C:/work/example/workspace/runtime/campaign-a','--root','C:/work/example/workspace/runtime/campaign-b',
+           '--pack','C:/work/example/workspace/validation/campaigns/checks/manifest.json',
+           '--records','C:/work/example/workspace/validation/staging/checks/retired-runtimes',
+           '--log','C:/work/example/workspace/validation/cleanup/checks-retirement.md',
+           '--reason','Comparison finished and evidence verified')
+py -3 -I -B ./tools/cleanroom-runtime/runtime.py retire-batch plan @group
+```
+
+Inspect every path and pack identity, recovery inputs, dependency decisions and `planSha256`. Only then use `retire-batch apply @group --plan-sha256 <digest>` with the exact same arguments. Plan verifies the whole pack once. Apply takes all installation locks, repeats preflight and checks the preview digest before deletion. It verifies the whole pack before and after the group. Each member still gets a process check, lock and inventory checks, matching retained manifest and evidence bytes, preserved records and an individual log entry.
+
+A batch stops on error. Completed removals stay removed. Read the individual entries and final verification line. Treat a missing or failed final verification as unresolved. Recheck the pack and remaining roots before a new plan. Inspect interrupted removals and locks manually. Keep the single command for one installation or an unused installation without a pack.
 
 ## Tests
 

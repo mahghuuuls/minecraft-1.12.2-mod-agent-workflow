@@ -4,6 +4,7 @@
 runtime's lock, copies runtime.json and profile.json aside, removes the folder, appends a log entry and verifies the
 pack again. Any failed check refuses the retirement before anything is copied or removed."""
 import datetime
+import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -164,7 +165,7 @@ def retained_path(pack, value):
     return path
 
 
-def pack_coverage(root, pack_manifest):
+def pack_coverage(root, pack_manifest, cache=None):
     """The pack folder prefix that holds this runtime's runtime.json and every evidence file, byte for byte."""
     pack = pack_manifest.parent
     outside(root, pack, 'evidence pack')
@@ -175,10 +176,16 @@ def pack_coverage(root, pack_manifest):
     require(bool(recorded), 'the pack manifest.sha256 has an unexpected format')
     manifest_hash = sha256(pack_manifest)
     require(recorded.group(1).lower() == manifest_hash, 'the pack manifest.json does not match its manifest.sha256')
-    entries = {}
-    for entry in read_json(pack_manifest).get('files', []):
-        retained_path(pack, entry['retainedPath'])
-        entries[entry['retainedPath']] = (int(entry['bytes']), entry['sha256'].lower())
+    if cache:
+        require(manifest_hash in cache, 'Owning manifest changed during batch')
+        entries = cache[manifest_hash]
+    else:
+        entries = {}
+        for entry in read_json(pack_manifest).get('files', []):
+            retained_path(pack, entry['retainedPath'])
+            entries[entry['retainedPath']] = (int(entry['bytes']), entry['sha256'].lower())
+        if cache is not None:
+            cache[manifest_hash] = entries
     record = (root / 'runtime.json').stat().st_size, sha256(root / 'runtime.json')
     evidence = {'evidence/' + path: identity for path, identity in inventory(root / 'evidence').items()}
     prefixes = sorted(path[:-len('runtime.json')] for path, identity in entries.items()
@@ -256,7 +263,7 @@ def probe_log(log):
         raise RuntimeErrorDetail(f'the log cannot be written: {log} ({exc})') from exc
 
 
-def check(root, pack, records, log, expected_sha256, token=None):
+def check(root, pack, records, log, expected_sha256, token=None, *, cache=None, processes=None):
     """Every check before a retirement; returns the facts the plan reports. Raises on the first refusal."""
     root, manifest_sha256 = identify(root, expected_sha256, token)
     check_tree(root)
@@ -274,11 +281,11 @@ def check(root, pack, records, log, expected_sha256, token=None):
                f'a different {name} is already kept at {target}')
     log_writable(log)
     if pack:
-        coverage = pack_coverage(root, pack)
+        coverage = pack_coverage(root, pack, cache)
     else:
         coverage = None
         require(not inventory(root / 'evidence'), 'the runtime holds session evidence, so name its owning pack with --pack')
-    names = processes_naming(root, list_processes())
+    names = processes_naming(root, list_processes() if processes is None else processes)
     require(not names, 'a running process names the runtime folder: ' + ', '.join(names) + ' (nothing was stopped)')
     return {'root': root, 'manifestSha256': manifest_sha256, 'records': records, 'log': log, 'pack': coverage}
 
@@ -432,3 +439,89 @@ def retire(mode, root, pack, records, log, reason, expected_sha256=None):
     if errors:
         result.update(status='failed', error=' '.join(errors))
     return result
+
+
+def batch_inventory(root):
+    """Bind the preview to the files on disk, including writes that leave the size unchanged."""
+    rows = sorted((path.relative_to(root).as_posix(), st.st_size, st.st_mtime_ns, st.st_ino)
+                  for path, st in walk_files(root) if path != root / 'active.lock')
+    return len(rows), sum(row[1] for row in rows), digest_rows(rows)
+
+
+def digest_rows(rows):
+    return hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+
+
+def retire_batch(mode, roots, pack, records, log, reason, preview=None):
+    """One owning pack. Hold all locks through preflight and recheck each runtime before removal."""
+    require(mode in ('plan', 'apply') and 1 <= len(roots) <= 64, 'Expected 1 to 64 runtimes')
+    require(reason.strip() and not any(c in reason for c in '\r\n'), 'Give a one-line reason')
+    roots = sorted(plain_path(p) for p in roots)
+    require(len(set(roots)) == len(roots) and len({p.parent for p in roots}) == 1,
+            'Use distinct runtimes in one workspace')
+    pack = plain_path(pack)
+    require(pack.name == 'manifest.json', 'Use a sealed owning pack')
+    for path in (pack, plain_path(records), plain_path(log)):
+        outside(roots[0].parent, path, 'batch output or pack', 'runtime area')
+    locks, cache, plans = {}, {}, []
+    completed = []
+    removing = None
+    try:
+        if mode == 'apply':
+            require(preview, 'Use --plan-sha256 from retire-batch plan')
+            for root in roots:
+                identify(root, None)
+                locks[root] = take_lock(root)
+        processes = list_processes()
+        for root in roots:
+            facts = check(root, pack, records, log, None, locks.get(root, (None, None))[1],
+                          cache=cache, processes=processes)
+            files, size, inventory_hash = batch_inventory(root)
+            plans.append(dict(describe(facts, files, size), inventory=inventory_hash,
+                              profile=sha256(root / 'profile.json')))
+        pin = digest_rows([plans, reason])
+        require(mode == 'plan' or pin == preview, 'Batch changed since preview. Plan again.')
+        before = verify_pack(facts['pack'], 'before')
+        require(before == 'verified', 'Batch requires a working evidence-pack verifier')
+        if mode == 'plan':
+            return dict(status='plan', planSha256=pin, wouldRemove=plans, reason=reason)
+        probe_log(plain_path(log))
+        for root, row in zip(roots, plans):
+            dest = Path(row['records'])
+            dest.mkdir(parents=True, exist_ok=True)
+            for name in RECORDS:
+                copy_record(root / name, dest / name)
+        # A failed or interrupted batch leaves a durable per-root trail. No after-check is claimed early.
+        try:
+            for root, row in zip(roots, plans):
+                lock, token = locks[root]
+                facts = check(root, pack, records, log, row['manifestSha256'], token, cache=cache)
+                files, size, inventory_hash = batch_inventory(root)
+                require(inventory_hash == row['inventory'] and sha256(root / 'profile.json') == row['profile'],
+                        f'Changed during batch: {root}')
+                require(facts['pack']['manifestSha256'] == row['pack']['manifestSha256'], 'Pack changed')
+                removing = root
+                try:
+                    remove_tree(root, lock)
+                except Exception as exc:
+                    log_entry(facts['log'], facts, 0, 0, reason, (before, 'pending'),
+                              f'INCOMPLETE batch {pin}, inspect remaining files: {exc}')
+                    raise
+                removing = None
+                completed.append(str(root))
+                error = log_entry(facts['log'], facts, files, size, reason, (before, 'batch pending'),
+                                  f'removed in batch {pin}')
+                require(not error, f'Runtime removed, log failed: {root}: {error}')
+        finally:
+            after = verify_pack(facts['pack'], 'after')
+            if sha256(pack) != plans[0]['pack']['manifestSha256']:
+                after = 'FAILED: batch pack changed'
+            with plain_path(log).open('a', encoding='utf8') as stream:
+                stream.write(f'\nBatch {pin} removed {len(completed)}/{len(roots)}. Final verification {after}.\n')
+            require(after == 'verified', f'After removal of {completed}, verification failed: {after}')
+        return dict(status='retired', removed=completed, bytes=sum(p['bytes'] for p in plans),
+                    planSha256=pin, packVerification=dict(before=before, after=after))
+    finally:
+        for root, (lock, token) in locks.items():
+            if root != removing and lock.exists() and (read_json(lock) or {}).get('token') == token:
+                lock.unlink()

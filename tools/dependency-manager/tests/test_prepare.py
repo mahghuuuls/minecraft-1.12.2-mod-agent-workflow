@@ -1,5 +1,6 @@
 """Exercise the unmodified Windows importer and inspector without a runnable JVM."""
 import io
+import os
 import json
 from pathlib import Path
 import shutil
@@ -171,7 +172,9 @@ class Prepare(Fixture):
         self.assertEqual([str(self.libs)],data['libraryRoots'])
         self.assertEqual(str(self.assets),data['assets'])
         self.assertFalse(list((self.a/'workspace/dependency-manager/work').glob('*/view/libraries')))
-        legacy = staging.import_runtime(profile,self.a/'workspace','unmanaged')
+        # Independent importer comparison, neither fixture executes.
+        with patch.dict(os.environ, {'MINECRAFT_MOD_AGENT_SLOT': 'unmanaged'}):
+            legacy = staging.import_runtime(profile,self.a/'workspace','unmanaged')
         self.assertEqual('prepared',legacy['status'])
         for path in (self.dest,Path(legacy['root'])):
             manifest = json.loads((path/'runtime.json').read_bytes())

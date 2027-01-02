@@ -21,6 +21,7 @@ sys.path.insert(0, str(TOOL))
 # Its own folder: a measurement of another project must not hold these tests back (tools/quiet-time).
 QUIET = tempfile.TemporaryDirectory(prefix='cleanroom-runtime-tests-quiet-')
 os.environ['MINECRAFT_MOD_AGENT_QUIET_TIME_ROOT'] = QUIET.name
+os.environ['MINECRAFT_MOD_AGENT_DISK_ROOT'] = str(Path(QUIET.name) / 'disk')
 from common import RuntimeErrorDetail, check_tree, plain_path, relative, separate, sha256, verify_file, write_json
 from prepare import allowed, java_args
 from session import Game, Ownership, Session, maybe_json, read_java_args, validate_plan, wait_until

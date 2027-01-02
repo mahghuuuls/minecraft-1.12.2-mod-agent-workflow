@@ -39,6 +39,12 @@ def main():
     retiring.add_argument('--log', required=True, help='retirement log file to append to')
     retiring.add_argument('--reason', required=True, help='one line for the log')
     retiring.add_argument('--sha256', help="runtime.json's SHA-256 as recorded at its prepare")
+    batch = sub.add_parser('retire-batch', help='retire a bounded group covered by one pack')
+    batch.add_argument('mode', choices=('plan', 'apply'))
+    batch.add_argument('--root', action='append', required=True)
+    for name in ('pack', 'records', 'log', 'reason'):
+        batch.add_argument('--' + name, required=True)
+    batch.add_argument('--plan-sha256')
     args = parser.parse_args()
     try:
         if platform.system() != 'Windows':
@@ -51,9 +57,15 @@ def main():
             elif args.action == 'refresh':
                 from refresh import refresh
                 result = refresh(args.root, args.jar, args.from_sha256, args.sha256)
-            elif args.action == 'retire':
-                from retire import retire
-                result = retire(args.mode, args.root, args.pack, args.records, args.log, args.reason, args.sha256)
+            elif args.action in ('retire', 'retire-batch'):
+                from retire import retire, retire_batch
+                from disk_budget import measure_retirement
+                def operation():
+                    common = (args.mode, args.root, args.pack, args.records, args.log, args.reason)
+                    if args.action == 'retire':
+                        return retire(*common, args.sha256)
+                    return retire_batch(*common, args.plan_sha256)
+                result = operation() if args.mode == 'plan' else measure_retirement(operation)
             else:
                 from session import Session
                 result = Session(args.root, plan).run()

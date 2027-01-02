@@ -17,6 +17,10 @@ Schema 1 uses `minecraft` 1.12.2, `loader` cleanroom or forge, and `purpose` min
 
 JSON goes to stdout. Readable decisions go to stderr. Exit codes are 0 for success, 2 for missing inputs, 3 for missing scope, 4 for invalid or conflicting input, 5 for integrity failures, 6 for contention and 7 for unexpected failures. A nonzero result must not advance a run. Disk estimates are logical bytes before deduplication of runtime copies. They exclude generated game files.
 
+## Validation disk use
+
+Use the runtime [disk budgets and queues](../cleanroom-runtime/README.md#disk-budgets-and-queues). Managed preparation reserves the estimated placements plus 16 MiB on the store drive during staging. Once aliases are written, staging keeps only the 16 MiB allowance. The child importer separately reserves the runtime copy. A managed session uses the same execution slot and growth guard as direct sessions. Keep the campaign and slot consistent. Budget acquisition, imports and other large writes via the external wrapper. After a failed inspection keep the failed installation and receipts for diagnosis. A released reservation gives no permission to run it.
+
 ## Storage and profile locks
 
 For an approved project keep controller inputs under `workspace/`. Given reviewed local files, run this read-only plan from the workflow checkout. If sharing was selected, add the approved `--shared DIRECTORY`. Supply all applicable protected roots and source aliases throughout the operation.

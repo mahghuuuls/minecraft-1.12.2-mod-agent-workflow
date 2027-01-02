@@ -17,6 +17,7 @@ sys.path.insert(0, str(TOOL))
 # Its own folder: a measurement of another project must not hold these tests back (tools/quiet-time).
 QUIET = tempfile.TemporaryDirectory(prefix='cleanroom-runtime-tests-quiet-')
 os.environ['MINECRAFT_MOD_AGENT_QUIET_TIME_ROOT'] = QUIET.name
+os.environ['MINECRAFT_MOD_AGENT_DISK_ROOT'] = str(Path(QUIET.name) / 'disk')
 from common import RuntimeErrorDetail, write_json  # noqa: E402
 import retire  # noqa: E402
 
@@ -54,6 +55,86 @@ class RetireTests(unittest.TestCase):
         self.records = self.workspace / 'validation/staging/retired-runtimes'
         self.log = self.workspace / 'validation/cleanup/retirement.md'
         self.build_pack()
+
+    def second(self):
+        other = self.root.with_name('cyc-z-second')
+        (other / 'client').mkdir(parents=True)
+        (other / 'server').mkdir()
+        write_json(other / 'runtime.json', dict(self.manifest, root=str(other)))
+        write_json(other / 'profile.json', {'schema': 1, 'minecraft': '1.12.2'})
+        self.build_pack(extra={'runtime/cyc-z-second/runtime.json': (other / 'runtime.json').read_bytes()})
+        return other
+
+    def batch(self, other, pin=None):
+        return retire.retire_batch('apply' if pin else 'plan', [self.root, other], self.pack / 'manifest.json',
+                                   self.records, self.log, 'both sessions finished', pin)
+
+    def test_batch_once_per_boundary(self):
+        other = self.second()
+        with patch.object(retire, 'run_verifier', wraps=retire.run_verifier) as spy:
+            pin = self.batch(other)['planSha256']
+            self.assertEqual(1, spy.call_count)
+            result = self.batch(other, pin)
+            self.assertEqual(3, spy.call_count)
+        self.assertEqual(len(result['removed']), 2)
+        for root in (other, self.root):
+            self.assertFalse(root.exists())
+            self.assertTrue((self.records / root.name / 'profile.json').exists())
+        self.assertIn('Final verification verified', self.log.read_text())
+
+    def test_batch_after_failure_preserves_records_and_reports_removals(self):
+        other = self.second()
+        ok = {'ok': True, 'output': ['Evidence pack verified']}
+        failed = {'ok': False, 'output': ['Retained file missing']}
+        with patch.object(retire, 'run_verifier', side_effect=[ok, ok, failed]):
+            pin = self.batch(other)['planSha256']
+            with self.assertRaisesRegex(RuntimeErrorDetail, 'After removal.*Retained file missing'):
+                self.batch(other, pin)
+        self.assertIn('removed 2/2. Final verification FAILED', self.log.read_text())
+        for root in (other, self.root):
+            self.assertTrue((self.records / root.name / 'runtime.json').is_file())
+
+    def test_batch_refuses_unavailable_verifier_or_bad_preview(self):
+        other = self.second()
+        with patch.object(retire, 'run_verifier', return_value=None):
+            with self.assertRaisesRegex(RuntimeErrorDetail, 'working evidence-pack verifier'):
+                self.batch(other)
+            with self.assertRaisesRegex(RuntimeErrorDetail, 'changed since preview'):
+                self.batch(other, '0' * 64)
+        for root in (other, self.root):
+            self.assertTrue(root.is_dir())
+            self.assertFalse((root / 'active.lock').exists())
+        self.assertFalse(self.records.exists())
+
+    def test_batch_lock_and_changed_inventory(self):
+        other = self.second()
+        with patch.object(retire, 'run_verifier', return_value={'ok': True, 'output': ['Evidence pack verified']}):
+            pin = self.batch(other)['planSha256']
+            (other / 'active.lock').touch()
+            with self.assertRaisesRegex(RuntimeErrorDetail, 'active.lock'):
+                self.batch(other, pin)
+            self.assertFalse((self.root / 'active.lock').exists())
+            (other / 'active.lock').unlink()
+            (other / 'log').touch()
+            with self.assertRaisesRegex(RuntimeErrorDetail, 'changed since preview'):
+                self.batch(other, pin)
+            self.assertTrue(self.root.exists())
+            self.assertTrue(other.exists())
+
+    def test_batch_stops_on_changed_retained_bytes_and_keeps_unattempted_root(self):
+        other = self.second()
+        with patch.object(retire, 'run_verifier', return_value={'ok': True, 'output': ['Evidence pack verified']}):
+            pin = self.batch(other)['planSha256']
+            original = retire.remove_tree
+            def changed(root, lock):
+                original(root, lock)
+                (self.pack / 'runtime/cyc-z-second/runtime.json').write_bytes(b'changed')
+            with patch.object(retire, 'remove_tree', side_effect=changed):
+                with self.assertRaisesRegex(RuntimeErrorDetail, 'retained pack file differs'):
+                    self.batch(other, pin)
+        self.assertTrue(other.exists())
+        self.assertFalse((other / 'active.lock').exists())
+        self.assertIn('removed 1/2', self.log.read_text())
 
     def tearDown(self):
         for base, _, names in os.walk(self.tmp.name):
