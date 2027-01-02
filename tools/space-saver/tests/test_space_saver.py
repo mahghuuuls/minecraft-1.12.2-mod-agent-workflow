@@ -1,7 +1,9 @@
 import contextlib
+import hashlib
 import io
 import json
 import os
+import random
 from pathlib import Path
 import subprocess
 import sys
@@ -104,6 +106,38 @@ class SpaceSaverTest(unittest.TestCase):
         with patch.object(os, 'scandir', side_effect=PermissionError('unreadable')):
             self.assertEqual(3, self.run_tool('inventory'))
         self.assertIn('INCOMPLETE', self.out.getvalue())
+
+    def test_regions_use_deflate_only_for_smaller_payloads_and_restore_exactly(self):
+        prefix = 'server/world/region/'
+        padded = b'chunk' + bytes(4096 * 512)
+        noise = random.Random(37).randbytes(65536)
+        for name in ('one', 'two'):
+            self.file(f'runtime/{name}/{prefix}r.0.1.mca', padded)
+            self.file(f'runtime/{name}/{prefix}r.1.0.MCA', padded + name.encode())
+            self.file(f'runtime/{name}/{prefix}r.1.1.mca', noise)
+            self.file(f'runtime/{name}/{prefix}r.2.0.mca', b'')
+            self.file(f'runtime/{name}/untouched.zip', padded + b'zip')
+        expected = tree(self.work / 'runtime')
+        self.assertEqual(0, self.apply(), self.out.getvalue())
+        self.assertEqual(0, self.run_tool('verify'))
+        methods = {}
+        for path in space_saver.archives(self.store):
+            record = space_saver.read_map(path)
+            with zipfile.ZipFile(path) as archive:
+                for entry in archive.infolist():
+                    if entry.filename.startswith('o/'):
+                        key = entry.filename[2:]
+                        self.assertNotIn(key, methods)
+                        methods[key] = entry.compress_type
+                        if entry.compress_type == zipfile.ZIP_DEFLATED:
+                            self.assertLess(entry.compress_size, entry.file_size)
+            self.assertEqual(0, self.run_tool('restore', '--archive', str(path),
+                                             '--to', str(self.root / 'trial' / record['folder'])))
+        for payload in (padded, padded + b'one', padded + b'two'):
+            self.assertEqual(zipfile.ZIP_DEFLATED, methods[hashlib.sha256(payload).hexdigest()])
+        for payload in (noise, b'', padded + b'zip'):
+            self.assertEqual(zipfile.ZIP_STORED, methods[hashlib.sha256(payload).hexdigest()])
+        self.assertEqual(expected, tree(self.root / 'trial/runtime'))
 
     def test_font_cache_compression_preserves_distinct_variants(self):
         for name in ('one', 'two'):

@@ -32,7 +32,7 @@ ARCHIVES = 'validation/cleanup/space-saver'
 ASIDE = '.space-saver'
 LOCKS = ('active.lock', 'preparing.json')
 # Already compressed: deflating them again only costs time.
-STORED = ('.jar', '.zip', '.gz', '.png', '.ogg', '.mca', '.jpg', '.xz', '.7z')
+STORED = ('.jar', '.zip', '.gz', '.png', '.ogg', '.jpg', '.xz', '.7z')
 BLOCK = 1 << 20
 RESERVE = 1 << 28
 # What Gradle and RetroFuturaGradle write. Anything else under build/ was put there by someone and stays.
@@ -270,6 +270,21 @@ def remove(folder, files, folders):
         patient(os.rmdir, path)
 
 
+def region_compression(stream, size):
+    """Measure raw ZIP Deflate without buffering a whole region or changing its bytes."""
+    compressor = zlib.compressobj(zlib.Z_DEFAULT_COMPRESSION, zlib.DEFLATED, -15)
+    compressed = 0
+    try:
+        while chunk := stream.read(BLOCK):
+            compressed += len(compressor.compress(chunk))
+            if compressed >= size:
+                return zipfile.ZIP_STORED
+        compressed += len(compressor.flush())
+        return zipfile.ZIP_DEFLATED if compressed < size else zipfile.ZIP_STORED
+    finally:
+        stream.seek(0)
+
+
 def compression(item):
     """Keep generated font variants recoverable, even when their hashes differ."""
     name = item.replace('\\', '/').lower()
@@ -344,10 +359,14 @@ def write_archive(store, folder, name, known, folders, held, checked):
         with zipfile.ZipFile(part, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
             for value, item in fresh.items():
                 entry = zipfile.ZipInfo('o/' + value)
-                entry.compress_type = compression(item)
                 entry.file_size = known[item][1]
-                with open(os.path.join(base, item.replace('/', os.sep)), 'rb') as stream, archive.open(entry, 'w') as out:
-                    shutil.copyfileobj(stream, out, BLOCK)
+                with open(os.path.join(base, item.replace('/', os.sep)), 'rb') as stream:
+                    if item.lower().endswith('.mca'):
+                        entry.compress_type = region_compression(stream, entry.file_size)
+                    else:
+                        entry.compress_type = compression(item)
+                    with archive.open(entry, 'w') as out:
+                        shutil.copyfileobj(stream, out, BLOCK)
             archive.writestr('map.json', json.dumps(record))
         with open(part, 'rb+') as stream:
             os.fsync(stream.fileno())

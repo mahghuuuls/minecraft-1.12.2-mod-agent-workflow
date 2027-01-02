@@ -43,7 +43,7 @@ Run the read-only [space saver inventory](../tools/space-saver/README.md#use) be
 | Source, Git history, release JARs, approved artwork, documentation, final evidence and every pack a Done issue cites | Keep at the recorded paths until any [evidence supersession](#evidence-supersession) is complete. Preserve checksums and recovery instructions. |
 | Open or parked issues, unique reproductions, private inputs, profile grants and locks | Preserve exact copies and required paths. Include references from partner projects. If access to a partner record is unavailable, keep the affected files until checked. |
 | Generated test caches, routine logs and repeated diagnostics | Discard only under [automatic disposal](#automatic-disposal). Compress useful retained copies when worthwhile. |
-| Old worlds and generated regions | A seed alone cannot reproduce player actions or mod state. Preserve unique examples and unresolved cases. Explain the loss of replay and obtain a separate decision before discarding any retained history. |
+| Old worlds and generated regions | A seed alone cannot reproduce player actions or mod state. Preserve unique examples and unresolved cases. For retained worlds the [space saver](../tools/space-saver/README.md) automatically compresses new region objects when smaller. Existing archives require a separate migration decision. Explain the loss of replay and obtain a separate decision before discarding any retained history. |
 | Dependency views, input transcripts and provisioning copies | Follow the [separate review](#review-remaining-copies) below. A successful restore of a JAR does not establish that its current path is unused. |
 
 ### Review remaining copies

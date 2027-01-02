@@ -75,6 +75,8 @@ A folder stays, with the reason in the output, when it holds a lock (`active.loc
 
 An error before step 4 puts the folder back. After an interruption, run `apply` again with the same options: it finishes a half-removed folder, which keeps its `.space-saver` name until then. A leftover `running.lock` in the archive folder must be deleted by hand first, once no run is active.
 
+New Minecraft region objects (`.mca`, case insensitive) get a streaming Deflate size check. The writer uses Deflate only when the compressed payload is smaller. It stores empty or incompressible files unchanged. The check takes one additional read and bounded memory. Deduplication, original file hashes and restore maps stay the same. Existing ZIPs remain untouched.
+
 Generated `mcttf_fonts/*.bin` cache entries use ZIP BZIP2 when available. Other binary files retain the usual compression rules. Python without BZIP2 writes those cache entries with Deflate. Use a Python installation with BZIP2 support to read archives containing BZIP2 entries. Existing archives are never rewritten by this optimization.
 
 **The archives depend on each other.** A later one does not repeat a file that an earlier one holds. Keep the whole archive folder together; `verify` reads everything and reports a damaged archive, or one that `log.md` names but is missing. The log beside the archives gets a line for each folder as it is done.
