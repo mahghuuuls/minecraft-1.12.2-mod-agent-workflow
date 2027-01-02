@@ -37,6 +37,15 @@ Use this section only for questions the owner repeatedly answers the same way du
 - Preferred repository naming pattern:
 - Other setup answers:
 
+## Public Author Profiles
+
+Optional. List public author or organization pages for [related project discovery](../procedures/mod-catalog.md#public-author-profiles). Leave unused entries blank. Add a separate line for each additional profile. Keep credentials, private links and project inventories out of this section.
+
+- CurseForge:
+- Modrinth:
+- GitHub:
+- Other platform:
+
 ## Stage Transition Preferences
 
 Use [Stage Transition Preferences](../guidelines/process-control.md#stage-transition-preferences). Recommend All for first-time users. Save a choice here only when the owner authorizes reuse.

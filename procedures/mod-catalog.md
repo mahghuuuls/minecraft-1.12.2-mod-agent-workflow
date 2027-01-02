@@ -19,6 +19,16 @@ Use [gameplay dependency versions](../guidelines/project-defaults.md#gameplay-de
 
 Map the workflow decision to the [request stages and flags](../tools/dependency-manager/CATALOG.md#simulate-a-decision). For example, if a change cycle skipped research and adds a new optional partner, include that partner and its required edges in planning with `skippedResearch` enabled. Check its absence separately. A shared launcher maps to the shared route. A project sharing only a cache still uses the isolated route.
 
+## Public author profiles
+
+Use the optional **Public Author Profiles** section of the [local owner defaults](../guidelines/process-control.md#local-owner-defaults) to find related work. A project-specific instruction takes precedence. Skip this source when no profile is configured. If a listing is inaccessible, incomplete or ambiguous, continue with other evidence and mention the gap only when it affects a decision. Never infer that a project or feature is absent from a partial listing.
+
+During Feasibility Research, search the supplied public pages for terms from the approved concept, parent mods and affected systems. Follow plausible matches for Minecraft 1.12.2. Look for existing features, reusable libraries or APIs, optional integrations and conflicts. Compare relevant third-party alternatives under the same criteria. Stop once the decision is supported. Avoid a portfolio-wide audit or a recurring scan.
+
+Check each useful lead against its project page, release files, documentation or public source. Verify project identity, the author's role when relevant, supported versions and the specific capability. A profile listing alone cannot establish ownership, compatibility or a required dependency. In the existing research findings, link the supporting source, explain the practical consequence and identify remaining uncertainty. Reuse the finding in later stages unless the decision or evidence changes.
+
+Keep discoveries advisory. Use the ordinary scope, dependency, testing and release decisions. A public link grants no permission to inspect private repositories, read another checkout, contact another agent, acquire artifacts or change another project. Respect existing offline and access limits.
+
 ## Check releases
 
 1. Prepare one scope per profile and side. Identify roots by reviewed project key and publisher project ID. Include known required edges and preserve every requesting path. A capability, name or filename alone cannot identify a project. Resolve competing aliases explicitly. Keep private identities local.

@@ -126,6 +126,8 @@ Check, in this order:
 2. **Vanilla Minecraft 1.12.2 and the selected loader**, including existing config files, game rules, and data-driven behavior.
 3. **Existing mods** that a player looking for this behavior would plausibly already find.
 
+Include [related projects from public author profiles](../procedures/mod-catalog.md#public-author-profiles) in the existing-mod check when configured. Compare them with third-party options. Carry relevant APIs, integrations and conflicts into the library evaluation and record only findings that affect the decision.
+
 Record one classification per high-level feature:
 
 - **Not available:** nothing provides it. The concept stands as approved.

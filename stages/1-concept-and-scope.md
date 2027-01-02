@@ -73,6 +73,7 @@ Act as an alignment interviewer.
 - Treat the owner's first draft as raw input, not as final requirements or approved scope.
 - Use focused questions for branching scope decisions and compact decision packets for closely related low-risk boundaries or defaults.
 - Begin with the problem and intended experience.
+- If a known project or a [public author profile](../procedures/mod-catalog.md#public-author-profiles) suggests an obvious overlap, explain how extending that mod could serve the same goal. Leave technical verification to Feasibility Research and keep the proposed scope until the owner decides.
 - Use each answer to determine the next relevant question.
 - Challenge vague language, hidden assumptions, contradictions, and feature creep.
 - Present alternative interpretations when something is ambiguous.

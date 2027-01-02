@@ -108,6 +108,7 @@ Act as an onboarding coordinator.
 - Do not direct the user back to the README.
 - Treat owner defaults supplied through chat or attachments as first-class setup input, not as a user placement error.
 - When chat-provided owner defaults should persist across sessions, offer to save them in an owner-approved local defaults file.
+- Read any saved [public author profiles](../procedures/mod-catalog.md#public-author-profiles) for later discovery. Keep reusable links in the local defaults and project-only overrides in the existing setup notes. Do not infer accounts from usernames, require a profile or add a setup question when none is supplied.
 - When owner defaults approve shared documentation backups, use the verified mod ID for the folder when available. Follow [Project Documentation Backup](../procedures/documentation-backup.md#setup) for provisional IDs.
 - Explain only the immediate setup decision.
 - Use focused questions for branching setup constraints and compact decision packets for related defaults or overrides.
