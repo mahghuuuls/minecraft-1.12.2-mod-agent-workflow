@@ -94,7 +94,7 @@ One check covers moments that fall together. When nothing is new, continue witho
 
 **On request during a workflow.** The owner can ask for this check at any point of an active mod workflow, for example after a workflow update was pushed from another project. The request authorizes the fast-forward of step 2. Then:
 
-- Read the changed files that govern the current stage or checkpoint and the work still ahead, not only the first stage. Apply the new rules from the next step onward. Work already approved keeps its approval; a new rule that would change approved work is a backward transition under this file's rules, raised with the owner.
+- Read the changed files that govern the current stage or checkpoint and the work still ahead, not only the first stage. Apply the new rules from the next step onward. Work already approved keeps its approval; apply [Backward Transitions](#backward-transitions) if a new rule challenges it. Raise changed commitments with the owner.
 - During an active validation campaign, finish or close the campaign on the rules it started with, unless the owner chooses otherwise. Changing its rules mid-run mixes evidence gathered under two procedures.
 - [Refresh the running project](#refresh-a-running-project) even if the workflow revision is unchanged. Complete any required Project Setup amendment before the affected launch.
 - For a newer Toolkit release, whether or not the request names it, follow [Changing The Pinned Version](agent-diagnostics-toolkit.md#changing-the-pinned-version).
@@ -171,6 +171,7 @@ Create it when the first workflow begins. Record:
 - Approved output artifacts
 - Current implementation issue ID, when applicable. The issue file holds its status; do not restate per-issue statuses or per-issue commit lists here.
 - Blocking questions or decisions. When a blocking question is tracked as a `Type: Decision` implementation issue, reference that issue instead of restating it here.
+- [Return record](#resuming-a-correction) for each open correction, including any active AFK override
 - Manual publication state, when applicable
 
 Use these workflow and stage statuses:
@@ -181,7 +182,7 @@ Use these workflow and stage statuses:
 - **Approved**
 - **Needs Revision**
 
-These names are exact. Use **Awaiting Approval** when stage or workflow work is finished but still needs owner approval, and **Approved** after that approval. Do not use implementation-issue statuses such as **Review** or **Done**, or informal synonyms such as **Complete**, for workflow or stage status fields. A completed workflow is recorded as **Approved**; its current checkpoint may separately say that the project is in a release-ready pause state.
+These names are exact. Use **Awaiting Approval** when finished work still needs owner approval. Use **Approved** for explicit approval or recorded delegated acceptance under [Stage Transition Preferences](#stage-transition-preferences) or [Backward Transitions](#backward-transitions). Do not use implementation-issue statuses such as **Review** or **Done**, or informal synonyms such as **Complete**, for workflow or stage status fields. A completed workflow is recorded as **Approved**; its current checkpoint may separately say that the project is in a release-ready pause state.
 
 Record the disposition of each reusable stage for the active workflow. Dispositions explain routing and do not replace the status of an invoked stage. Each workflow defines its allowed disposition values.
 
@@ -216,6 +217,7 @@ Use this file to reduce context reconstruction after chat forks, context compact
 - Artifact root
 - Current issue ID, when applicable (never its status)
 - Next action and required approval
+- Pointer to the active return record, when applicable
 - Blocking questions
 - Deferred prerequisites
 - Owner-managed responsibilities
@@ -289,7 +291,7 @@ The preference covers the whole ordinary transition checkpoint, including accept
 
 - At a selected entry, finish the preceding stage, present its result and the next-stage briefing, and obtain explicit approval before continuing.
 - At an automatic entry, finish the preceding stage's artifacts, verification and required independent reviews, record acceptance under the owner's standing transition authorization, give a short briefing, and continue. Use **Approved** with an explicit note such as `via standing transition authorization, owner defaults approved <date>`. This records delegated acceptance, not personal owner review. Record the policy source and applicable project override in Project Setup and reference it in the ledger.
-- A skipped or carried-forward stage creates no entry checkpoint. Apply the preference to the actual next stage. On a return to an earlier stage, apply its entry preference after resolving the material decision that caused the return.
+- A skipped or carried-forward stage creates no entry checkpoint. Apply the preference to the actual next stage. For a correction within the current authorization, follow [Backward Transitions](#backward-transitions) instead of replaying entry preferences.
 - Automatic entry to Implementation uses [Implementation Approval For Named Issues](#implementation-approval-for-named-issues). Record the bounded ready issue group authorized by the completed plan and the standing transition preference. Issue readiness, verification, review, and owner-action checkpoints continue to follow that procedure.
 
 Project Setup approval, workflow selection/start, Change Intake and route approval, release-material and final artifact approval, and final workflow or cycle closure retain their explicit approval requirements. Final closure always requires owner approval, including after Release Presentation. External actions and Process Maintenance follow their own authorization rules. Ask for missing owner decisions or a material change to established scope, behavior, architecture, licensing, compatibility, ownership, or validation commitments before dependent work proceeds.
@@ -304,7 +306,7 @@ For an opted-in owner, offer Workflow Changes in a separate exchange after closu
 
 ## Stage Transition Briefing
 
-Before starting Project Setup, any reusable stage, or any workflow-specific approval checkpoint, present a short transition briefing. Apply [Stage Transition Preferences](#stage-transition-preferences) to determine whether the owner must approve entry.
+For an [automatic return](#backward-transitions), give the short correction update in that procedure once. For ordinary transitions, before starting Project Setup, any reusable stage, or any workflow-specific approval checkpoint, present a short transition briefing. Apply [Stage Transition Preferences](#stage-transition-preferences) to determine whether the owner must approve entry.
 
 The briefing must explain:
 
@@ -319,7 +321,7 @@ At an explicit entry checkpoint, ask for permission to begin after the briefing 
 
 At an explicit entry checkpoint, when the next routed stage is already known, include its transition briefing with the completed stage's result. One owner response may explicitly approve the completed stage and authorize the next stage to begin. State both requested approvals plainly. Approval of only one item does not authorize the other. At an automatic entry, use the recorded standing authorization.
 
-Keep approvals separate when the next route is unresolved, a backward transition does not satisfy the bounded revision-bundle rules below, the next action changes external state, or combining them would obscure a material scope, architecture, licensing, compatibility, or ownership decision.
+Keep approvals separate when the next route is unresolved, the next action changes external state, or combining them would obscure a material scope, architecture, licensing, compatibility, or ownership decision.
 
 When a workflow approval always leads immediately into the first required stage, the transition briefing may combine workflow start and first-stage start. The combined request must make both approvals explicit, so the owner understands that approving it starts the workflow and the first stage.
 
@@ -353,7 +355,7 @@ In Project Setup, reuse the owner's saved implementation review cadence or ask f
 | **Selected checkpoints** | Name the owner's chosen milestones in the packet. Continue between them and pause at each one. |
 | **Blockers only** | Continue through eligible work in the named group. Ask when progress requires the owner or the group ends and more work needs authorization. |
 
-During an active Implementation stage, **AFK mode**, or a clear equivalent such as "I'm going to sleep", authorizes the agent to work through every eligible issue in the approved Implementation Plan for that stage. Acknowledge it once and record the override in `project-status.md`. It supersedes earlier issue-group limits, packet sequencing and owner check-ins for the session, including instructions to report before starting another issue. Keep any narrower instruction the owner gives with or after activation. The saved review cadence still governs ordinary sessions.
+During an active Implementation stage, **AFK mode**, or a clear equivalent such as "I'm going to sleep", authorizes the agent to work through every eligible issue in the approved Implementation Plan for that stage. Acknowledge it once and record the override in `project-status.md`. It supersedes earlier issue-group limits, packet sequencing and owner check-ins for that active Implementation, including instructions to report before starting another issue. Keep any narrower instruction the owner gives with or after activation. The saved review cadence still governs ordinary sessions. A [backward transition](#backward-transitions) temporarily changes the active stage while Implementation remains open. Keep AFK in effect through the correction and return.
 
 At every checkpoint, retry recoverable failures and look across the whole plan for work that can proceed. Use the issue dependencies and evidence requirements to determine eligibility. An issue's position in a packet, even an explicitly ordered packet, is a scheduling choice unless the order protects a technical prerequisite, an evidence gate or an actual owner decision that the later work requires. Preserve approved campaign boundaries and keep independently worked changes and their evidence attributable to the right issue.
 
@@ -363,7 +365,7 @@ Continue until Implementation is complete or every remaining item has a specific
 
 Keep a short AFK handoff in the existing ledger. Include consequential decisions made within delegated scope when a different choice would materially change a tradeoff or cause rework. Give the choice, reason and consequence. For unresolved decisions, give the affected work and a recommendation where possible. Leave routine implementation details in the issue record.
 
-**I'm back** or **exit AFK mode** ends the override. Give a brief recap of completed work, the consequential choices the owner may want to revisit, and the decisions still needed. Ask only for outstanding owner actions. Restore the ordinary issue authorization and review cadence for subsequent work. Retain completed work and unresolved observations in the ledger. Also clear the override when Implementation ends or the cycle is parked or closed, and retain any outstanding recap for the owner's return. A resume of the same active session reads the ledger; a new cycle or unrelated chat starts with the ordinary preference.
+**I'm back** or **exit AFK mode** ends the override. Give a brief recap of completed work, the consequential choices the owner may want to revisit, and the decisions still needed. Ask only for outstanding owner actions. Restore the ordinary issue authorization and review cadence for subsequent work. Retain completed work and unresolved observations in the ledger. Also clear the override when Implementation ends or the cycle is parked or closed, and retain any outstanding recap for the owner's return. Restore AFK on a verified [resume of the same active work](#resuming-a-correction), including after a restart or a change of session. Start a new cycle or unrelated task with the ordinary preference.
 
 For resumed work, provide a shorter briefing that states the active stage, current status, next action, expected output, and whether approval is needed before continuing.
 
@@ -496,7 +498,7 @@ Dependency references are not active project repositories. They must not be modi
 
 ## Approval Lifecycle
 
-Apply this lifecycle to stages and workflow-specific approval checkpoints, using [Stage Transition Preferences](#stage-transition-preferences) for ordinary stage boundaries:
+For a previously authorized correction, [Backward Transitions](#backward-transitions) governs entry, delegated acceptance and resumption. Otherwise apply this lifecycle to stages and workflow-specific approval checkpoints, using [Stage Transition Preferences](#stage-transition-preferences) for ordinary stage boundaries:
 
 1. Confirm that required prerequisites are approved.
 2. Present the stage transition briefing and obtain explicit approval where required, or record the applicable standing transition authorization.
@@ -527,7 +529,7 @@ Ask the project owner when the answer could materially change:
 - Licensing, attribution, publication, or distribution claims
 - Owner-managed responsibilities or external actions
 - Public wording that affects expectations or support promises
-- A previously approved artifact
+- A commitment made in a previously approved artifact
 
 Decide and record the decision when:
 
@@ -564,20 +566,42 @@ When investigation settles the question, record the answer and where it came fro
 
 ## Backward Transitions
 
-When new evidence invalidates or materially challenges an approved decision:
+During an active mod-development workflow, return to the stage that owns a problem when evidence invalidates or materially challenges an approved artifact. In ordinary work and AFK mode, the existing authorization covers investigating the problem, correcting it within approved commitments and returning to the interrupted work. No owner prompt is due just for moving backward, accepting a verified correction or passing through previously authorized stages again. This rule takes precedence over ordinary stage entry and completion prompts, including **All** and **Selected**. Honor any narrower owner instruction.
 
-1. Stop affected work.
-2. Identify the challenging evidence and every affected artifact.
-3. Mark the earliest affected stage and dependent active work **Needs Revision**.
-4. Ask the project owner to approve returning to that stage.
-5. Revise and reapprove affected artifacts in stage order.
-6. Resume later work only when its prerequisites are approved again.
+### Decide what needs the owner
 
-Do not conceal an upstream problem with an implementation workaround or a downstream document change.
+- **Correct automatically** when the approved decisions and evidence determine the answer or leave the implementation choice open. Examples include replacing an unsuitable Forge event while preserving timing and behavior, clarifying a requirement from an approved example, or splitting an authorized issue without changing its acceptance criteria or review obligations.
+- **Ask about the changed commitment** when the correction would add a mandatory dependency, drop a feature, change behavior, defaults, API or architectural boundaries, alter compatibility, licensing or ownership, reduce validation, or require an unresolved preference or risk decision. Explain the evidence, options and recommendation. Pause only the dependent work. After the decision, apply it within its stated limits and continue the return automatically. Ask separately for any genuinely new work or permission still needed.
+- **Keep other checkpoints intact.** This authority applies to stages already approved or accepted as carried forward for this workflow or cycle and to the authorized point of interruption. It cannot start a new workflow, enlarge a Change Cycle route beyond its approved scope, authorize first entry into an unapproved stage, amend Project Setup without its required approval, waive an owner action, or grant launch, Git or external permissions. First entry to Release Presentation, release approvals and closure keep their own rules. A stage skipped as inapplicable has no approval to inherit.
+
+### Correct and return
+
+1. Stop affected implementation. Record the evidence, earliest responsible stage, interrupted checkpoint and dependencies in the [return record](#resuming-a-correction) before editing. Give one short explanation of the problem, intended route and any owner decision needed. Do not conceal a conflict in a code workaround.
+2. Mark the challenged stages and affected downstream stages **Needs Revision** in the stage table, including the interrupted stage while it is paused. Move only the stage being worked on to **In Progress**. Use issue statuses only in issue files. Preserve prior approvals, issue records and evidence as history. Identify any completed issues, tests, reviews, builds or public claims that can no longer be relied on.
+3. Resolve the correction at the earliest affected stage. Follow the normal stage responsibilities, updating only affected artifacts in dependency order. Check the glossary, downstream contracts, plan, issue dependencies, acceptance criteria and validation coverage. Leave unaffected stages approved. For an issue split or reorder, map the original IDs to the resulting work and preserve every prerequisite, owner pause and review. Only work wholly covered by the original authorization inherits it.
+4. Run the checks and independent reviews due at each revised stage. Once its completion criteria are met, record **Approved** with the date, revised artifact, evidence and basis `automatic return under <original authorization>`. Cite any new owner decision separately. Never represent delegated acceptance as personal review. If verification fails, correct and repeat it or record the specific blocker.
+5. Restore the interrupted stage to **In Progress** at its saved checkpoint when its affected prerequisites are valid. A return does not approve or complete the interrupted stage. Restore the original issue scope, cadence and restrictions, including an active AFK override. Reopen affected implementation results in their issue files and repeat invalidated tests and reviews against the corrected build before counting them as complete. Preserve unaffected evidence with its rationale. Close the return record with the outcome and next action. The next new checkpoint uses the normal rules.
+
+If an owner decision blocks the correction, record exactly what depends on it. Continue eligible independent work under its existing authority. Leave the unresolved stage **Needs Revision** or **Awaiting Approval** as applicable. Mark the dependent issue **Blocked** in its issue file. Keep the return record open and switch to the work that can proceed, with at most one stage and one issue **In Progress**. Return to the blocked step once resolved. In AFK mode collect the recommendation for the owner's return or when eligible work runs out.
+
+### Resuming a correction
+
+Keep a short, durable return record in the active section of `project-status.md`. Update it before leaving a stage, after each decision or verification, and before handoff. Include the following details.
+
+- Workflow and cycle or baseline, artifact root, original authorization reference, interrupted stage, checkpoint and issue IDs.
+- Evidence and affected artifacts, preserved commitments, affected work and next eligible action. Link issue files for status.
+- Remaining route, last verified revision, invalidated evidence, checks and reviews still due, and any owner decision or restriction.
+- Applicable cadence, AFK activation or exit and its scope, and the point to resume. Link the open record from `project-state.md` when refreshing that snapshot.
+
+On every resume, including a new session, agent handoff, context compaction or computer restart, read the ledger before relying on the snapshot. Match the active project, cycle, authorizations, latest owner instructions, artifacts, repository and evidence. Restore an applicable return and AFK override without asking again. Continue at the first unfinished step. Reconcile partial edits and interrupted checks before trusting results. A restart alone neither ends nor expands authority.
+
+If the record is missing or stale, reconstruct what the ledger, approved artifacts and actual decisions establish. Pause only what cannot be established. Never infer permission from a snapshot, elapsed time or a prior cycle. Respect revocations and scope changes. On parking, preserve progress for reconciliation under the workflow's resume rules and clear AFK. On closure, retain the record as history only.
+
+For example, a server test disproves a Forge event assumption during Implementation. Research confirms a replacement that preserves the approved behavior. Record the research finding, carry the unchanged requirements forward and revise the affected architecture and plan. If a restart interrupts architecture review, resume that review under the same authority, then finish the plan correction and resume the issue. If the replacement instead requires a mandatory library, hold the dependent issue for that decision and continue eligible independent work.
 
 ### Bounded Backward-Revision Bundle
 
-A small backward transition may use one bounded packet instead of separate return, revision, and reapproval prompts for every affected stage. This is an exception to the normal lifecycle, not a general fast path.
+When a correction requires a new owner decision, one optional packet may cover that decision and its exact dependent revisions. Never require a packet for an automatic return.
 
 The packet is eligible only when all of the following are true:
 
@@ -585,22 +609,17 @@ The packet is eligible only when all of the following are true:
 - The correction is one coherent, bounded decision rather than a collection of unrelated revisions.
 - Every affected canonical artifact and dependent plan section is identified.
 - The exact proposed changes are shown before approval, as a patch, replacement text, or equally precise revision summary.
-- When the correction removes a feature or a term, the packet lists the search it ran for the removed term and for the plain words that describe it (not only setting or identifier names) over every approved document, the project glossary, the plan, the issues, and public copy, with each hit and its disposition: changed, kept with the reason, or historical record. Run the search again after applying the revisions, before the reapproval.
+- When the correction removes a feature or a term, the packet lists the search it ran for the removed term and for the plain words that describe it (not only setting or identifier names) over every approved document, the project glossary, the plan, the issues, and public copy, with each hit and its disposition: changed, kept with the reason, or historical record. Run the search again after applying the revisions, before accepting the corrected artifacts.
 - When the correction changes a rule that existing code and tests carry out (an order, a threshold, a priority, a selection), the packet reports the result of the existing tests run against an uncommitted trial of the rule, reverted before the packet is shown, or names the tests not run and why. A rule the code cannot meet is found before the owner approves it, not after.
 - No material scope, licensing, compatibility, ownership, public-promise, or unresolved preference decision remains hidden inside the correction.
 - Existing implementation can remain intact while affected implementation remains stopped and outside the bundle.
 - Applying the described artifact changes is reversible and does not change external state.
 
-An eligible packet may ask one owner response to:
-
-- Approve returning to the named earliest stage.
-- Approve applying the exact presented revisions to the named canonical artifacts in stage order.
-- Reapprove those artifacts after the agent verifies that the applied text materially matches the presented revisions.
-- Authorize resuming the specifically named downstream planning checkpoint when its prerequisites become approved again.
+Request the owner's decision on the changed commitment and the exact amendments together when the owner can judge them as a unit. After approval verify the applied revisions against the packet, record acceptance and resume under [Correct and return](#correct-and-return).
 
 State the exact included artifacts and action, and state that the packet excludes production-code changes, commits, pushes, tags, publication, uploads, destructive actions, external-service changes, unrelated artifact edits, and any implementation work not expressly named. Record the packet, owner response, applied artifact revisions, and verification of equivalence in `project-status.md` and the active cycle or plan record when one exists.
 
-The bundle becomes invalid if applying the correction exposes a new material decision, changes more artifacts than presented, changes implementation scope, invalidates completed code, alters compatibility or public claims beyond the presented text, or cannot be applied materially as shown. Stop and use the normal backward-transition lifecycle rather than stretching the approval.
+The bundle becomes invalid if applying the correction exposes a new material decision, changes more artifacts than presented, changes implementation scope, invalidates completed code, alters compatibility or public claims beyond the presented text, or cannot be applied materially as shown. Pause the affected work, reassess the additional impact and ask only for decisions outside the authorization.
 
 Do not use this bundle merely because several approval prompts would be inconvenient. Use it when the owner can evaluate the complete correction as one decision without losing a meaningful review boundary.
 
@@ -638,7 +657,7 @@ use it as the starting structure for new artifacts. Omit nonapplicable sections 
 
 Approved canonical artifacts are authoritative for project-specific decisions, but they are not immutable. Treat them as the current best approved understanding. Implementation, review, validation, and release work should follow them unless new evidence shows that a requirement, scope boundary, or architectural decision is wrong, harmful, incomplete, misleading, or would force avoidable tactical complexity in the approved change.
 
-When new evidence challenges an approved artifact, use the backward-transition process instead of silently working around the problem. Reviewers may critique the approved requirements, architecture, or scope as well as the code; a valid critique should route to the owning stage for explicit revision.
+When new evidence challenges an approved artifact, use the backward-transition process instead of silently working around the problem. Reviewers may critique the approved requirements, architecture, or scope as well as the code; a valid critique should route to the owning stage for a documented revision under [Backward Transitions](#backward-transitions).
 
 Later artifacts should reference stable requirement, architecture, glossary, or issue identifiers rather than copying full content. A cycle updates affected canonical documents and records only the change and traceability evidence in its own directory.
 

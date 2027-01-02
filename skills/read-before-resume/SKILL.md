@@ -18,6 +18,7 @@ The failure this remedies: working from a mental copy. An agent that read a guid
    - `workspace/documentation/project-status.md`, the authoritative ledger.
    - `workspace/documentation/project-state.md`, the resume snapshot, remembering it is subordinate to the ledger where they disagree.
    - The stage document in `stages/` for whatever stage the ledger says is current.
+   - For an open correction, read **Resuming a correction** in `guidelines/process-control.md`, the interrupted checkpoint and the active ledger's return record. Check scope, restrictions, decisions and remaining verification even after a new session or computer restart. Restore applicable automatic return authority and AFK mode for the same active work without repeating completed approvals.
 3. **Verify the recorded next action against reality** before performing it. The ledger's "next action" was true when written. Check that the issue it names still exists and is still open, that the commit state matches (count it, do not trust it), and that nothing marked outstanding has quietly been done. If the records themselves are stale, fixing them comes first - that is its own job, and the `records-sync` skill covers it.
 4. **Re-read the specific guideline before performing its procedure**, even if it was read earlier in the session. Validation cards come from `guidelines/manual-validation.md` as it reads today, not as remembered. The same for coding standards before implementing and for the evidence rules before recording anything.
 5. Only then act.

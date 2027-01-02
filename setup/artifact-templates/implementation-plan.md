@@ -89,6 +89,7 @@ Apply the routing rules in `stages/7-implementation.md#evidence-pack-routing`; d
 - **Owner checkpoints:** Owner actions, launch authorizations, and decisions due within the named scope
 - **Implementation review cadence:** Effective choice and routine owner check-ins, including named milestones when selected
 - **Read-only independent review:** Required scope; initiation under the collaboration guideline; any explicit owner restrictions
+- **In-scope revisions, if any:** Original issue IDs, mapped replacements, retained criteria and checkpoints, link to the ledger return record
 - **Routine Git policy:** Applicable collaboration-guideline policy, push cadence and explicit owner restrictions
 - **Explicit exclusions:** Tag, publication, upload, non-Git external-service change, destructive action, scope expansion, and unbriefed or additional issues
 - **Invalidating conditions:** Material changes to requirements, architecture, issue or review scope, verification outcome, repository condition, or external effects

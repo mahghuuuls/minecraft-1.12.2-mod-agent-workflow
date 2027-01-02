@@ -87,7 +87,7 @@ Present this with the intake route rather than as a separate interruption. Recor
 
 Before presenting the next checkpoint of a parked cycle, run the [Workflow Repository Update Check](../guidelines/process-control.md#workflow-repository-update-check). Read the current ledger, release-ready baseline and parked approvals, then inspect the mod's current branch and revision against the cycle's approved working branch.
 
-When another release occurred while the cycle was parked, compare its baseline with the parked cycle's assumptions and approved scope. Carry forward approvals whose basis still holds, identify affected artifacts through change-impact analysis and obtain approval for required revisions. Resolve a changed baseline or working-branch decision before resuming implementation. Record the resumption findings in `project-status.md` and refresh `project-state.md` for the handoff.
+When another release occurred while the cycle was parked, compare its baseline with the parked cycle's assumptions and approved scope. Carry forward approvals whose basis still holds, identify affected artifacts through change-impact analysis and seek approval for changed commitments. Apply [Backward Transitions](../guidelines/process-control.md#backward-transitions) to corrections still covered after reconciliation. Resolve a changed baseline or working-branch decision before resuming implementation. Record the resumption findings in `project-status.md` and refresh `project-state.md` for the handoff.
 
 ## Reported Defect Confirmation
 
@@ -180,7 +180,7 @@ Record the evidence and file scope in the intake. Carry forward the approved imp
 15. For an [unpublished candidate revision](#unpublished-release-candidates), repeat only the applicable presentation work. For any other release, execute Release Presentation with the applicable artifact validation and handoff. For a [public-copy correction](#public-copy-corrections), use the scoped copy review and its completion criteria.
 16. Run [Workflow Closure](../procedures/workflow-closure.md) for the approved release or copy-only route.
 
-Do not enter a later selected stage until every selected prerequisite is approved. Discovery of additional impact follows the backward-transition rules in `guidelines/process-control.md`.
+Do not enter a later selected stage until every selected prerequisite is approved. After route approval, use [Backward Transitions](../guidelines/process-control.md#backward-transitions) for corrections. If an in-scope correction affects a **Carry Forward** stage, record why its disposition changes to **Revisit** and update only affected work. Preserve the approved route elsewhere. A new commitment or expansion beyond the approved route still needs the owner's decision.
 
 ## Cycle Summary
 

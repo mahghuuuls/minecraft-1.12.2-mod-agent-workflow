@@ -15,6 +15,7 @@
 - Current implementation issue:
 - Next action:
 - Next required approval:
+- Open correction, if any (link to the return record in the active ledger):
 
 ## Open Items
 

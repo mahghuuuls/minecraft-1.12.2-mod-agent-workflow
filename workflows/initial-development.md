@@ -57,7 +57,7 @@ Reusable stages 1 through 8 are **Required**. Release Presentation includes rele
 
 If the owner later reports a manual publication result, update `project-baseline.md` with the published URL/date/file information as an optional follow-up. Do not keep the Initial Development workflow open merely to wait for external publication. Follow [release cleanup](../procedures/cleanup-validation-workspace.md#release-cleanup) on owner confirmation of upload.
 
-Each stage follows [Stage Transition Preferences](../guidelines/process-control.md#stage-transition-preferences) and the approval lifecycle in `guidelines/process-control.md`.
+Each stage follows [Stage Transition Preferences](../guidelines/process-control.md#stage-transition-preferences) and the approval lifecycle in `guidelines/process-control.md`. Use [Backward Transitions](../guidelines/process-control.md#backward-transitions) when correcting previously approved work, including on resume.
 
 ## Output Artifacts
 

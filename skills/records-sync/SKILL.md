@@ -16,7 +16,7 @@ Reality is git, the filesystem, and the code. The documents follow reality, neve
 
 1. **Commit facts.** The ledger's commit count against `git rev-list --count HEAD`. The named head commit against `git log -1`. The pushed/unpushed claim against `origin/<branch>`. Count; do not increment.
 2. **Issue statuses.** Every status the ledger asserts against the `Status:` line in the issue file itself. The "current issue" and "next action" against whether that issue is still open at all.
-3. **Stage table.** Each stage's status against whether its artifact exists and whether an approval for its latest revision is actually recorded. A stage revised after approval with no re-approval recorded is Awaiting Approval, whatever the table says.
+3. **Stage table.** Each stage's status against whether its artifact exists and whether an approval for its latest revision is actually recorded. Check **Backward Transitions** in `guidelines/process-control.md`. A verified automatic correction can have recorded delegated acceptance. Preserve open returns and their outstanding checks. Use Awaiting Approval only for finished work requiring an outstanding owner approval.
 4. **Claims about the code.** Spot-check any concrete assertion the records make about behavior or configuration - accepted values, defaults, counts - against the source. Requirements that drifted from code is the expensive version of this failure.
 5. **Cross-document agreement.** The subordinate snapshot against the authoritative ledger. Where they disagree, reality decides which is right, and both get fixed.
 
@@ -29,4 +29,4 @@ Reality is git, the filesystem, and the code. The documents follow reality, neve
 ## Boundaries
 
 - This skill never changes code, issue acceptance criteria, or evidence to make a record true. If reality is the thing that is wrong, that is a defect and it routes through the workflow's defect handling.
-- It records approvals only when they actually happened; it cannot grant one. A stage found unapproved stays unapproved until the owner says otherwise.
+- It cannot grant approval. Reconcile the actual approval basis, including authorized automatic returns. Never attribute a delegated correction to personal owner review or treat missing evidence as permission.

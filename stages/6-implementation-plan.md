@@ -209,7 +209,7 @@ Every Decision issue names who closes it:
 - **Owner:** only the project owner can settle it. This covers scope, acceptable risk, licensing, public claims, ownership boundaries, and preference. The agent still prepares the question, presenting the options, what each costs, and a recommendation. It does not choose.
 - **Agent:** the agent can settle it from research, source inspection, an experiment, or a dependency's observed behavior, and records the finding with its evidence label.
 
-An Agent decision that turns out to change approved scope, requirements, architecture, licensing, or public claims stops being an Agent decision. Escalate it and route the artifact change through the backward-transition process.
+If an Agent decision changes a commitment about scope, requirements, architecture, licensing or public claims, escalate that decision. Use [Backward Transitions](../guidelines/process-control.md#backward-transitions) for the affected artifacts. A verified correction within the existing commitments remains an Agent decision.
 
 ### Placement In The Graph
 
@@ -545,7 +545,7 @@ After the plan and manual-validation decisions are complete, prepare and record 
 
 ## Process
 
-When a [mid-cycle assessment](7-implementation.md#mid-cycle-assessment) adds work, amend the affected issues, dependencies, acceptance checks and campaign coverage. Identify any completed checks that must be repeated and explain which results can carry forward.
+When a [mid-cycle assessment](7-implementation.md#mid-cycle-assessment) adds work, amend the affected issues, dependencies, acceptance checks and campaign coverage. Identify any completed checks that must be repeated and explain which results can carry forward. For an [in-scope split or reorder](../guidelines/process-control.md#correct-and-return), map the original issue IDs and obligations to their replacements in the plan. Retain the authorization source and exclusions without requesting a new packet solely for the split.
 
 1. Read all required input documents.
 2. Extract requirements, architectural components, and implementation risks.

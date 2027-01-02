@@ -91,7 +91,7 @@ Do not:
 - Publish or release the mod
 - Perform maintenance work outside the current project scope
 
-If implementation reveals a problem in an earlier document, return to the relevant stage instead of silently compensating in the code.
+If implementation exposes a problem in an approved document, use [Backward Transitions](../guidelines/process-control.md#backward-transitions). Correct it at the owning stage and return automatically within existing authorization.
 
 ## Desired AI Behavior
 
@@ -143,7 +143,7 @@ Act as a focused implementation agent.
 
 Required review-agent initiation follows `guidelines/collaboration-guidelines.md#required-read-only-review-agents`. This stage owns review readiness, scope, evidence and disposition; do not add a separate review-agent permission checkpoint.
 
-At the start of Implementation and on resume, inspect the Implementation Plan and `project-status.md` for the approved issue scope and owner restrictions. Apply [Implementation Approval For Named Issues](../guidelines/process-control.md#implementation-approval-for-named-issues) and read the [AFK override](../guidelines/process-control.md#implementation-review-cadence-and-afk-mode) in the ledger when selecting work. Resolve any other disagreement between the records before relying on the approval.
+At the start of Implementation and on resume, inspect the Implementation Plan and `project-status.md` for the approved issue scope and owner restrictions. Apply [Implementation Approval For Named Issues](../guidelines/process-control.md#implementation-approval-for-named-issues) and read the [AFK override](../guidelines/process-control.md#implementation-review-cadence-and-afk-mode) in the ledger when selecting work. Check for [open corrections](../guidelines/process-control.md#resuming-a-correction) even when the ledger currently names an earlier stage. Resolve any other disagreement between the records before relying on the approval.
 
 The agent may make ordinary implementation decisions that remain within the approved architecture. This includes the proportionate local design improvements authorized by `guidelines/coding-standards.md`, even when they touch multiple related methods or classes inside one approved responsibility. Decisions that alter component responsibilities, dependency directions, public behavior, or project scope require explicit approval.
 
@@ -610,9 +610,11 @@ For example, if an alternate accessory inventory appears to lose all accessory b
 
 ### Defects Found During The Work
 
-Apply the [mid-cycle assessment](#mid-cycle-assessment) first. A defect blocking an approved requirement stops affected work until corrected or the owning decision is revised. For confirmed defects beyond existing authorization and proposed extensions, ask the owner promptly to include or defer, grouping related findings. Give the recommendation and costs of both choices. Continue independent work. Resolve the required decision before entering Release Presentation or, if already there, before the next affected release approval, build or handoff.
+Apply the [mid-cycle assessment](#mid-cycle-assessment) first. A defect blocking an approved requirement stops affected work until corrected or the owning decision is revised. For confirmed defects beyond existing authorization and proposed extensions, group related findings and ask the owner to include or defer. In AFK mode record the decision for the owner's return or when eligible work runs out. Give the recommendation and costs of both choices. Continue independent work. Resolve the required decision before entering Release Presentation or, if already there, before the next affected release approval, build or handoff.
 
 Record the evidence, classification, reason and decision in the same record. For deferral, retain the owner's answer and date, affected versions, evidence and next check. For inclusion, update the affected artifacts and issue before implementation. Follow [Backward Transitions](../guidelines/process-control.md#backward-transitions) when approved decisions are challenged. Recheck affected results under [Coordinated releases](8-release-presentation.md#coordinated-releases) and [Pre-publication revisions](8-release-presentation.md#pre-publication-revisions) where applicable. Never silently replace a shared, approved or uploaded build.
+
+For all four problems below, apply [Correct and return](../guidelines/process-control.md#correct-and-return). Preserve the interrupted issue, approval basis, review cadence and any active AFK override in the ledger. Resume automatically after the necessary revisions, checks and reviews. If a commitment must change, hold dependent work and continue independent authorized issues.
 
 ### Requirement Problem
 
@@ -621,7 +623,7 @@ If expected behavior is missing, ambiguous, or contradictory:
 1. Stop the affected implementation.
 2. Record the problem.
 3. Return to Requirements Definition.
-4. Resume only after the requirement is approved.
+4. Clarify the requirement when approved evidence determines the answer. Ask the owner only for unresolved behavior or a changed requirement.
 
 ### Feasibility Problem
 
@@ -630,7 +632,7 @@ If an assumed capability, library, or integration is not viable:
 1. Stop the affected implementation.
 2. Record the evidence.
 3. Return to Feasibility Research.
-4. Update dependent documents after the finding is resolved.
+4. Update dependent documents and repeat invalidated checks. Ask before adding a mandatory dependency or reducing support.
 
 ### Architecture Problem
 
@@ -639,7 +641,7 @@ If the approved structure cannot support a coherent implementation without avoid
 1. Stop before creating an unofficial workaround.
 2. Explain the architectural conflict.
 3. Return to Architecture Definition.
-4. Update the architecture explicitly after approval.
+4. Revise the technical approach within approved boundaries. Ask before changing an architectural commitment such as dependency direction or the public API.
 
 ### Planning Problem
 
@@ -648,11 +650,11 @@ If an issue is too large, incorrectly ordered, or missing dependencies:
 1. Stop the issue.
 2. Update the Implementation Plan.
 3. Split or reorder issues as necessary.
-4. Resume with an approved Ready issue.
+4. Map replacements to the authorized work and resume the next eligible Ready issue. Preserve approval limits, acceptance criteria and review checkpoints.
 
 Minor implementation details that do not alter approved behavior or architectural boundaries do not require returning to an earlier stage.
 
-When a discovery leaves an open question that blocks other planned work, add a `Type: Decision` issue for it and list it as the blocker of the affected issues, rather than carrying it as a loose caveat. This does not replace the routes above: a question that invalidates an approved artifact still returns to the owning stage. The Decision issue records what must be settled and who settles it; the owning stage still approves the change.
+When a discovery leaves an open question that blocks other planned work, add a `Type: Decision` issue for it and list it as the blocker of the affected issues, rather than carrying it as a loose caveat. This does not replace the routes above: a question that invalidates an approved artifact still returns to the owning stage. The Decision issue records what must be settled and who settles it; the owning stage still records the verified correction or the owner's decision.
 
 ## Independent Implementation And Architecture Review
 
