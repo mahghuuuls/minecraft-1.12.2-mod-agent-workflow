@@ -8,7 +8,7 @@ import zipfile
 from local import locate, read
 from model import canonical, digest, fields, fingerprint, require
 from preview import prior_files
-from stage_checks import sha, tree
+from stage_checks import sha, tree, shared_roots
 from staging import binding, control_settings, pointer, refresh_scope
 from storage_io import Approval, Busy, checked, directory, publish_bytes, writer
 
@@ -277,6 +277,7 @@ class Gate:
         protected = list(dict.fromkeys(store.controls['protectedRoots']+list(map(str,store.roots.values()))
                           +[str(store.home)]+([str(store.shared)] if store.shared else [])))
         require(self.profile['protectedRoots']==protected, "runtime roots changed")
+        shared_roots(self.root,self.profile,{e['path']:e['sha256'] for e in self.manifest['inputs']},self.manifest)
         for entry in self.manifest['inputs']:
             require(sha(Path(entry['source']))==entry['sha256'], "profile source changed "+entry['path'])
         installed(self.root,r['files'],self.manifest['allowedGenerated'],owned,

@@ -965,9 +965,18 @@ function Get-LoaderProviders {
     }
     $target = "libraries/com/cleanroommc/cleanroom/$version/cleanroom-$version-universal.jar"
     $inputs = @($runtime.inputs | Where-Object { $_.path -eq $target })
+    $inputRoot = $RuntimeRoot
+    if ($runtime.PSObject.Properties['sharedInputs']) {
+        $digest = [string]$runtime.sharedInputs.libraries
+        $parent = (Get-Item -LiteralPath $RuntimeRoot).Parent
+        if ($digest -cnotmatch '^[0-9a-f]{64}$' -or $parent.Name -ne 'runtime') {
+            throw 'Invalid shared Cleanroom library location.'
+        }
+        $inputRoot = Join-Path $parent.Parent.FullName ('runtime-inputs/' + $digest.Substring(0,20))
+    }
     if ($runtime.minecraft -ne '1.12.2' -or $inputs.Count -ne 1 -or
         $inputs[0].sha256 -ne $entry.Value.sha256 -or
-        (Get-FileHash -LiteralPath (Join-Path $RuntimeRoot $target) -Algorithm SHA256).Hash -ne $entry.Value.sha256) {
+        (Get-FileHash -LiteralPath (Join-Path $inputRoot $target) -Algorithm SHA256).Hash -ne $entry.Value.sha256) {
         throw "Cleanroom $version loader does not match its reviewed runtime input."
     }
     return $entry.Value

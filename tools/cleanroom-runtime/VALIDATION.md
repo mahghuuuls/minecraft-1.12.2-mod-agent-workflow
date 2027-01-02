@@ -112,6 +112,26 @@ A disposable campaign used two sequential dedicated server starts and clean stop
 
 The watched temporary workspace started empty, peaked at an estimated 795,078,656 allocated bytes and ended at 5,582,848 bytes with evidence and records. The lowest sampled free space was 245,178,101,760 bytes. The run measured 104.77 seconds overall, 35.99 in preparation including 34.37 copying and checking inputs, 29.00 in sessions including 13.63 and 12.43 to first ready, 2.28 in capture and 10.45 in retirement apply. Other tests were running. These are illustrative observations. The source cache and user registry were outside the watched workspace. There were no sample errors. The disposable workspace was released after verification.
 
+## Side selection and project-local sharing
+
+Windows x64, Cleanroom 0.7.21-alpha, Minecraft 1.12.2, Java 25.0.3, Agent Test Toolkit 1.17.0, Fugue 0.25.5 and Scalar Legacy 1.0.1. The disposable direct profile used a 2 GiB heap per game process. Each enabled side passed strict mod inspection. The same three support mods were used throughout. No project mod or owner instance was required.
+
+| Prepared sides | Base storage | Inputs | Added allocation in bytes | Prepare wall time |
+| --- | --- | ---: | ---: | ---: |
+| Server | Private | 127 | 164,175,872 | 4.841 s |
+| Server | Shared, first use | 127 | 164,163,584 | 4.781 s |
+| Server | Shared, populated | 127 | 27,586,560 | 0.907 s |
+| Client | Shared, first use | 1,441 | 300,941,312 | 16.331 s |
+| Paired | Private | 1,446 | 358,825,984 | 15.472 s |
+| Paired | Shared, first use | 1,446 | 358,633,472 | 14.211 s |
+| Paired | Shared, populated | 1,446 | 64,917,504 | 3.776 s |
+
+The table reports the change in the watched workspace across one prepare invocation, including any new library groups. The clocks include command startup and source checks. The first paired controls were retired without launch to compare equivalent empty runtime roots. Against private preparation, repeat server allocation fell 83% and elapsed time 81%. Repeat paired allocation fell 82% and elapsed time 76%. The first shared group cost roughly the same allocation as private preparation. Retaining the group still takes space after retiring its last runtime.
+
+The real server started and stopped with private, newly shared and already populated inputs. The standalone background client reached its menu, answered a Toolkit request and quit. The paired client joined the local server and both exited cleanly. A separate private paired run repeated the join. Approximate client launch to ready was 64 seconds shared and 68 seconds private. Both evidence packs verified before and after retirement. The private launch control took 20.72 seconds to prepare during other regression tests. These are individual observations under variable load. Do not extrapolate to a whole development cycle or conclude that shared inputs improve game startup.
+
+Automated fixtures exercise direct and managed selection, standard Forge, pin and inventory drift, repeated project refreshes, stale profiles, interrupted and concurrent publication, write denial and retirement. Managed launches use test children. Real game results above cover the direct Cleanroom importer. Real standard Forge and managed game launches with this layout remain unqualified.
+
 ## Limits
 
 The project-JAR refresh has automated Windows coverage through preparation, the refresh CLI, and the next bounded session with a test child. Tests exercise single- and two-side placement, prior-build retention, session ownership, running-Java detection, pin and inventory drift, embedded-dependency changes, a session holding an obsolete manifest, and an interrupted installation. Real Minecraft startup after refresh and the disk and time savings of refresh remain unverified.

@@ -19,7 +19,13 @@ JSON goes to stdout. Readable decisions go to stderr. Exit codes are 0 for succe
 
 ## Validation disk use
 
-Use the runtime [disk budgets and queues](../cleanroom-runtime/README.md#disk-budgets-and-queues). Managed preparation reserves the estimated placements plus 16 MiB on the store drive during staging. Once aliases are written, staging keeps only the 16 MiB allowance. The child importer separately reserves the runtime copy. A managed session uses the same execution slot and growth guard as direct sessions. Keep the campaign and slot consistent. Budget acquisition, imports and other large writes via the external wrapper. After a failed inspection keep the failed installation and receipts for diagnosis. A released reservation gives no permission to run it.
+Use the runtime [disk budgets and queues](../cleanroom-runtime/README.md#disk-budgets-and-queues). Managed preparation reserves the selected mod placements for temporary aliases plus 16 MiB on the store drive during staging. Once aliases are written, staging keeps only the 16 MiB allowance. The child importer separately reserves the runtime copy. A managed session uses the same execution slot and growth guard as direct sessions. Keep the campaign and slot consistent. Budget acquisition, imports and other large writes via the external wrapper. After a failed inspection keep the failed installation and receipts for diagnosis. A released reservation gives no permission to run it.
+
+### Selecting a managed runtime
+
+Use the [runtime selection rules](../cleanroom-runtime/README.md#choosing-a-runtime) in controller preparation settings. `runtimeMode` selects the side or pair and `shareInputs` enables project-local base file reuse. Retain the complete approved recipe, authorization, provider declarations, lock and provision inventory. The manager still validates the full source binding. It stages only the selected sides and independently reconstructs the subset, shared locations, classpath, native extraction, mod inspection and generated dependencies. The inspected side keys in the receipt define coverage. `stagedBytes` describes private input placements. Use campaign measurements to include the initial shared publication.
+
+For managed reuse run `verify` against the current receipt and confirm the starting state. Use managed `refresh` for an eligible project-only change. Changing mode, sharing policy, dependencies or other controls requires a fresh preparation. Do not call direct assessment or refresh to bypass a manager refusal. A changed shared input blocks verification and launch.
 
 ## Storage and profile locks
 

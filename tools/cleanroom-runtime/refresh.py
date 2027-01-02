@@ -3,7 +3,7 @@ from pathlib import Path
 import shutil
 import uuid
 
-from common import plain_path, read_json, relative, require, separate, verify_file, write_json
+from common import sha256, plain_path, read_json, relative, require, separate, verify_file, write_json
 from prepare import contained_dependencies
 from retire import list_processes, unreadable_java
 from session import Ownership, read_manifest, verify_inventory, verify_mod_inventory
@@ -41,7 +41,9 @@ def refresh(root, jar, previous_sha256, new_sha256):
         mod = matches[0]
         require(mod['sha256'].lower() == old_pin, 'Previous project JAR pin differs from profile')
         require(mod['sides'] and set(mod['sides']) <= {'client', 'server'}, 'Invalid project JAR sides')
-        targets = {f'{side}/mods/{name}' for side in mod['sides']}
+        mode = manifest.get('runtimeMode', 'paired')
+        targets = {f'{side}/mods/{name}' for side in mod['sides'] if mode in ('paired', side)}
+        require(targets, 'No project JAR for prepared side')
         possible_targets = {f'{side}/mods/{name}'.casefold() for side in ('client', 'server')}
         installed = {path for path in manifest['immutable'] if path.casefold() in possible_targets}
         require(installed == targets, 'Project JAR placement differs from prepared profile')
@@ -79,11 +81,14 @@ def refresh(root, jar, previous_sha256, new_sha256):
         mod.update(path=str(candidate), sha256=new_pin)
         verify_mod_inventory(root, manifest)
         write_json(root / 'profile.json', profile)
+        if 'profileSha256' in manifest:
+            manifest['profileSha256'] = sha256(root / 'profile.json')
         write_json(root / 'runtime.json', manifest)
         require(read_json(root / 'profile.json') == profile and read_json(root / 'runtime.json') == manifest,
                 'Refreshed metadata failed read-back')
         staged.unlink()
         marker.unlink()
-        return {'status': 'refreshed', 'evidence': str(evidence), **change}
+        return {'status': 'refreshed', 'evidence': str(evidence),
+                'manifestSha256': sha256(root / 'runtime.json'), **change}
     finally:
         lock.close()

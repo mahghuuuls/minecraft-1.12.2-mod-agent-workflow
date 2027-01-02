@@ -120,6 +120,10 @@ def paired_handshake(folder,events,session):
 
 def discovery(folder,receipt,events,session=None):
     """Report only unambiguous Forge handshake observations, separately from join success."""
+    if 'client' not in receipt['inspection']:
+        require(not any(e['event']=='launched' and e['side']=='client' for e in events),
+                'client absent from prepared inspection')
+        return {},'unknown'
     expected = dict(receipt['inspection']['client']['provided'])
     for row in receipt['inspection']['client']['mods'].values():
         expected.update(row['provides'])

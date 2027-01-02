@@ -498,6 +498,21 @@ try {
     try { Invoke-Tool @('check','-Folder',$side,'-Provided','fermiumbooter@1.7.3') | Out-Null }
     catch { $conflict = $_.Exception.Message -like '*Conflicting versions*' }
     Assert-Equal $conflict $true 'A manual declaration replaced a verified API version.'
+    $pooled = Join-Path $TestDirectory 'runtime/pooled'
+    $pooledMods = Join-Path $pooled 'client/mods'
+    $pooledLoader = Join-Path $TestDirectory ('runtime-inputs/0123456789abcdef0123/' + $target)
+    [IO.Directory]::CreateDirectory($pooledMods) | Out-Null
+    [IO.Directory]::CreateDirectory((Split-Path $pooledLoader)) | Out-Null
+    Copy-Item -LiteralPath $loader -Destination $pooledLoader
+    Copy-Item -LiteralPath $consumer -Destination $pooledMods
+    $manifest.sharedInputs = @{libraries=('0123456789abcdef' * 4)}
+    [IO.File]::WriteAllText((Join-Path $pooled 'runtime.json'), ($manifest | ConvertTo-Json -Depth 5))
+    Assert-Contains (Invoke-Tool @('check','-Folder',$pooledMods)) 'fermiumbooter@1.7.0' 'Shared loader not verified.'
+    [IO.File]::AppendAllText($pooledLoader, 'changed')
+    $rejected = $false
+    try { Invoke-Tool @('check','-Folder',$pooledMods) | Out-Null }
+    catch { $rejected = $_.Exception.Message -like '*does not match its reviewed runtime input*' }
+    Assert-Equal $rejected $true 'A changed shared loader inherited verified providers.'
     [IO.File]::AppendAllText($loader, 'changed')
     $rejected = $false
     try { Invoke-Tool @('check','-Folder',$side) | Out-Null }

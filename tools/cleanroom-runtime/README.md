@@ -5,12 +5,12 @@ Prepare cached, hash-pinned Minecraft 1.12.2 Cleanroom or standard Forge files i
 ## Requirements And Limits
 
 - Windows x64, CPython 3.11 or later, and a suitable installed Java runtime. Tested with Cleanroom 0.7.14-alpha and Java 25.0.3, and with standard Forge 14.23.5.2864 and Java 8 (1.8.0_462). The tool reads the Java version from the installation's `release` file (the JDK root, or above `jre/` in a JDK 8) and refuses a Java it cannot identify; a Forge profile needs Java 8, and a Cleanroom profile a Java its pinned metadata lists in `compatibleJavaMajors` (25 for Cleanroom 0.7.14-alpha), and at least Java 9. Java 8 cannot read an `@` argument file, so for it the tool passes the same verified arguments on the command line, refusing one longer than the Windows limit.
-- For standard Forge (`"loader": "forge"`): a launcher installation of Forge for 1.12.2 (its `versions/forge-<version>/forge-<version>.json`, the vanilla `versions/1.12.2/1.12.2.json`, the matching `libraries` tree and the client JAR) and the vanilla 1.12.2 server JAR. Both JARs are checked against the vanilla version file's SHA-1.
-- For Cleanroom profiles: a complete cached Cleanroom 0.7.x installation: the three MultiMC-format metadata files, matching libraries, Minecraft client, Minecraft 1.12 assets, and an installed dedicated server with its five-line `win_args.txt`.
+- For paired standard Forge (`"loader": "forge"`): a launcher installation of Forge for 1.12.2 (its `versions/forge-<version>/forge-<version>.json`, the vanilla `versions/1.12.2/1.12.2.json`, the matching `libraries` tree and the client JAR) and the vanilla 1.12.2 server JAR. Both JARs are checked against the vanilla version file's SHA-1.
+- For paired Cleanroom profiles: a complete cached Cleanroom 0.7.x installation: the three MultiMC-format metadata files, matching libraries, Minecraft client, Minecraft 1.12 assets, and an installed dedicated server with its five-line `win_args.txt`.
 - Pinned Agent Test Toolkit 1.8.0 or later on each side that uses its control channel (1.13.0 or later for queued keys on Cleanroom 0.7.16 and later). Include runtime support mods required by the selected profile, such as Fugue and Scalar Legacy, and the project JAR being tested. For a Cleanroom side that may launch, `prepare` lists in `warnings` when one of these two is missing and `config/forge_early.cfg` does not turn the check off; it still prepares the runtime.
 - Explicit authorization recorded for the selected local tests and applicable owner EULA acceptance. Graphical launches are separately represented by `clientLaunch`.
 
-This version imports existing files. It does not install Java, download Minecraft, authenticate accounts, migrate Gradle templates or launch an owner's pack. Missing or changed inputs produce errors before destination creation. It uses a local offline identity on a server bound to `127.0.0.1`; it is not an online multiplayer launcher. The client needs a logged-in graphical Windows session. A selected mod may perform its own downloads or write user-level caches; this tool is an isolation convention for game directories, not a sandbox for untrusted mod code.
+This version imports existing files. It does not install Java, download Minecraft, authenticate accounts, migrate Gradle templates or launch an owner's pack. Source checks precede destination creation. A later copy, verification or publication failure may leave an incomplete directory. Inspect the preparation marker and never run it. It uses a local offline identity on a server bound to `127.0.0.1`; it is not an online multiplayer launcher. The client needs a logged-in graphical Windows session. A selected mod may perform its own downloads or write user-level caches; this tool is an isolation convention for game directories, not a sandbox for untrusted mod code.
 
 ## Disk budgets and queues
 
@@ -58,6 +58,46 @@ Without `--summary` the report gives operation records from local `metrics.jsonl
 
 Sampling runs at entry, roughly every five seconds and exit. Allocation estimates round each file's compressed size to 4 KiB and skip reparse entries. Small files, hard links, other allocation units and short peaks limit accuracy. Use actual drive free space for admission. Avoid overlapping scans with sensitive timings and record any monitoring overhead.
 
+## Choosing a runtime
+
+Follow [Preparation](../../procedures/isolated-cleanroom-validation.md#preparation) for workflow defaults. Select the sides the **entire group** needs. Keep the same mode for inspection, execution, refresh and replay. Only an explicitly authorized side may launch. Omitting both options preserves the older paired, private-copy behavior. A dedicated-server example for repeated preparations is `"runtimeMode": "server", "shareInputs": true`.
+
+| Mode | Prepared files and limits |
+| --- | --- |
+| `server` | Dedicated server only. No client JAR, assets, client options, native extraction or client mods. Direct Cleanroom needs the loader metadata, server install and pinned server arguments. Direct Forge still needs game and loader metadata, Forge libraries and server JAR. |
+| `client` | Client, assets, libraries and natives, including integrated singleplayer. No dedicated server install, server arguments or server mods. |
+| `paired` | Both sides. Required for a local connection, rejoin or any plan using both sides. |
+
+The remaining profile requirements still apply. A full profile may be narrowed. Omitted-side placements are outside the test claim. Check each prepared mod directory with the strict dependency checker. A plan using an absent side fails before Java starts. Prepare a new root when adding a side.
+
+### Reuse assessment
+
+For a stopped direct installation, use the original manifest SHA-256 from preparation or the latest successful refresh. Never manufacture a matching pin from an installation with unexplained changes. Pass the **next** profile. Give the candidate project JAR only when evaluating a project build change.
+
+```powershell
+py -3 -I -B ./tools/cleanroom-runtime/runtime.py assess --root C:/work/example/workspace/runtime/trial --profile C:/work/example/workspace/next.json --sha256 <recorded-manifest-digest> --state restored --project-jar C:/work/example/build/libs/example.jar
+```
+
+Choose `continue` only for intentional continuity. Choose `restored` after independently restoring and checking the required scene, configuration, generated settings, inventory and world. This mode also checks staged config and script bytes. Use `fresh` for a new game directory and `independent` when even the base inputs must have private copies. A new world or installation does not require a new library set by itself.
+
+Assessment is read-only. It verifies the manifest and profile pins, ownership, Java, staged immutable inventory, generated dependencies and shared files. A matching profile permits `reuse`. Only a change confined to the selected project JAR with matching placement and embedded dependencies can recommend `refresh`. Recheck dependency and mod identity and run the existing refresh gate before launching. A changed profile, unpinned older profile or fresh-state requirement recommends `prepare`. An error blocks use of the candidate. Investigate drift and preserve any needed evidence. The recommendation grants no permission to launch, bypass a managed receipt or discard the installation.
+
+### Shared input storage
+
+With sharing enabled the importer publishes verified copies under the project's `workspace/runtime-inputs/`. Separate groups cover assets, classpath libraries and vanilla Minecraft JARs. Each uses the first 20 hex characters of a hash of sorted relative names and SHA-256 values. The manifest records the full identities. Classpaths and asset arguments point directly to these groups. Private copies remain the rule for mods, project builds, configuration, extracted native DLLs, working directories, saves, logs and evidence. Never hard-link or load directly from a launcher instance.
+
+Publication uses a private staging directory and an exclusive rename. Concurrent preparers verify the winner. The runner checks the full inventory, rejects links, denies writes and deletion while the game uses the files and verifies the groups again after shutdown. A changed or incomplete group blocks use. Preserve the diagnosis and recover only from the recorded inputs. Avoid sharing for tests that need to modify libraries, measure cold installation, reproduce path-sensitive behavior or establish a fully independent copy.
+
+Runtime retirement leaves the shared groups intact. Follow [shared input cleanup](../../procedures/cleanup-validation-workspace.md#shared-runtime-inputs) separately. Include shared storage in the project measurement even though it sits outside each runtime. The report separates newly published and reused logical input bytes. `prepareSeconds` includes source resolution, staging and verification. `copyVerifySeconds` is the subset spent on copying and verifying the input sets. A cold publication costs disk space. Count each physical group once.
+
+### Comparative checks
+
+Before changing a default, compare a private control (`shareInputs: false`), an empty shared store and a second installation using the populated store. Use disposable project-owned workspaces. Keep the same pinned recipe, heap, fixture, configuration, scene and test steps. Run the same side for both arms. Compare server-only against paired preparation separately. Use a unique campaign per arm and the [campaign measurements](#campaign-measurements) wrapper over the workspace, including the shared input directory. Preserve and verify results before retirement. Do not clear a real project's cache to simulate a cold run.
+
+Record wall time from invoking prepare through successful verification, time to first usable result, launch readiness per side, session outcome, shutdown, peak and retained allocation, and incremental bytes above each arm's starting state. Separate the initial copy cost from later savings. Report overlap, sample gaps and the number of repetitions. For a typical repeat installation aim for at least 50% lower incremental allocation and 30% lower preparation time. Keep the control if startup or reliability regresses materially. One run establishes a smoke result, not a general performance estimate.
+
+Cover standalone server, client menu and paired join. Exercise repeated project changes, incompatible profiles, simultaneous publication, interrupted copies, unexpected links and changed bytes. Check that no writable state crosses installations, absent sides cannot launch, the retained pack still verifies after retirement and a changed cache cannot be silently adopted. Use [automated tests](#tests) for fault injection. Keep managed, direct and loader-specific results distinct.
+
 ## Prepare A Profile
 
 Start with [profile.example.json](examples/profile.example.json), or [profile.forge.example.json](examples/profile.forge.example.json) for standard Forge. Replace its paths and hashes with verified local inputs. Keep the completed profile under the project's ignored workspace. The example deliberately does not grant consent.
@@ -65,6 +105,8 @@ Start with [profile.example.json](examples/profile.example.json), or [profile.fo
 | Field | Meaning |
 | --- | --- |
 | `schema`, `minecraft` | Schema 1, fixed Minecraft 1.12.2 |
+| `runtimeMode` | Choose `client`, `server` or `paired` for the entire group. See [Choosing a runtime](#choosing-a-runtime) for which inputs apply. |
+| `shareInputs` | Boolean. Publish and verify project-local immutable inputs when true. |
 | `loader` | Optional `cleanroom` (default) or `forge` for standard Forge |
 | `cleanroom` | Cleanroom profiles: exact selected Cleanroom version |
 | `forge` | Forge profiles: exact Forge version for 1.12.2, such as `14.23.5.2864`; the Forge version file must name that Forge library |

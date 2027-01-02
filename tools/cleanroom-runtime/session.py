@@ -402,7 +402,11 @@ def read_manifest(root):
 
 
 def verify_inventory(root, manifest):
+    import shared_inputs
     check_tree(root)
+    shared_inputs.verify(root, manifest)
+    if 'profileSha256' in manifest:
+        verify_file(root / 'profile.json', manifest['profileSha256'])
     verify_file(manifest['java']['path'], manifest['java']['sha256'])
     for path, digest in manifest['immutable'].items():
         verify_file(root / relative(path), digest)
@@ -432,6 +436,11 @@ class Session:
         self.plan = plan
         validate_plan(plan)
         self.manifest = read_manifest(self.root)
+        mode = self.manifest.get('runtimeMode', 'paired')
+        require(mode in ('paired', 'client', 'server'), 'Unknown prepared runtime mode')
+        if mode != 'paired':
+            require(all(s['action'] != 'pair' and s.get('side') == mode for s in plan['steps']),
+                    f'Plan needs a side missing from this {mode}-only installation')
         # Runtimes prepared before the world option have no entry and keep the flat world.
         self.world = world_settings(self.manifest.get('world'))
         self.view_distance = self.manifest.get('viewDistance', DEFAULT_VIEW_DISTANCE)['server']
@@ -606,7 +615,9 @@ class Session:
         require(need > 0, 'Session growth estimate must be positive')
         with Budget('session', [(self.root, need)], runtime=self.root, watch=self.root) as budget:
             budget.data['reuse'] = (self.root / 'evidence').is_dir()
-            result = self.supervise(budget)
+            import shared_inputs
+            with shared_inputs.pin(self.root, self.manifest):
+                result = self.supervise(budget)
             budget.failed = result['status'] != 'passed'
             for event in self.events:
                 if event['event'] == 'ready':
@@ -665,6 +676,13 @@ class Session:
                         plain_path(proof).unlink()
                     except Exception as exc:
                         errors.append(f'Proof cleanup: {exc}')
+            if self.manifest.get('sharedInputs'):
+                try:
+                    import shared_inputs
+                    shared_inputs.verify(self.root, self.manifest)
+                    self.record('shared-inputs-verified', groups=self.manifest['sharedInputs'])
+                except Exception as exc:
+                    errors.append(f'Shared inputs after shutdown: {exc}')
             try:
                 ownership.close()
             except Exception as exc:

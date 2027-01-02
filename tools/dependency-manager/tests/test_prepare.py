@@ -190,6 +190,24 @@ class Prepare(Fixture):
         self.cli('prepare','--root','jdk='+str(self.jdk),code=4)
         self.assertEqual(before,snapshot(self.dest))
 
+    def test_selected_cleanroom_server(self):
+        self.ready('cleanroom',extra=True)
+        self.settings.update(runtimeMode='server',shareInputs=True)
+        receipt = self.prepare()
+        self.assertEqual({'server'},set(receipt['inspection']))
+        self.assertIn('server/config/custom.cfg',receipt['files'])
+        self.assertFalse((self.dest/'client').exists())
+        self.assertFalse((self.dest/'assets').exists())
+        self.assertIn('runtime-inputs/',(self.dest/'server.args').read_text())
+
+    def test_selected_cleanroom_client(self):
+        self.ready('cleanroom',extra=True)
+        self.settings.update(runtimeMode='client',shareInputs=True)
+        receipt = self.prepare()
+        self.assertEqual({'client'},set(receipt['inspection']))
+        self.assertFalse((self.dest/'server').exists())
+        self.assertIn('runtime-inputs/',(self.dest/'client.args').read_text())
+
     def test_cleanroom(self):
         self.ready('cleanroom',extra=True)
         self.settings.update(clientViewDistance=16,serverViewDistance=12)
@@ -331,9 +349,9 @@ class Prepare(Fixture):
     def test_change_between_input_and_native_checks(self):
         self.ready()
         original = checks.native_digests
-        def drift(root,cp):
+        def drift(root,cp,locations):
             (root/'assets/indexes/1.12.json').write_bytes(b'changed')
-            return original(root,cp)
+            return original(root,cp,locations)
         with patch('stage_checks.native_digests',side_effect=drift), patch('staging.inspect_side',return_value={}):
             self.assertIn('post-inspection drift',self.prepare(4))
 

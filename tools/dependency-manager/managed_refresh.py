@@ -7,7 +7,7 @@ from managed import installed
 from inspection import read_info
 from local import read
 from model import canonical, fingerprint, identifier, require
-from stage_checks import TOOLS, check_children, inspect_folder, inspect_side, sha
+from stage_checks import TOOLS, sides, check_children, inspect_folder, inspect_side, sha
 from staging import named_file, pointer, publish_ready
 from storage_io import publish_bytes, writer
 
@@ -33,7 +33,7 @@ def replacement(gate):
     require(stable(before)==stable(after), "changed build role or version requires fresh preparation")
     old['artifacts'][key] = after
     require(old==gate.lock, "other lock changes require fresh preparation")
-    targets = gate.files[key]['targets']
+    targets = [t for t in gate.files[key]['targets'] if t.split('/')[0] in sides(gate.profile)]
     names = {Path(t).name for t in targets}
     require(len(names)==1 and all(t.split('/')[1]=='mods' for t in targets), "ambiguous project placements")
     matches = [m for m in gate.profile['mods'] if Path(m['path']).name.casefold()==next(iter(names)).casefold()]
@@ -81,6 +81,8 @@ def replace_project(gate,work,metrics):
     require(result['status']=='refreshed' and result['targets']==sorted(targets)
             and result['sha256']==new and result['previousSha256']==old, "runtime refresh result differs")
     metrics['stagedBytes'] = len(targets)*item['bytes']
+    if 'profileSha256' in manifest:
+        manifest['profileSha256'] = sha(root/'profile.json')
     require(read(root/'runtime.json')==manifest and read(root/'profile.json')==profile,
             "unexpected profile or manifest changes")
     hashes = dict(prior['files'])
@@ -89,8 +91,9 @@ def replace_project(gate,work,metrics):
         hashes[name] = sha(root/name)
     generated = manifest['allowedGenerated']
     installed(root,hashes,generated)
-    check_children(root,gate.lock)
-    inspected = {side:inspect_side(root,side,gate.lock,hashes,store.controls) for side in ('client','server')}
+    check_children(root,gate.lock,sides(profile))
+    deployed = {e['path']:e['sha256'] for e in manifest['inputs']}
+    inspected = {side:inspect_side(root,side,gate.lock,deployed,store.controls) for side in sides(profile)}
     require(inspected==prior['inspection'], "dependency closure changed, prepare fresh")
     evidence = Path(result['evidence'])
     require(evidence.parent==root/'evidence' and sha(evidence/'previous.jar')==old

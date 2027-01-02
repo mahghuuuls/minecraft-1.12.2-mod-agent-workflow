@@ -23,6 +23,11 @@ def main():
     prep.add_argument('--profile', required=True)
     prep.add_argument('--workspace', required=True)
     prep.add_argument('--name', required=True)
+    assess_cmd = sub.add_parser('assess', help='compare one stopped runtime with the proposed profile')
+    for name in ('root', 'profile', 'sha256'):
+        assess_cmd.add_argument('--' + name, required=True)
+    assess_cmd.add_argument('--state', choices=('continue', 'restored', 'fresh', 'independent'), required=True)
+    assess_cmd.add_argument('--project-jar')
     swap = sub.add_parser('refresh', help='replace the pinned project JAR on its prepared sides')
     swap.add_argument('--root', required=True)
     swap.add_argument('--jar', required=True)
@@ -54,6 +59,9 @@ def main():
             if args.action == 'prepare':
                 from prepare import prepare
                 result = prepare(args.profile, args.workspace, args.name)
+            elif args.action == 'assess':
+                from assess import assess
+                result = assess(args.root, args.profile, args.sha256, args.state, args.project_jar)
             elif args.action == 'refresh':
                 from refresh import refresh
                 result = refresh(args.root, args.jar, args.from_sha256, args.sha256)

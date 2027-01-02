@@ -1,6 +1,8 @@
 {
   "schema": 1,
   "minecraft": "1.12.2",
+  "runtimeMode": "paired",
+  "shareInputs": false,
   "cleanroom": "0.7.14-alpha",
   "java": {"path": "C:/installed-java/bin/java.exe", "sha256": "REPLACE_WITH_SHA256"},
   "authorization": {

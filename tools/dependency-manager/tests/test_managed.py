@@ -42,7 +42,7 @@ class Managed(Fixture):
     ready = test_prepare.Prepare.ready
     prepare = test_prepare.Prepare.prepare
 
-    def setup(self,*,project=False,borrow=False,authorize=True,paired=False,graph=False):
+    def setup(self,*,project=False,borrow=False,authorize=True,paired=False,graph=False,mode=None):
         self.ready(extra=project or borrow,borrow=borrow)
         if project:
             self.settings['projectJar'] = 'addon'
@@ -67,6 +67,8 @@ class Managed(Fixture):
             self.settings['mods'][server] = self.settings['mods'][client]
             self.req.write_bytes(canonical(req))
             self.settings['revision'] = self.commit('--update')
+        if mode:
+            self.settings.update(runtimeMode=mode,shareInputs=True)
         if authorize:
             self.settings['authorization'].update(clientLaunch=True,serverLaunch=True)
         self.receipt = self.prepare()
@@ -94,6 +96,21 @@ class Managed(Fixture):
         plan = dict(schema=1,timeoutSeconds=30,stopSeconds=4,steps=steps)
         smoke = dict(step=2,assertion=0,predicate='player.health',expected='20.00')
         return self.action('run',code,runId=uuid.uuid4().hex,plan=plan,criteria={'smoke':smoke} if world else {})
+
+    def test_selected_server_launch(self):
+        self.setup(mode='server')
+        self.action()
+        self.launch(steps=[dict(action='start',side='server',timeout=6)])
+        self.assertEqual(Children.starts,['server'])
+
+    def test_selected_client_drift(self):
+        self.setup(mode='client')
+        self.action()
+        self.launch()
+        shared = self.a/'workspace/runtime-inputs'
+        next(shared.rglob('*.jar')).write_bytes(b'changed')
+        self.action(code=4)
+        self.assertEqual(Children.starts,['client'])
 
     def test_menu_reuse_and_retained_evidence(self):
         self.setup()
@@ -477,7 +494,8 @@ B:enabled=false
         req = json.loads(self.req.read_bytes())
         target = (req['graph']['client']['candidates'][0]['file'] if 'graph' in req
                   else next(f for f in req['inputs'] if f['id']=='addon'))
-        with zipfile.ZipFile(self.dest/target['targets'][0]) as z:
+        installed_target = next(t for t in target['targets'] if (self.dest/t).is_file())
+        with zipfile.ZipFile(self.dest/installed_target) as z:
             raw = jar('v2',z.read('inner.jar'),mod)
         art = pin(raw,'extra.addon-v2',visibility='private',classifier='primary')
         (self.src/'candidate').write_bytes(raw)
@@ -491,6 +509,16 @@ B:enabled=false
         self.policy.write_bytes(canonical(self.auth))
         self.control['revision'] = self.settings['revision'] = self.commit('--update')
         self.policy.write_bytes(canonical(self.auth))
+
+    def test_selected_shared_refresh(self):
+        self.setup(project=True,paired=True,mode='server')
+        self.change()
+        with patch('refresh.require_stopped'):
+            result = self.action('refresh',projectJar='addon')
+        self.assertEqual('refreshed',result['status'])
+        self.control.update(preparation=result['operationId'],receiptDigest=result['receiptDigest'])
+        self.action()
+        self.assertFalse((self.dest/'client').exists())
 
     def test_refresh_and_reuse(self):
         self.setup(project=True,paired=True)

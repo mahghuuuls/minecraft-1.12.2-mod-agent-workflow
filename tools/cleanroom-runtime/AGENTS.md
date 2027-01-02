@@ -6,6 +6,7 @@ This tool stages and supervises local Minecraft 1.12.2 Cleanroom and standard Fo
 - Keep profiles, copied binaries, configurations, worlds and evidence in ignored workspace paths. Do not commit machine-specific paths or Minecraft/dependency binaries here.
 - Include every owner reference pack in `protectedRoots`. Treat source caches and source instances as read-only. Never point the runtime at a normal game instance.
 - Follow [disk budgets and queues](README.md#disk-budgets-and-queues). Pass the campaign ID and slot through host boundaries. Use the shared registry. Stop new staging on critical refusal and report pressure.
+- For new direct Cleanroom campaigns [select the required sides](README.md#choosing-a-runtime) and share project-local immutable inputs across repeated compatible installations. Use private copies for independent controls. Treat an omitted side as untested. Keep legacy and unqualified routes on their existing defaults.
 - Select reuse, project-JAR refresh or fresh preparation under [Preparation](../../procedures/isolated-cleanroom-validation.md#preparation). Never derive new expected hashes from unexplained changes in the runtime.
 - Inspect the dependency set before launch with `tools/mod-jar`. Read generated configurations back and compare them with the selected Toolkit version's game-written layout.
 - Tell the owner before an authorized graphical launch, and say whether the window opens behind their work (the default) or in front. Toolkit file requests do not authorize desktop-control APIs.

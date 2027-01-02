@@ -8,7 +8,7 @@ import loader_inputs as loader
 from local import read
 from model import array, canonical, fields, fingerprint, identifier, relative, require
 from preview import prior_files
-from stage_checks import (SIDES, TOOLS, arguments, check_children, check_paths, inspect_side,
+from stage_checks import (SIDES, selected, shared_roots, sides, TOOLS, arguments, check_children, check_paths, inspect_side,
                           run_json, same_keys, sha, staged, tree)
 from storage_io import (Approval, checked, directory, publish, publish_bytes,
                         verify, writer)
@@ -20,7 +20,9 @@ def control_settings(store,revision):
         raise Approval("supply a pinned provision record and separate preparation settings")
     fields(policy,['checkout','name','revision','authorization','protectedRoots','heapMiB',
                    'player','clientQueryResult','hideChatHistory','mods','provided'],['world','jvmArgs','projectJar','leaveMouseAlone',
-                    'clientViewDistance','serverViewDistance'])
+                    'clientViewDistance','serverViewDistance','runtimeMode','shareInputs'])
+    sides(policy)
+    require(type(policy.get('shareInputs',False)) is bool, 'invalid shareInputs')
     if 'projectJar' in policy:
         key = identifier(policy['projectJar'])
         require(key not in store.binding['inputs'] and not store.borrowed(key)
@@ -107,12 +109,14 @@ def build_profile(store,lock,files,base,roles,work,metrics):
                    protectedRoots=list(dict.fromkeys(policy['protectedRoots']+list(map(str,store.roots.values()))
                                   +[str(store.home)]+([str(store.shared)] if store.shared else []))))
     # Absent stays absent, so a profile from before this choice keeps its digest. The importer checks the range.
-    profile.update({key:policy[key] for key in ('clientViewDistance','serverViewDistance') if key in policy})
+    profile.update({key:policy[key] for key in ('clientViewDistance','serverViewDistance','runtimeMode','shareInputs') if key in policy})
     fields(profile['world'],['type','seed'])
     profile[lock['loader']] = lock['recipe']['version']
     def pin(t):
         return dict(path=str(base[t]),sha256=expected[t])
     expected,mods = {},{}
+    reviewed = set()
+    active = sides(profile)
     project = policy.get('projectJar')
     project_mod = None
     for placement in lock['placements']:
@@ -130,6 +134,9 @@ def build_profile(store,lock,files,base,roles,work,metrics):
         if parts[1]=='mods':
             require(item['classifier']=='primary', "expected primary runtime mod "+target)
             require(len(parts)==3 and parts[2].endswith('.jar'), "mods require top-level JAR targets")
+            reviewed.add(target)
+            if parts[0] not in active:
+                continue
             if key==project and project_mod:
                 require(Path(project_mod['path']).name==parts[2], "project filename differs by side")
                 project_mod['sides'].append(parts[0])
@@ -145,8 +152,9 @@ def build_profile(store,lock,files,base,roles,work,metrics):
             require(target.lower() not in (parts[0]+'/config/devtool/devtool.cfg',) and
                     not {'inbox','client-inbox','results','local-join.secret'}.intersection(target.lower().split('/')),
                     "tool-owned input")
-            profile['files'].append(dict(target=target,path=str(source),sha256=item['sha256']))
-    same_keys(mods,policy['mods'],'reviewed mod list')
+            if parts[0] in active:
+                profile['files'].append(dict(target=target,path=str(source),sha256=item['sha256']))
+    same_keys(reviewed,policy['mods'],'reviewed mod list')
     require(not project or project_mod, "missing project JAR placement")
     profile['mods'] = [m for t,m in mods.items() if m is not project_mod or t.startswith(m['sides'][0]+'/')]
     profile['clientJar'] = pin(loader.CLIENT)
@@ -199,10 +207,12 @@ def prepare_locked(store,prior,preview,metrics):
         directory(root.parent)
     require(not root.exists(), "runtime name already in use")
     base,roles,cp = binding(store,lock,files)
-    generated = {c['target']:c['sha256'] for c in lock['recipe'].get('generated',[])}
+    active = sides(controls)
+    generated = {c['target']:c['sha256'] for c in lock['recipe'].get('generated',[])
+                 if c['target'].split('/')[0] in active}
     check_paths(root,[p['target'] for p in lock['placements']]+list(generated))
     count = sum(lock['artifacts'][p['artifact']]['bytes'] for p in lock['placements']
-                if roles.get(p['target'])!='installer')
+                if p['target'].startswith(tuple(s+'/mods/' for s in active)))
     sys.path.append(str(TOOLS/'cleanroom-runtime'))
     from disk_budget import Budget
     with Budget('staging', [(store.home, count + 16 * 1024**2)], runtime=root) as budget:
@@ -214,8 +224,10 @@ def prepare_locked(store,prior,preview,metrics):
         # All aliases are on disk. Only the receipt/inspection allowance remains here.
         budget.data['viewBytes'] = metrics.get('viewBytes',0)
         budget.progress(count, store.home)
-        for side in SIDES:
-            arguments(root,profile,cp,side)
+        expected = selected(profile,cp,expected)
+        locations = shared_roots(root,profile,expected)
+        for side in active:
+            arguments(root,profile,cp,side,locations)
         profile_file = work/'profile.json'
         publish_bytes(profile_file,canonical(profile),before_publish=live,publication=store.publication)
         with writer(store.home/'preparations'/(name+'.lock')),store.publication():
@@ -223,13 +235,15 @@ def prepare_locked(store,prior,preview,metrics):
             require(not root.exists(), "runtime name already in use")
             result = import_runtime(profile_file,workspace,name)
         require(result.get('status')=='prepared' and result['root']==str(root), "unexpected importer result")
+        count = sum(lock['artifacts'][p['artifact']]['bytes'] for p in lock['placements']
+                    if p['target'] in expected and p['target'].split('/')[0] not in locations)
         metrics['stagedBytes'] = count
         manifest = result['manifestSha256']
         live()
         hashes = staged(root,profile,cp,expected,generated,manifest)
         require(result['inputs']==len(expected), "inconsistent importer input count")
-        check_children(root,lock)
-        inspections = {s:inspect_side(root,s,lock,expected,controls) for s in SIDES}
+        check_children(root,lock,active)
+        inspections = {s:inspect_side(root,s,lock,expected,controls) for s in active}
         grants = {key:store.grant_digest(key) for key in store.sharing.used} if store.sharing else {}
         receipt = dict(schema=1,status='prepared',operationId=operation,revision=revision,policyDigest=store.policy_digest,
                        refreshScope=refresh_scope(store),profileName=lock['profile'],
@@ -241,6 +255,7 @@ def prepare_locked(store,prior,preview,metrics):
             live()
             require(sha(profile_file)==fingerprint(profile), "preparation profile changed")
             require({p.relative_to(root).as_posix():sha(p) for p in tree(root)}==hashes, "post-inspection drift")
+            shared_roots(root,profile,expected,read(root/'runtime.json'))
             binding(store,lock,files)
             for item in files.values():
                 require(store.lookup(item)[0], "source no longer available")

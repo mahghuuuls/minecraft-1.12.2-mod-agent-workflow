@@ -1,5 +1,7 @@
 # Mod Jar Tool
 
+For a [shared-input runtime](../cleanroom-runtime/README.md#shared-input-storage), automatic Cleanroom provider detection follows the recorded library group under the same workspace. The universal JAR and its input pin must still match the reviewed loader hash.
+
 This dependency-free PowerShell tool reads Minecraft 1.12.2 Forge mod jars without starting the game. It answers the two questions that cost launches during the first workflow: "will this set of jars load together?" and "what is the real id of that other mod's item?"
 
 It reads `mcmod.info`, the jar manifest, the `@Mod` annotation inside the class files (where most mods declare their dependencies), and the ids named by the jar's own recipes, advancements, blockstates, language keys, and item models. It writes nothing.

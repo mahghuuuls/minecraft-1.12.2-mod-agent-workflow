@@ -48,8 +48,54 @@ def player_uuid(name):
     return uuid.UUID(bytes=value,version=3)
 
 
-def arguments(root,profile,cp,side):
-    """Build the exact ordered token sequence, substituting only our own runtime root."""
+def sides(profile):
+    mode = profile.get('runtimeMode','paired')
+    require(mode in ('paired','client','server'), 'invalid runtimeMode')
+    return SIDES if mode=='paired' else (mode,)
+
+
+def selected(profile,cp,expected):
+    # Project the independently verified provisioning recipe onto the requested side only.
+    active = sides(profile)
+    if active==SIDES:
+        return expected
+    needed = set(cp[active[0]]) | {loader.LOADER}
+    if active==('server',):
+        needed.add(loader.ARGUMENTS if profile['loader']=='cleanroom' else loader.GAME)
+    else:
+        needed.update([loader.GAME,loader.LWJGL,*cp['natives']])
+    return {t:h for t,h in expected.items() if t in needed or t.startswith(active[0]+'/')
+            or (active==('client',) and t.startswith('assets/'))}
+
+
+def shared_roots(root,profile,expected,manifest=None):
+    locations = {}
+    identities = {}
+    if profile.get('shareInputs'):
+        for kind in ('assets','libraries','minecraft'):
+            items = sorted((t,h) for t,h in expected.items() if t.startswith(kind+'/'))
+            if not items:
+                continue
+            identity = hashlib.sha256(json.dumps(items,separators=(',',':')).encode()).hexdigest()
+            identities[kind] = identity
+            folder = root.parent.parent/'runtime-inputs'/identity[:20]
+            locations[kind] = folder
+            if manifest is not None:
+                actual = {p.relative_to(folder).as_posix():sha(p) for p in tree(folder)}
+                require(actual==dict(items), 'shared input bytes changed '+kind)
+    if manifest is not None:
+        require(manifest.get('sharedInputs',{})==identities, 'shared input location drift')
+        require(sides(profile)==sides(manifest), 'runtime mode drift')
+    return locations
+
+
+def placed(root,target,locations):
+    return locations.get(target.split('/')[0],root)/target
+
+
+def arguments(root,profile,cp,side,locations=None):
+    """Reconstruct the ordered arguments from approved inputs and selected placement."""
+    locations = locations or {}
     clean = profile['loader']=='cleanroom'
     client = side=='client'
     tokens = ['-Xms256M',f"-Xmx{profile['heapMiB']}M",'-Dfile.encoding=UTF-8',*profile['jvmArgs']]
@@ -57,7 +103,7 @@ def arguments(root,profile,cp,side):
     if query!='none':
         tokens.append('-Dfml.queryResult='+query)
     paths = list(dict.fromkeys(cp[side])) if client else cp[side]
-    tokens += ['-Djava.library.path='+str(root/'natives'),'-cp',';'.join(str(root/t) for t in paths)]
+    tokens += ['-Djava.library.path='+str(root/'natives'),'-cp',';'.join(str(placed(root,t,locations)) for t in paths)]
     if clean:
         tokens += ['top.outlands.foundation.boot.Foundation','--tweakClass',
                    loader.TWEAKER if client else loader.SERVER_TWEAKER]
@@ -74,7 +120,7 @@ def arguments(root,profile,cp,side):
         tokens += ['net.minecraftforge.fml.relauncher.ServerLaunchWrapper','nogui']
     if client:
         tokens += ['--username',profile['player'],'--version',version,'--gameDir',str(root/'client'),
-                   '--assetsDir',str(root/'assets'),'--assetIndex','1.12','--uuid',player_uuid(profile['player']).hex,
+                   '--assetsDir',str(placed(root,'assets',locations)),'--assetIndex','1.12','--uuid',player_uuid(profile['player']).hex,
                    '--accessToken','0','--userType','legacy','--width','960','--height','540']
     require(';' not in str(root), "classpath separator in runtime path")
     result = [token.replace('\\','/') for token in tokens]
@@ -92,7 +138,7 @@ def check_paths(root,targets):
                 "Windows path or component too long "+target)
 
 
-def check_children(root,lock):
+def check_children(root,lock,active=SIDES):
     # The importer manifest flattens all parents into one map. Ask the same
     # parser for the per-JAR records in a separate isolated interpreter.
     script = """import json,sys
@@ -108,7 +154,7 @@ print(json.dumps({p.relative_to(root).as_posix():contained_dependencies(p) for p
     sources = {p['target']:p['artifact'] for p in lock['placements']}
     actual = [(sources[parent],parent.split('/')[0]+'/'+path,h)
               for parent,children in reports.items() for path,h in children.items()]
-    wanted = [(c['parent'],c['target'],c['sha256']) for c in lock['recipe'].get('generated',[])]
+    wanted = [(c['parent'],c['target'],c['sha256']) for c in lock['recipe'].get('generated',[]) if c['target'].split('/')[0] in active]
     require(sorted(actual)==sorted(wanted), "bundled dependency parent or target mismatch")
 
 
@@ -116,7 +162,7 @@ def view_distance(profile):
     return dict(client=profile.get('clientViewDistance',6),server=profile.get('serverViewDistance',4))
 
 
-def controls(root,profile,cp):
+def controls(root,profile,cp,locations):
     cfg = ('client {\n B:allowActions=true\n B:requestChannel=true\n B:applyOnJoin=false\n'
            ' B:dismissTutorial=true\n'+(' B:hideChatHistory=true\n' if profile['hideChatHistory'] else '')+
            (' B:leaveMouseAlone=true\n' if profile['leaveMouseAlone'] else '')+
@@ -126,19 +172,20 @@ def controls(root,profile,cp):
                                    +str(view_distance(profile)['client'])+'\nmaxFps:60\n'
                                    'soundCategory_master:0.0\nmipmapLevels:0\n',
               'server/eula.txt':'# Recorded owner acceptance: see runtime.json authorization.\neula=true\n'}
-    for side in SIDES:
+    expect = {t:v for t,v in expect.items() if t.split('/')[0] in sides(profile)}
+    for side in sides(profile):
         expect[side+'/config/devtool/devtool.cfg'] = cfg
-        expect[side+'.args'] = ''.join('"'+t.replace('"','\\"')+'"\n' for t in arguments(root,profile,cp,side))
+        expect[side+'.args'] = ''.join('"'+t.replace('"','\\"')+'"\n' for t in arguments(root,profile,cp,side,locations))
     for target,text in expect.items():
         path = root/target
         require(checked(path) and path.read_text(encoding='utf-8')==text, "control or argument drift "+target)
     return expect
 
 
-def native_digests(root,cp):
+def native_digests(root,cp,locations):
     natives = {}
     for target in set(cp['natives']):
-        with zipfile.ZipFile(root/target) as z:
+        with zipfile.ZipFile(placed(root,target,locations)) as z:
             for info in z.infolist():
                 if info.filename.lower().endswith('.dll'):
                     name = 'natives/'+relative(Path(info.filename).name)
@@ -170,17 +217,19 @@ def staged(root,profile,cp,expected,generated,manifest_hash):
     same_keys(actual,expected,'input map')
     require(actual==expected, "staged input digest mismatch")
     require(manifest['allowedGenerated']==generated, "unexpected or missing bundled dependency")
-    for target,h in expected.items():
+    locations = shared_roots(root,profile,expected,manifest)
+    local = {t:h for t,h in expected.items() if t.split('/')[0] not in locations}
+    for target,h in local.items():
         require(files.get(target)==h, "staged byte drift "+target)
-    extra = controls(root,profile,cp)
-    natives = native_digests(root,cp)
-    same_keys(files,set(actual)|set(extra)|set(natives)|{'profile.json','runtime.json'},'file tree')
+    extra = controls(root,profile,cp,locations)
+    natives = native_digests(root,cp,locations) if 'client' in sides(profile) else {}
+    same_keys(files,set(local)|set(extra)|set(natives)|{'profile.json','runtime.json'},'file tree')
     for t,h in natives.items():
         require(files[t]==h, "extracted DLL drift "+t)
-    immutable = {t:h for t,h in expected.items() if not t.startswith(
+    immutable = {t:h for t,h in local.items() if not t.startswith(
         ('client/config/','server/config/','client/scripts/','server/scripts/'))}
     immutable.update(natives)
-    immutable.update({s+'.args':files[s+'.args'] for s in SIDES})
+    immutable.update({s+'.args':files[s+'.args'] for s in sides(profile)})
     require(manifest['immutable']==immutable, "immutable inventory drift")
     return files
 

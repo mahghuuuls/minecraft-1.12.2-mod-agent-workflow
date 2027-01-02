@@ -57,6 +57,14 @@ Before removal and after verification, show the owner what still occupies space.
 5. Before removal, test recovery into a fresh location. For linked groups restore the complete affected set together and check its identities against the retained manifest. If files remain in a retired installation, record that it must be restored before launch. This does not permit bypassing the runtime tool's refusal or removing a protected instance.
 6. Verify surviving references and original hashes, run the workspace validator and link the restore instructions in the release handoff. Record actual savings and every exclusion in the ledger. Stop on any failed verification.
 
+## Shared runtime inputs
+
+Include `workspace/runtime-inputs/` when measuring a project. Each group serves one or more installations. Count the group once. Never remove it as part of retiring an individual runtime.
+
+1. Map each group to its full `sharedInputs` identity and its list of relative names and SHA-256 values in the retained runtime manifests. Include active and parked roots, receipts, validation campaigns, outstanding reproductions and partner references. Preserve the manifest, profile, source identities and means of rebuilding the group.
+2. During a campaign retain referenced groups and reuse compatible ones. At group or cycle cleanup, apply the existing automatic disposal criteria to unreferenced, recoverable copies. Check the full inventory and hashes against the recorded identities. Confirm that each original is available and verified or prove recovery by the approved recipe. Do not assume a launcher version or a matching filename gives the right bytes.
+3. Require exclusive project maintenance with no preparer, running game or pending user of the group. Recheck references and inventory before removing an eligible group as a whole. Record paths, identities, bytes and recovery evidence. Never modify a launcher, source, shared dependency store or another checkout. Defer unknown, linked, corrupt, private-only or incomplete groups and interrupted publication directories for investigation.
+
 ## Dependency records
 
 For [managed profiles](isolated-cleanroom-validation.md#managed-inputs), include the local manager directory in the inventory. Separate verified payloads, profile locks and prior revisions, grants, receipts, source views and run records from disposable game copies. Preserve active references, named grants, retained replay inputs, sole private copies and anything of uncertain ownership. Keep the source paths needed by a retained profile. An idle lock filename does not prove an object is unused.

@@ -322,7 +322,11 @@ def summarize(rows):
                 sampleErrors=[r['sampleError'] for r in rows if r.get('sampleError')],
                 reusedSessions=sum(bool(r.get('reuse')) for r in rows),
                 preparedBytes=sum(r.get('inputBytes', 0) for r in rows if r['action'] == 'prepare' and r['success']),
+                sharedCreatedBytes=sum(r.get('sharedCreatedBytes', 0) for r in rows),
+                sharedReusedBytes=sum(r.get('sharedReusedBytes', 0) for r in rows),
                 retiredBytes=sum(r['bytes'] for r in rows if r['action'] == 'retire'),
+                prepareSeconds=sum(r['seconds'] + r.get('resolutionSeconds', 0)
+                                   for r in rows if r['action'] == 'prepare'),
                 copyVerifySeconds=sum(r.get('copyVerifySeconds', 0) for r in rows),
                 firstReadySeconds=[r['readySeconds'] for r in rows if 'readySeconds' in r])
 

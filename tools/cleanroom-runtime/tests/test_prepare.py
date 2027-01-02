@@ -71,6 +71,128 @@ class PrepareTests(unittest.TestCase):
         write_json(self.profile, self.cfg)
         return prepare(self.profile, self.workspace, 'sample')
 
+    def test_shared_bytes_are_pinned_and_isolated(self):
+        import shared_inputs
+        self.cfg['shareInputs'] = True
+        root = Path(self.invoke()['root'])
+        one = read_manifest(root)
+        two = Path(prepare(self.profile, self.workspace, 'other')['root'])
+        self.assertEqual(one['sharedInputs'], read_manifest(two)['sharedInputs'])
+        self.assertEqual(len(one['sharedInputs']), 3)
+        folder = shared_inputs.recorded(root, one)['libraries'][0]
+        lib = folder / self.lib
+        self.assertFalse((root / self.lib).exists())
+        self.assertTrue(lib.is_file())
+        self.assertIn(lib.as_posix(), (two / 'server.args').read_text())
+        self.assertEqual(len(list(folder.parent.iterdir())), 3)
+        with shared_inputs.pin(root, one), shared_inputs.pin(two, read_manifest(two)):
+            with self.assertRaises(OSError):
+                lib.write_bytes(b'drift')
+            with self.assertRaises(OSError):
+                lib.unlink()
+        (root / 'client/options.txt').write_text('local')
+        self.assertNotEqual('local', (two / 'client/options.txt').read_text())
+        shared_inputs.verify(root, one)
+        lib.write_bytes(b'drift')
+        with self.assertRaisesRegex(RuntimeErrorDetail, 'Shared input changed'):
+            shared_inputs.verify(two, read_manifest(two))
+        with self.assertRaisesRegex(RuntimeErrorDetail, 'Shared input changed'):
+            prepare(self.profile, self.workspace, 'third')
+        self.assertEqual(b'drift', lib.read_bytes())
+
+    def test_missing_warm_group_cannot_spend_unreserved_bytes(self):
+        import shared_inputs
+        path = self.source / self.lib
+        root = self.workspace / 'runtime/a'
+        entries = [dict(path=self.lib, source=str(path), sha256=sha256(path))]
+        first = shared_inputs.Layout(root, entries, [], True)
+        first.stage({})
+        second = shared_inputs.Layout(root, entries, [], True)
+        self.assertEqual(second.required, 0)
+        folder = first.groups['libraries'][0]
+        folder.rename(self.workspace / 'parked')
+        with self.assertRaisesRegex(RuntimeErrorDetail, 'disk admission'):
+            second.stage({})
+        self.assertFalse(folder.exists())
+
+    def test_parallel_publication_one_complete_winner(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        import shared_inputs
+        path = self.source / self.lib
+        root = self.workspace / 'runtime/a'
+        group = shared_inputs.groups(root, [dict(path=self.lib, source=str(path), sha256=sha256(path))])['libraries']
+        ready = Barrier(2)
+        original = Path.rename
+        def simultaneous(source, dest):
+            ready.wait(timeout=8)
+            return original(source, dest)
+        with patch.object(Path, 'rename', simultaneous), ThreadPoolExecutor(2) as workers:
+            results = list(workers.map(shared_inputs.publish, [group, group]))
+        self.assertCountEqual([False, True], results)
+        self.assertEqual([group[0]], list(group[0].parent.iterdir()))
+        shared_inputs.check(group[0], group[2])
+
+    def test_shared_rejects_links_and_unexpected_files(self):
+        import shared_inputs
+        self.cfg.update(shareInputs=True, runtimeMode='server')
+        root = Path(self.invoke()['root'])
+        manifest = read_manifest(root)
+        self.assertEqual(set(manifest['sharedInputs']), {'libraries'})
+        folder = shared_inputs.recorded(root, manifest)['libraries'][0]
+        extra = folder / 'extra.jar'
+        extra.touch()
+        with self.assertRaisesRegex(RuntimeErrorDetail, 'inventory changed'):
+            shared_inputs.verify(root, manifest)
+        extra.unlink()
+        os.link(folder / self.lib, self.base / 'linked')
+        with self.assertRaisesRegex(RuntimeErrorDetail, 'private regular file'):
+            shared_inputs.verify(root, manifest)
+
+    def test_interrupted_publication_does_not_publish_partial_inputs(self):
+        import shared_inputs
+        self.cfg.update(shareInputs=True, runtimeMode='server')
+        with patch.object(shared_inputs.shutil, 'copyfile', side_effect=OSError('short copy')):
+            with self.assertRaisesRegex(OSError, 'short copy'):
+                self.invoke()
+        self.assertFalse(list((self.workspace / 'runtime-inputs').iterdir()))
+        self.assertTrue((self.workspace / 'runtime/sample/preparing.json').exists())
+        root = Path(prepare(self.profile, self.workspace, 'retry')['root'])
+        shared_inputs.verify(root, read_manifest(root))
+
+    def test_server_only_skips_client_sources_and_refuses_pair(self):
+        self.cfg.update(runtimeMode='server')
+        for key in ('clientJar', 'assets', 'libraryRoots'):
+            del self.cfg[key]
+        self.cfg['mods'].append(dict(path='missing.jar', sides=['client']))
+        self.cfg['files'].append(dict(path='missing.cfg', target='client/config/sample.cfg'))
+        self.cfg['authorization'].update(clientLaunch=True, serverLaunch=True)
+        root = Path(self.invoke()['root'])
+        self.assertTrue((root / self.serverlib).exists())
+        self.assertTrue((root / 'server/eula.txt').exists())
+        for name in ('client', 'client.args', 'natives', 'assets', 'minecraft/client-1.12.2.jar'):
+            self.assertFalse((root / name).exists(), name)
+        for step in [dict(action='start', side='client'), dict(action='pair')]:
+            with self.assertRaisesRegex(RuntimeErrorDetail, 'missing from this server-only'):
+                Session(root, dict(schema=1, steps=[step]))
+        Session(root, dict(schema=1, steps=[dict(action='start', side='server')]))
+
+    def test_client_only_needs_no_server(self):
+        self.cfg.update(runtimeMode='client')
+        del self.cfg['serverInstall'], self.cfg['serverArgsSha256']
+        root = Path(self.invoke()['root'])
+        self.assertTrue((root / 'client.args').exists())
+        self.assertTrue((root / 'assets/indexes/1.12.json').exists())
+        for name in ['server', 'server.args', self.serverlib]:
+            self.assertFalse((root / name).exists())
+        with self.assertRaisesRegex(RuntimeErrorDetail, 'not been authorized'):
+            Session(root, dict(schema=1, steps=[dict(action='start', side='client')]))
+
+    def test_unknown_mode_refused(self):
+        self.cfg.update(runtimeMode='auto')
+        with self.assertRaisesRegex(RuntimeErrorDetail, 'runtimeMode'):
+            self.invoke()
+
     def test_import_copies_without_modifying_sources(self):
         before = {str(p): sha256(p) for p in self.source.rglob('*') if p.is_file()}
         result = self.invoke()
@@ -129,6 +251,53 @@ class PrepareTests(unittest.TestCase):
         self.cfg['authorization']['serverLaunch'] = True
         self.cfg['serverViewDistance'] = 9
         return Path(self.invoke()['root']), candidate, sha256(old), sha256(candidate)
+
+    def test_assessment_and_repeated_shared_refresh(self):
+        from assess import assess
+        self.cfg.update(runtimeMode='server', shareInputs=True)
+        root, candidate, previous, current = self.prepare_builds()
+        old = sha256(root / 'runtime.json')
+        with patch('assess.require_stopped'), patch('refresh.require_stopped'):
+            def choose(state='continue', digest=old):
+                write_json(self.profile, self.cfg)
+                return assess(root, self.profile, digest, state, candidate)
+            self.assertEqual('reuse', choose()['recommendation'])
+            self.assertEqual('prepare', choose('fresh')['recommendation'])
+            self.assertFalse(choose('independent')['allowSharing'])
+            self.cfg['mods'][0].update(self.pin(candidate))
+            self.cfg['world'] = dict(type='DEFAULT', seed=1)
+            self.assertEqual('prepare', choose()['recommendation'])
+            del self.cfg['world']
+            self.assertEqual('refresh', choose('restored')['recommendation'])
+            for i in range(2):
+                update = refresh(root, candidate, previous, current)
+                digest = update['manifestSha256']
+                self.assertEqual([f'server/mods/{candidate.name}'], update['targets'])
+                self.assertFalse((root / 'client').exists())
+                self.assertEqual('reuse', choose(digest=digest)['recommendation'])
+                self.assertEqual(previous, sha256(Path(update['evidence']) / 'previous.jar'))
+                with zipfile.ZipFile(candidate, 'w') as jar:
+                    jar.writestr('version.txt', str(i))
+                previous, current = current, sha256(candidate)
+                self.cfg['mods'][0].update(self.pin(candidate))
+                self.assertEqual('refresh', choose(digest=digest)['recommendation'])
+            with self.assertRaisesRegex(RuntimeErrorDetail, 'SHA-256 changed'):
+                choose()
+
+    def test_assessment_rejects_unrestored_input_and_profile_drift(self):
+        from assess import assess
+        config = self.source / 'custom.cfg'
+        config.write_text('original')
+        self.cfg['files'] = [dict(self.pin(config), target='server/config/custom.cfg')]
+        root = Path(self.invoke()['root'])
+        digest = sha256(root / 'runtime.json')
+        with patch('assess.require_stopped'):
+            (root / 'server/config/custom.cfg').write_text('left over')
+            with self.assertRaisesRegex(RuntimeErrorDetail, 'SHA-256 changed'):
+                assess(root, self.profile, digest, 'restored')
+            (root / 'profile.json').write_text('{}')
+            with self.assertRaisesRegex(RuntimeErrorDetail, 'SHA-256 changed'):
+                assess(root, self.profile, digest, 'continue')
 
     def test_refresh_cli_updates_both_sides_and_preserves_history(self):
         root, candidate, previous, current = self.prepare_builds()
@@ -520,6 +689,19 @@ class ForgePrepareTests(unittest.TestCase):
     def invoke(self, name='forge'):
         write_json(self.profile, self.cfg)
         return prepare(self.profile, self.workspace, name)
+
+    def test_forge_separate_profiles(self):
+        self.cfg.update(runtimeMode='server')
+        client = self.cfg.pop('clientJar')
+        server = Path(self.invoke('server')['root'])
+        self.assertFalse((server / 'client.args').exists())
+        self.assertFalse((server / 'natives').exists())
+        self.assertTrue((server / 'server.args').exists())
+        self.cfg.update(runtimeMode='client', clientJar=client)
+        del self.cfg['serverJar']
+        root = Path(self.invoke('client')['root'])
+        self.assertFalse((root / 'server').exists())
+        self.assertTrue((root / 'client.args').exists())
 
     def test_forge_profile_launches_launchwrapper_and_the_forge_server(self):
         root = Path(self.invoke()['root'])
